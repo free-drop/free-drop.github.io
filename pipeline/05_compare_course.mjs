@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runCourse, sensitivity, summarise } from '../js/model/demand.js';
+import { expandClimate } from '../js/data/climateFormat.js';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -98,11 +99,10 @@ const params = JSON.parse(await readFile(join(ROOT, 'data/parameters.json'), 'ut
 const station = String(caseData.station);
 const climatePath = join(ROOT, 'data/climate', `${station}.json`);
 const climateData = JSON.parse(await readFile(climatePath, 'utf8'));
-if (String(climateData.station) !== station || !Array.isArray(climateData.days)) {
-  throw new TypeError(`Invalid climate data shape for station ${station} at ${climatePath}.`);
-}
-const climate = climateData.days.filter(day => day.date >= caseData.period.start
-  && day.date <= caseData.period.end && Number(day.date.slice(0, 4)) === caseData.year);
+const expandedClimate = expandClimate(climateData, { station, season: params.season });
+const climate = expandedClimate.days.filter(day => day.date >= caseData.period.start
+  && day.date <= caseData.period.end && Number(day.date.slice(0, 4)) === caseData.year
+  && Number.isFinite(day.P_mm) && Number.isFinite(day.ETref_mm));
 if (climate.length === 0) {
   throw new RangeError(`No climate observations for station ${station}, year ${caseData.year}, in ${caseData.period.start} through ${caseData.period.end}.`);
 }

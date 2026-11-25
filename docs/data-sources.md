@@ -35,3 +35,12 @@ The pF 2.0 field-capacity reference, pF 4.2 wilting-point reference, April–Oct
 | Royal Netherlands Meteorological Institute (KNMI) | — | Daily station observations RH and EV24 | KNMI daily-data service: POST request fields `start`, `end`, `vars=RH:EV24`, `stns` |
 | Heinen, M., Bakker, G. & Wösten, J.H.M. | 2020 | Staringreeks update 2018 | WENR Rapport 2978, Tabel 3, p. 20 |
 | BRO | — | Soil map viewer | BRO soil map viewer; test-course assignments are deferred until each course is checked |
+
+## Phase 7 location sources
+
+| Source | Data used | Access |
+|---|---|---|
+| KNMI | Daily RH precipitation and EV24 reference evaporation; station name and coordinates | [KNMI daily-data service](https://www.daggegevens.knmi.nl/klimatologie/daggegevens); requested per station or for all stations returning both variables |
+| PDOK / Kadaster | Optional Dutch address suggestions, postcodes, and WGS84 address centroids | [PDOK Locatieserver free search API](https://api.pdok.nl/bzk/locatieserver/search/v3_1/free); query filtered to `type:adres`, maximum five results, 4-second timeout |
+
+The PDOK service is optional and is never needed for postcode-based operation. Address coordinates are used only to select the nearest eligible KNMI station and are saved with the postcode and station, not the entered address text. The Phase 7 location table labels KNMI, `staring2018`, `bro-soil-map`, and water-board data as the respective sources; soil and groundwater details are only reported when a test-course record was manually checked.

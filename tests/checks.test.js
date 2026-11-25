@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { runChecks } from '../js/model/checks.js';
+import { droughtCheck, runChecks } from '../js/model/checks.js';
 import { runCourse } from '../js/model/demand.js';
 import { storageNeededForSelfSufficiency } from '../js/model/storage.js';
 import { loadClimate } from '../js/data/loadData.js';
@@ -40,6 +40,50 @@ test('unknown site soil uses the all-soil envelope and is marked estimated', () 
   assert.equal(total.estimated, true);
   assert.ok(total.range.low < total.range.high);
   assert.match(total.explanation, /all sandy soil types/);
+});
+
+test('station-distance warning marks model-based checks estimated only above the threshold', () => {
+  const answers = {
+    areas: areaAnswers,
+    consumption: 30000,
+    distribution: { Greens: 40, Tees: 20, Fairways: 30, Other: 10 },
+    buffers: { answer: 'yes' },
+    pondArea: 2500,
+    pondVolume: 1000,
+    catchmentArea: 10000
+  };
+  const belowThreshold = runChecks(
+    answers,
+    { ...baseLocation, stationDistanceKm: data.parameters.stationDistanceWarningKm.value - 0.01 },
+    data,
+    climate
+  );
+  const aboveThreshold = runChecks(
+    answers,
+    { ...baseLocation, stationDistanceKm: data.parameters.stationDistanceWarningKm.value + 0.01 },
+    data,
+    climate
+  );
+  for (const id of ['totalUse', 'surfaceUse', 'drought', 'storage']) {
+    const below = getCheck(belowThreshold, id);
+    const above = getCheck(aboveThreshold, id);
+    assert.equal(below.estimated, false);
+    assert.equal(above.estimated, true);
+    assert.match(above.estimatedReason, /local rainfall may differ/);
+    assert.match(above.explanation, /beyond the 25 km warning distance/);
+  }
+});
+
+test('drought check computes station context from climate when station summaries are absent', () => {
+  const result = droughtCheck(
+    { ...baseLocation, station: '991' },
+    data,
+    { station: '991', days: climate.days }
+  );
+  assert.equal(result.status, 'info');
+  assert.equal(result.value.station, '991');
+  assert.equal(result.value.yearsAssessed, 3);
+  assert.ok(Number.isFinite(result.value.medianDeficitMm));
 });
 
 test('questionnaire soil mapping selects the mapped Staringreeks unit; clay retains a sandy-soil caveat', () => {
@@ -334,6 +378,53 @@ test('climate loader validates station days and caches a successful station requ
     assert.equal(first, second);
     assert.equal(requests, 1);
     assert.equal(first.days[0].ETref_mm, 1);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('compact and legacy climate files expand to identical runCourse results', async () => {
+  const originalFetch = globalThis.fetch;
+  const oldDays = Array.from({ length: 214 }, (_, index) => {
+    const date = new Date(Date.UTC(2020, 3, 1 + index));
+    return {
+      date: date.toISOString().slice(0, 10),
+      P_mm: index === 8 ? null : Math.round((index % 7) * 0.1 * 10) / 10,
+      ETref_mm: index === 12 ? null : 2 + (index % 4) * 0.1
+    };
+  });
+  const files = {
+    'data/climate/992.json': {
+      station: '992',
+      start: '2020-04-01',
+      seasons: {
+        2020: {
+          P_mm: oldDays.map(day => day.P_mm),
+          ETref_mm: oldDays.map(day => day.ETref_mm)
+        }
+      }
+    },
+    'data/climate/993.json': { station: '993', days: oldDays }
+  };
+  globalThis.fetch = async url => ({
+    ok: true,
+    json: async () => files[url]
+  });
+  try {
+    const compact = await loadClimate('992', data.parameters.season);
+    const legacy = await loadClimate('993', data.parameters.season);
+    const usable = climate => climate.days.filter(day => Number.isFinite(day.P_mm) && Number.isFinite(day.ETref_mm));
+    const course = {
+      areasM2: { greens: 2500, tees: 1800, fairways: 62000, other: 15000 },
+      soilUnit: 'B01',
+      groundwaterClass: null
+    };
+    assert.equal(compact.days.length, oldDays.length);
+    assert.equal(compact.days[8].P_mm, null);
+    assert.deepEqual(
+      runCourse(usable(compact), course, data.parameters, data.soils),
+      runCourse(usable(legacy), course, data.parameters, data.soils)
+    );
   } finally {
     globalThis.fetch = originalFetch;
   }

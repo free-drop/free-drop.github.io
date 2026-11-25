@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { spawn } from 'node:child_process';
 import { normaliseBenchmark } from '../pipeline/validation_helpers.mjs';
+import { expandClimate } from '../js/data/climateFormat.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -44,17 +45,20 @@ test('Phase 4 dry-run model outputs have valid station and climate shapes', asyn
     assert.ok(stations._meta && stations.stations['290']);
     assert.equal(climate.station, '290');
     assert.deepEqual(stations.stations['290'].years, [2018, 2019]);
-    const fixture = await readFile(join(ROOT, 'tests/fixtures/knmi_synthetic.txt'), 'utf8');
-    const stationRows = fixture.split(/\r?\n/)
-      .filter(line => line.startsWith('290,'))
-      .map(line => line.split(',').map(value => value.trim()));
-    const expectedDays = stationRows.filter(([, date]) => {
-      const monthDay = date.slice(4);
-      return monthDay >= '0401' && monthDay <= '1031';
-    }).filter(([, , precipitation, etRef]) => precipitation !== '' && etRef !== '').length;
-    // Missing precipitation or reference evaporation rows are dropped, so this is lower than the full season day count.
-    assert.equal(climate.days.length, expectedDays);
-    assert.deepEqual([...new Set(climate.days.map(day => day.date.slice(0, 4)))], ['2018', '2019']);
+    assert.equal(climate.start, '2018-04-01');
+    assert.deepEqual(Object.keys(climate.seasons), ['2018', '2019']);
+    for (const season of Object.values(climate.seasons)) {
+      assert.ok(Array.isArray(season.P_mm));
+      assert.ok(Array.isArray(season.ETref_mm));
+      assert.equal(season.P_mm.length, season.ETref_mm.length);
+      assert.equal(season.P_mm.length, 214);
+    }
+    const expanded = expandClimate(climate, {
+      station: '290',
+      season: { startDate: '04-01', endDate: '10-31' }
+    });
+    assert.equal(expanded.days.length, 428);
+    assert.deepEqual([...new Set(expanded.days.map(day => day.date.slice(0, 4)))], ['2018', '2019']);
   } finally {
     await rm(temp, { recursive: true, force: true });
   }

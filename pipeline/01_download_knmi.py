@@ -105,12 +105,23 @@ def seasonal_completeness(rows, station, season_start, season_end):
     return report
 
 
+def completeness_summary(seasons):
+    if not seasons:
+        return "no seasonal data"
+    complete = sum(result["complete"] for result in seasons.values())
+    mean_percent = sum(result["percent"] for result in seasons.values()) / len(seasons)
+    return f"{complete}/{len(seasons)} seasons meet 95%; {mean_percent:.1f}% mean completeness"
+
+
 def write_outputs(rows, stations, output_root, season_start, season_end):
     knmi_dir = output_root / "pipeline/raw/knmi"
     knmi_dir.mkdir(parents=True, exist_ok=True)
+    eligibility = {}
     for station in sorted(stations):
         station_rows = sorted((row for row in rows if row["station"] == station), key=lambda row: row["date"])
         if not station_rows:
+            eligibility[station] = {}
+            print(f"{station}: dropped (no RH and EV24 daily rows returned)")
             continue
         with (knmi_dir / f"daily_{station}.csv").open("w", newline="", encoding="utf-8") as handle:
             writer = csv.DictWriter(handle, fieldnames=["station", "date", "P_mm", "ETref_mm"])
@@ -123,19 +134,37 @@ def write_outputs(rows, stations, output_root, season_start, season_end):
             f"{len(station_rows)} days; missing P_mm={missing_p}; "
             f"missing ETref_mm={missing_et}"
         )
-        for year, result in seasonal_completeness(
+        seasons = seasonal_completeness(
             station_rows, station, season_start, season_end
-        ).items():
-            state = "complete" if result["complete"] else "incomplete"
-            print(
-                f"  season {year}: {result['completeDays']}/{result['seasonDays']} days "
-                f"({result['percent']:.1f}%; {state})"
-            )
+        )
+        eligibility[station] = seasons
+        complete = sum(result["complete"] for result in seasons.values())
+        total = len(seasons)
+        coverage = (
+            sum(result["percent"] for result in seasons.values()) / total
+            if total else 0.0
+        )
+        state = "kept" if complete else "dropped"
+        print(
+            f"{station}: {state} ({complete}/{total} seasons meet 95%; "
+            f"mean season completeness {coverage:.1f}%)"
+        )
+    kept = []
+    dropped = []
+    for station, seasons in eligibility.items():
+        label = f"{station} ({completeness_summary(seasons)})"
+        if seasons and any(result["complete"] for result in seasons.values()):
+            kept.append(label)
+        else:
+            dropped.append(label)
+    print("Stations kept:", ", ".join(kept) if kept else "none")
+    print("Stations dropped:", ", ".join(dropped) if dropped else "none")
     with (knmi_dir / "stations_meta.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=["station", "name", "lat", "lon", "elevation_m"])
         writer.writeheader()
         for station in sorted(stations):
-            writer.writerow(stations[station])
+            if station in eligibility and eligibility[station]:
+                writer.writerow(stations[station])
 
 
 def main():

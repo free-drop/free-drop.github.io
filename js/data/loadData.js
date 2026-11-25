@@ -1,3 +1,5 @@
+import { expandClimate } from './climateFormat.js';
+
 const DATA_FILES = [
   'meta',
   'parameters',
@@ -140,8 +142,12 @@ function validateData(data) {
       typeof postcode.lon !== 'number' ||
       !Number.isFinite(postcode.lon) ||
       typeof postcode.waterschap !== 'number' ||
+      postcode.stationDistanceKm !== undefined &&
+        (typeof postcode.stationDistanceKm !== 'number' || !Number.isFinite(postcode.stationDistanceKm)) ||
       ![null, undefined].includes(postcode.station) && typeof postcode.station !== 'string' ||
       ![null, undefined].includes(postcode.soilUnit) && typeof postcode.soilUnit !== 'string' ||
+      ![null, undefined].includes(postcode.soilSource) && typeof postcode.soilSource !== 'string' ||
+      ![null, undefined].includes(postcode.soilCheckedOn) && typeof postcode.soilCheckedOn !== 'string' ||
       ![null, undefined].includes(postcode.gt) && typeof postcode.gt !== 'string'
     ) {
       throw new TypeError(`Invalid postcode record at data/postcodes.json pc4.${pc4}.`);
@@ -149,6 +155,18 @@ function validateData(data) {
   }
   assertArray(data.coastline.land, 'data/coastline.json land');
   assertObject(data.stations.stations, 'data/stations.json stations');
+  for (const [station, details] of Object.entries(data.stations.stations)) {
+    assertObject(details, `data/stations.json stations.${station}`);
+    if (
+      typeof details.name !== 'string' ||
+      typeof details.lat !== 'number' ||
+      !Number.isFinite(details.lat) ||
+      typeof details.lon !== 'number' ||
+      !Number.isFinite(details.lon)
+    ) {
+      throw new TypeError(`Invalid station metadata at data/stations.json stations.${station}.`);
+    }
+  }
   assertArray(data.questions.questions, 'data/questions.json questions');
   data.questions.questions.forEach((question, index) => {
     assertObject(question, `data/questions.json questions[${index}]`);
@@ -272,31 +290,14 @@ export async function loadData() {
  * @param {string|number} station KNMI station identifier
  * @returns {Promise<object>} Station climate JSON
  */
-export function loadClimate(station) {
+export function loadClimate(station, season = null) {
   const key = String(station);
   if (!/^\d+$/.test(key)) return Promise.reject(new TypeError('A numeric KNMI station is required to load climate data.'));
   if (!climateCache.has(key)) {
     const request = fetch(`data/climate/${key}.json`).then(async response => {
       if (!response.ok) throw new Error(`Could not load data/climate/${key}.json: HTTP ${response.status}.`);
       const climate = await response.json();
-      assertObject(climate, `data/climate/${key}.json`);
-      if (String(climate.station) !== key || !Array.isArray(climate.days)) {
-        throw new TypeError(`Invalid climate file data/climate/${key}.json: station and days[] are required.`);
-      }
-      climate.days.forEach((day, index) => {
-        const label = `data/climate/${key}.json days[${index}]`;
-        assertObject(day, label);
-        if (
-          typeof day.date !== 'string' ||
-          !/^\d{4}-\d{2}-\d{2}$/.test(day.date) ||
-          !Object.hasOwn(day, 'P_mm') ||
-          !Object.hasOwn(day, 'ETref_mm') ||
-          ![day.P_mm, day.ETref_mm].every(value => value === null || (typeof value === 'number' && Number.isFinite(value)))
-        ) {
-          throw new TypeError(`${label} must include date, P_mm, and ETref_mm (numeric values or null).`);
-        }
-      });
-      return climate;
+      return expandClimate(climate, { station: key, season });
     }).catch(error => {
       climateCache.delete(key);
       throw error;

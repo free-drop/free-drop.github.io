@@ -15,6 +15,13 @@
       "url": "https://www.daggegevens.knmi.nl/klimatologie/daggegevens",
       "accessed": "placeholder"
     },
+    "pdok-locatieserver": {
+      "title": "PDOK Locatieserver search API",
+      "author": "PDOK / Kadaster",
+      "year": 2026,
+      "url": "https://api.pdok.nl/bzk/locatieserver/search/v3_1/free",
+      "accessed": "pending"
+    },
     "staring2018": {
       "title": "Staringreeks update 2018",
       "author": "Heinen, M., Bakker, G. & Wösten, J.H.M.",

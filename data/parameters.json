@@ -343,6 +343,15 @@
     "status": "sourced",
     "note": "Source detail: KNMI (2018). De droogte van 2018, Table 4.1, p. 27. Maximum national precipitation deficit (P13 stations, April-September, floored at zero): 2003 = 234 mm, about a 10-year return period; 2018 = 309 mm, about 30 years; 1976 = 361 mm, about 90 years. Threshold = 1-in-10-year dry year. KNMI values are a 13-station mean; single stations scatter more."
   },
+  "stationDistanceWarningKm": {
+    "value": 25,
+    "unit": "km",
+    "low": 25,
+    "high": 25,
+    "source": null,
+    "status": "assumption",
+    "note": "Team design choice: beyond this distance the nearest KNMI station may not represent local rainfall well. Single-day rainfall varies strongly over tens of km; seasonal totals less so."
+  },
   "useBands": {
     "onTargetMax": {
       "value": 1.0,

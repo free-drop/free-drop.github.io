@@ -38,10 +38,18 @@ The greens and fairways Kc values are based on measurements against FAO Penman-M
 
 ## Phase 4 pipeline assumptions
 
-- The lean pipeline uses nearest-station assignment for pc4 centroids and requires at least 95% April–October completeness for both precipitation and Makkink reference evaporation.
+- The pipeline uses nearest-station assignment for pc4 centroids and requires at least 95% April–October completeness for both precipitation and Makkink reference evaporation in each season used. A station must have at least one qualifying season to be eligible.
 - Staringreeks B-block values are provisional pipeline templates until every row is checked against Table 3. O-block data is retained only in the source CSV.
 - Test-course soil assignments and groundwater classes require manual course-level entries from the team; no GIS or BOFEK map interpretation is performed in this phase.
 - Days with a missing `P_mm` or `ETref_mm` are dropped from the daily water balance rather than filled. This slightly underestimates seasonal demand; years with less than 95% complete season data are excluded entirely.
+
+## Phase 7 location assumptions
+
+- `stationDistanceWarningKm` is 25 km, a team design choice rather than a sourced meteorological threshold. Rainfall can vary locally beyond this distance; station-based model checks are therefore marked estimated when a matched station is farther away.
+- Eligible stations are those with at least one configured season containing at least 95% valid RH and EV24 observations. Ineligible stations are excluded from postcode assignment and station summaries; incomplete individual seasons are excluded from model results.
+- Climate snapshots round to the source resolution of 0.1 mm. Compact arrays preserve the daily values and missing-day nulls while avoiding repeated date and field names.
+- PDOK address lookup is optional and network-dependent. Errors, timeouts, and empty results retain the postcode route; the offline postcode flow does not depend on PDOK. Address text is not saved.
+- No GIS or BOFEK soil-map lookup is performed in Phase 7. Soil and groundwater facts are shown only for manually checked test courses; other locations rely on the questionnaire soil answer or an explicit unknown.
 
 ## Phase 5 report assumptions
 

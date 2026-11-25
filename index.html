@@ -44,11 +44,13 @@
           <p class="pcm" id="pcMsg" role="status"></p>
           <p class="fine">The position is based on the four digits of the postcode.</p>
         </form>
-        <div class="facts" id="found" hidden>
-          <div><span class="fk">Waterschap</span><b id="fWs"></b><small id="fWsT"></small></div>
-          <div><span class="fk">KNMI station</span><b id="fSoil"></b><small id="fSoilT"></small></div>
-          <div><span class="fk">Station distance</span><b id="fDry"></b><small id="fDryT"></small></div>
-        </div>
+        <form class="pc" id="addressForm" novalidate>
+          <label class="pcl" for="address">Or search an address</label>
+          <div class="pcrow"><input id="address" class="line pcin" type="text" autocomplete="street-address" maxlength="120" placeholder="Street and town" aria-describedby="addressMsg"><button class="btn" id="addressGo" type="submit">Search address</button></div>
+          <p class="pcm" id="addressMsg" role="status"></p>
+          <div id="addressSuggestions" role="listbox" aria-label="Address search results" hidden></div>
+        </form>
+        <div class="facts" id="found" role="table" aria-label="Location data and sources" hidden></div>
         <div class="go">
           <button class="btn" id="cta" disabled>Enter your postcode first</button>
           <span class="note" id="note" role="status"></span>

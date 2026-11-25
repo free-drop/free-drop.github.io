@@ -22,11 +22,11 @@ The storage balance adds rain on the pond and runoff-adjusted catchment, plus dr
 
 ## Phase 4: lean data pipeline
 
-KNMI daily observations are requested over complete calendar years. The model only uses 1 April–31 October; drought deficit uses 1 April–30 September. Missing observations are retained as missing, and a station is eligible for postcode assignment only when at least 95% of April–October observations over the downloaded years contain both precipitation and Makkink reference evaporation.
+KNMI daily observations are requested over complete calendar years. The model only uses 1 April–31 October; drought deficit uses 1 April–30 September. Missing observations are retained as missing. A season is eligible when at least 95% of its expected April–October days contain both precipitation and Makkink reference evaporation; station selection and station summaries exclude stations with no eligible seasons and omit each incomplete season.
 
 Soil units are temporarily keyed by Staringreeks top-layer building-block codes rather than BOFEK unit IDs. Field capacity and wilting point are calculated with Mualem–van Genuchten parameters at the pF values configured in `parameters.json`. B-block results are rounded to three decimals for the JSON output.
 
-The nearest station is assigned by haversine distance from the pc4 centroid. Test-course soil assignments come from an explicit CSV, because BOFEK map lookup and GIS are deferred.
+The nearest station is assigned by haversine distance from the pc4 centroid. Test-course soil assignments come from an explicit CSV; GIS and BOFEK map lookup remain out of scope.
 
 ## Validation tools (between Phase 4 and 5)
 
@@ -52,4 +52,14 @@ When a consumption year is present in station climate, total and per-surface use
 
 Fairway practice `none` removes fairways from demand and per-surface comparison. Practice `survival` reports the existing full-care need as an upper bound; no survival equation is introduced because `fairwaySurvival.MAD` and `fairwaySurvival.refillTarget` are unsourced placeholders.
 
-Storage runs once per climate season. Each run starts with the usable pond volume (capacity) full. Daily demand is the course's modelled gross irrigation volume summed over surfaces; inflows are precipitation on the pond and the connected hard-surface catchment using `runoffCoefficientDefault`. Open-water evaporation uses `openWaterFactor`; seepage uses the zero-valued placeholder `seepageMmPerDay`. Therefore leakage is not included and calculated self-sufficiency is optimistic, especially when noticeable leakage is reported. If catchment area is skipped, it is treated as 0 m² and the result is labelled estimated. `storageNeededForSelfSufficiency` reports the P90 capacity needed for 100% self-sufficiency, with its capacity sizing run starting empty; the seasonal self-sufficiency simulations themselves start full.
+Storage runs once per climate season. Each run starts with the usable pond volume (capacity) full. Daily demand is the course's modelled gross irrigation volume summed over surfaces; inflows are precipitation on the pond and the connected hard-surface catchment using `runoffCoefficientDefault`. Open-water evaporation uses `openWaterFactor`; seepage uses the zero-valued placeholder `seepageMmPerDay`. Therefore leakage is not included and calculated self-sufficiency is optimistic, especially when noticeable leakage is reported. If catchment area is skipped, it is treated as 0 m² and the result is labelled estimated. `storageNeededForSelfSufficiency` also starts each tested capacity full. For storage, the key named `P90` is the 10th percentile (a 1-in-10 dry year) of self-sufficiency; shortfall and overflow P90 remain the 90th percentile because larger values are worse.
+
+## Phase 7: location and station coverage
+
+The KNMI request can select all stations returning both RH and EV24. The 95% completeness test is applied independently to each configured April–October season: a station is eligible for postcode matching and station results when at least one season meets the threshold, and only qualifying seasons enter the model and drought series. The pipeline reports each station's eligible and ineligible seasons, station status, postcode assignment distribution, and maximum assigned distance.
+
+Climate snapshots compact the daily rows into per-season `P_mm` and `ETref_mm` arrays ordered from 1 April through 31 October. Nulls preserve missing days and values are rounded to the KNMI 0.1 mm resolution. `loadClimate()` expands the arrays to the dated rows expected by the model while retaining support for the legacy `days` format.
+
+Postcodes are matched to the nearest eligible station by haversine distance from the pc4 centroid. The 25 km `stationDistanceWarningKm` value is a team assumption: beyond it, local rainfall may differ from the station, so model-based use and storage checks are marked estimated and explain the distance limitation. Address search is an optional PDOK Locatieserver route; when selected, the address coordinates determine the nearest eligible station and the page labels the result as address-based. On lookup failure or timeout the existing postcode selection remains available. Only postcode, coordinates, and station are persisted, not the address string.
+
+The location page presents water-board, station, soil, groundwater-class, and drought context with provenance. Soil and groundwater facts are shown only for explicitly checked test courses; other locations are marked unknown rather than inferred. If a station summary is absent, drought context is calculated using the same `droughtCheck` logic from that station's climate snapshot. GIS and BOFEK map lookup remain out of scope; questionnaire soil selection continues to provide the non-test-course soil input.

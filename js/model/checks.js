@@ -1,4 +1,4 @@
-import { runCourse, sensitivity, summarise } from './demand.js';
+import { droughtFrequency, runCourse, sensitivity, summarise } from './demand.js';
 import { runStorageYear } from './storage.js';
 import { percentile } from './units.js';
 
@@ -364,17 +364,43 @@ function surfaceUseCheck(answers, areaInfo, model, parameters, failure, fairwayP
   });
 }
 
-function droughtCheck(location, data) {
+/**
+ * Report station drought deficits from precomputed values or the expanded station climate.
+ * @param {object} location Matched postcode/address station and distance metadata
+ * @param {object} data Loaded station and parameter datasets
+ * @param {object|null} climate Optional station climate used when no summary exists
+ * @returns {object} Structured drought context check
+ * @see parameters.json#droughtThresholdMm
+ * @see parameters.json#season
+ */
+export function droughtCheck(location, data, climate = null) {
   if (!location?.station) return check('drought', 'Drought context', 'notAssessed', {
     reason: 'No KNMI station is assigned to this location.',
     explanation: 'Drought frequency requires an assigned KNMI station.'
   });
   const station = data.stations.stations[String(location.station)];
-  if (!station?.deficitMm) return check('drought', 'Drought context', 'notAssessed', {
+  let deficits = station?.deficitMm;
+  const climateDays = (Array.isArray(climate) ? climate : climate?.days)
+    ?.filter(day => Number.isFinite(day.P_mm) && Number.isFinite(day.ETref_mm)) ?? [];
+  if (
+    (!deficits || Object.keys(deficits).length === 0) &&
+    climateDays.length > 0 &&
+    (!climate?.station || String(climate.station) === String(location.station))
+  ) {
+    const latestYear = Math.max(...climateDays.map(day => Number(day.date.slice(0, 4))));
+    const computed = droughtFrequency(
+      climateDays,
+      data.parameters.droughtThresholdMm,
+      latestYear,
+      data.parameters.season
+    );
+    deficits = Object.fromEntries(computed.years.map(entry => [entry.year, entry.deficitMm]));
+  }
+  if (!deficits) return check('drought', 'Drought context', 'notAssessed', {
     reason: `No drought series is available for KNMI station ${location.station}.`,
     explanation: `Drought frequency data is not available for station ${location.station}.`
   });
-  const entries = Object.entries(station.deficitMm)
+  const entries = Object.entries(deficits)
     .map(([year, deficit]) => [Number(year), deficit])
     .filter(([, deficit]) => Number.isFinite(deficit))
     .sort(([yearA], [yearB]) => yearA - yearB);
@@ -385,13 +411,14 @@ function droughtCheck(location, data) {
   const sortedDeficits = [...entries].sort((a, b) => a[1] - b[1]);
   const [medianYear, medianDeficit] = sortedDeficits[Math.floor((sortedDeficits.length - 1) / 2)];
   const mostRecent = entries.at(-1);
-  const deficit2018 = station.deficitMm['2018'];
+  const deficit2018 = deficits['2018'];
   const threshold = data.parameters.droughtThresholdMm.value;
   const count = entries.filter(([, deficit]) => deficit >= threshold).length;
+  const stationName = station?.name ?? climate?._meta?.stationName ?? `KNMI station ${location.station}`;
   return check('drought', 'Drought context', 'info', {
     value: {
       station: String(location.station),
-      stationName: station.name,
+      stationName,
       stationDistanceKm: location.stationDistanceKm ?? null,
       medianYear,
       medianDeficitMm: medianDeficit,
@@ -404,7 +431,7 @@ function droughtCheck(location, data) {
     },
     unit: 'mm deficit',
     basis: `y${mostRecent[0]}`,
-    explanation: `KNMI station ${station.name} (${location.station}) is ${location.stationDistanceKm ?? 'unknown'} km away. Median deficit was ${medianDeficit.toFixed(0)} mm (year ${medianYear}); 2018 was ${Number.isFinite(deficit2018) ? deficit2018.toFixed(0) : 'not available'} mm; the most recent season (${mostRecent[0]}) was ${mostRecent[1].toFixed(0)} mm. Deficit ≥ ${threshold} mm occurred in ${count} of ${entries.length} assessed years.`
+    explanation: `KNMI station ${stationName} (${location.station}) is ${location.stationDistanceKm ?? 'unknown'} km away. Median deficit was ${medianDeficit.toFixed(0)} mm (year ${medianYear}); 2018 was ${Number.isFinite(deficit2018) ? deficit2018.toFixed(0) : 'not available'} mm; the most recent season (${mostRecent[0]}) was ${mostRecent[1].toFixed(0)} mm. Deficit ≥ ${threshold} mm occurred in ${count} of ${entries.length} assessed years.`
   });
 }
 
@@ -651,7 +678,10 @@ export function runChecks(answers, location, data, climate) {
   const areasM2 = effectiveAreas(areaInfo.areas, practiceForModel);
   const siteSoils = resolveSiteSoils(safeAnswers, location, data);
   const parameters = parametersForAnswers(data.parameters, safeAnswers);
-  const climateDays = Array.isArray(climate) ? climate : climate?.days;
+  const rawClimateDays = Array.isArray(climate) ? climate : climate?.days;
+  const climateDays = Array.isArray(rawClimateDays)
+    ? rawClimateDays.filter(day => Number.isFinite(day.P_mm) && Number.isFinite(day.ETref_mm))
+    : null;
   const yearInfo = requestedYear(safeAnswers, climateDays ?? []);
   const failure = modelFailure(location, climateDays, areasM2, data, siteSoils, practiceForModel)
     ?? (climate?.station && String(climate.station) !== String(location.station)
@@ -669,13 +699,28 @@ export function runChecks(answers, location, data, climate) {
     parameters,
     failure
   };
-  return [
+  const checks = [
     totalUseCheck(safeAnswers, areaInfo, model, data.parameters, failure, yearInfo, totalAreaM2),
     surfaceUseCheck(safeAnswers, areaInfo, model, data.parameters, failure, practice),
-    droughtCheck(location, data),
+    droughtCheck(location, data, climate),
     sourcesCheck(safeAnswers),
     storageCheck(safeAnswers, context, data),
     systemCheck(safeAnswers),
     allowedCheck(safeAnswers)
   ];
+  return applyStationDistanceWarning(checks, location, data.parameters);
+}
+
+function applyStationDistanceWarning(checks, location, parameters) {
+  const distanceKm = location?.stationDistanceKm;
+  const thresholdKm = parameters.stationDistanceWarningKm.value;
+  if (!Number.isFinite(distanceKm) || distanceKm <= thresholdKm) return checks;
+  const reason = `The nearest KNMI station is ${distanceKm.toFixed(1)} km away, beyond the ${thresholdKm} km warning distance; local rainfall may differ.`;
+  for (const item of checks) {
+    if (!['totalUse', 'surfaceUse', 'drought', 'storage'].includes(item.id)) continue;
+    item.estimated = true;
+    item.estimatedReason = reason;
+    item.explanation = `${item.explanation} ${reason}`;
+  }
+  return checks;
 }

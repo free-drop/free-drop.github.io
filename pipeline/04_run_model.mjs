@@ -72,6 +72,10 @@ function usableClimateRow(row) {
   return Number.isFinite(row.P_mm) && Number.isFinite(row.ETref_mm);
 }
 
+function roundClimateMm(value) {
+  return value === null || !Number.isFinite(value) ? null : Math.round(value * 10) / 10;
+}
+
 const readJson = async path => JSON.parse(await readFile(path, 'utf8'));
 const params = await readJson(join(ROOT, 'data/parameters.json'));
 const soils = await readJson(dryRun ? join(outputDir, 'soils.json') : join(ROOT, 'data/soils.json'));
@@ -91,6 +95,7 @@ if (stationIds.length === 0) throw new Error('No stations selected; check statio
 const seasonStart = params.season.startDate;
 const seasonEnd = params.season.endDate;
 const stationResults = {};
+const stationStatuses = [];
 const climateRoot = dryRun ? join(outputDir, 'climate') : join(outputDir, 'data/climate');
 await mkdir(climateRoot, { recursive: true });
 
@@ -110,8 +115,8 @@ for (const stationId of stationIds) {
   try {
     rows = parseCsv(await readFile(climatePath, 'utf8')).map(row => ({
       date: row.date,
-      P_mm: row.P_mm === '' ? null : Number(row.P_mm),
-      ETref_mm: row.ETref_mm === '' ? null : Number(row.ETref_mm),
+      P_mm: row.P_mm === '' ? null : roundClimateMm(Number(row.P_mm)),
+      ETref_mm: row.ETref_mm === '' ? null : roundClimateMm(Number(row.ETref_mm)),
     }));
   } catch (error) {
     throw new Error(`Could not read tidy climate CSV for station ${stationId} at ${climatePath}: ${error.message}`);
@@ -130,10 +135,12 @@ for (const stationId of stationIds) {
   const keptYears = [];
   const droppedYears = [];
   const climate = [];
+  const seasonRecords = new Map();
   for (const [year, yearRows] of [...groupedByYear.entries()].sort(([a], [b]) => a - b)) {
     const expectedDates = seasonDates(year, seasonStart, seasonEnd);
     const completeByDate = new Map(yearRows.filter(usableClimateRow).map(row => [row.date, row]));
     const completeness = completeByDate.size / expectedDates.length;
+    seasonRecords.set(year, { expectedDates, completeByDate, completeness });
     if (completeness >= 0.95) {
       keptYears.push(year);
       climate.push(...expectedDates.flatMap(date => completeByDate.has(date) ? [completeByDate.get(date)] : []));
@@ -141,8 +148,23 @@ for (const stationId of stationIds) {
       droppedYears.push(year);
     }
   }
-  console.log(`Station ${stationId}: kept years [${keptYears.join(', ')}]; dropped years [${droppedYears.join(', ')}]`);
-  if (keptYears.length === 0) throw new Error(`Station ${stationId} has no years meeting 95% season completeness.`);
+  const meanCompleteness = seasonRecords.size
+    ? [...seasonRecords.values()].reduce((total, record) => total + record.completeness, 0) / seasonRecords.size * 100
+    : 0;
+  const status = keptYears.length ? 'kept' : 'dropped';
+  console.log(
+    `Station ${stationId}: ${status}; ${keptYears.length}/${seasonRecords.size} seasons meet 95% `
+      + `(mean completeness ${meanCompleteness.toFixed(1)}%; kept years [${keptYears.join(', ')}]; `
+      + `dropped years [${droppedYears.join(', ')}])`
+  );
+  stationStatuses.push({
+    stationId,
+    status,
+    completeSeasons: keptYears.length,
+    totalSeasons: seasonRecords.size,
+    meanCompleteness
+  });
+  if (keptYears.length === 0) continue;
 
   const areasPerHole = params.typicalAreasPerHoleM2;
   const areas = {
@@ -174,12 +196,36 @@ for (const stationId of stationIds) {
     deficitMm: Object.fromEntries(drought.years.map(entry => [entry.year, entry.deficitMm])),
     results,
   };
+  const compactSeasons = Object.fromEntries(keptYears.map(year => {
+    const { expectedDates, completeByDate } = seasonRecords.get(year);
+    return [String(year), {
+      P_mm: expectedDates.map(day => roundClimateMm(completeByDate.get(day)?.P_mm ?? null)),
+      ETref_mm: expectedDates.map(day => roundClimateMm(completeByDate.get(day)?.ETref_mm ?? null))
+    }];
+  }));
   await writeFile(join(climateRoot, `${stationId}.json`), JSON.stringify({
-    _meta: { version: '0.1.0', built: runDate, sources: ['knmi'], notes: 'April-October daily KNMI climate.' },
+    _meta: {
+      version: '0.1.0',
+      built: runDate,
+      sources: ['knmi'],
+      notes: 'April-October KNMI climate at 0.1 mm resolution; seasons with at least 95% valid RH and EV24 are included.',
+      stationName: stationMeta.name,
+      seasonStart,
+      seasonEnd
+    },
     station: stationId,
-    days: climate,
-  }, null, 2) + '\n');
+    start: seasonDates(keptYears[0], seasonStart, seasonEnd)[0],
+    seasons: compactSeasons
+  }) + '\n');
 }
+
+const keptStations = stationStatuses.filter(item => item.status === 'kept')
+  .map(item => `${item.stationId} (${item.completeSeasons}/${item.totalSeasons} seasons; ${item.meanCompleteness.toFixed(1)}% mean)`);
+const droppedStations = stationStatuses.filter(item => item.status === 'dropped')
+  .map(item => `${item.stationId} (${item.completeSeasons}/${item.totalSeasons} seasons; ${item.meanCompleteness.toFixed(1)}% mean)`);
+console.log(`Stations kept: ${keptStations.join(', ') || 'none'}`);
+console.log(`Stations dropped: ${droppedStations.join(', ') || 'none'}`);
+if (keptStations.length === 0) throw new Error('No stations meet 95% season completeness.');
 
 const stationsOutput = {
   _meta: { version: '0.1.0', built: runDate, sources: ['knmi'], notes: 'Lean Phase 4 station summaries.' },

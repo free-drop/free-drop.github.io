@@ -281,9 +281,22 @@ Update `data/questions.json`, the questionnaire renderer, and `checks.js`:
 **Check:** tests cover skipped/legacy answers, soil mapping and caveats, year selection/fallback, fairway practice, storage monotonicity and questionnaire wording; skipped questions never throw.
 
 ### Phase 7 — Location upgrade
-1. Location page shows: waterschap, nearest KNMI station (name + distance), soil unit (name), groundwater class, drought frequency — each with its source.
-2. If `stations.json` has no results yet, fall back to computing live in the browser from `data/climate/<station>.json`, or show "model data not built yet" — never the old High/Low label.
-3. Optional: address search via PDOK Locatieserver (`https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?q=…&fq=type:adres`), falling back to the postcode on any error or timeout (4 s). Coordinates replace the pc4 centroid when available.
+1. Download all KNMI stations returning both RH and EV24. Apply the 95% completeness test per configured April–October season before postcode matching or station modelling; a station needs at least one qualifying season, and incomplete seasons are excluded from results. Print each station's completeness and kept/dropped status. Assign every pc4 to the nearest eligible station by haversine distance and print the maximum assignment distance.
+2. Store each station climate in compact `{ "_meta": ..., "station": "...", "start": "YYYY-04-01", "seasons": { "YYYY": { "P_mm": [...], "ETref_mm": [...] } } }` form. Arrays cover the configured season in date order, preserve missing observations as `null`, and round to KNMI resolution (0.1 mm). `loadClimate()` expands compact records to the model's daily rows and remains compatible with legacy `days` files; equivalent compact and legacy data must produce identical model results.
+3. Add `stationDistanceWarningKm` as a 25 km assumption. Show a visible warning on the location page and report when exceeded, and mark model-based use/storage results estimated with the same reason.
+4. The location page shows water board, KNMI station and distance, checked test-course soil and groundwater class (or explicit unknowns), and median/2018/latest drought deficit plus threshold exceedance count. Show provenance for each. Reuse `droughtCheck` for station-climate fallback; if climate is unavailable, state that it has not been built and keep the page working. Do not show the old soil letter or High/Low drought label.
+5. Optional address search via PDOK Locatieserver (`https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?q=…&fq=type:adres&rows=5`) may return up to five suggestions. Use selected WGS84 coordinates to find the nearest eligible station; label the result address-based. A 4-second timeout, error, or no result retains the postcode route. Persist postcode, coordinates, and station only, never the address text. The postcode route must work offline.
+6. No GIS or BOFEK lookup in this phase; manually checked test-course soil data remains the only location-page soil/groundwater fact. Questionnaire soil continues to supply other course cases.
+7. Test station selection with synthetic station metadata, distance warnings on both sides of the threshold, compact/legacy climate equivalence, address success/error/timeout fallback, and the postcode-only offline path. Update the pipeline guide, methods, assumptions, sources, and changelog.
+
+**Operational run (after implementation):**
+```bash
+source .venv/bin/activate
+python3 pipeline/01_download_knmi.py --stations all --end <last 31 October, YYYY1031>
+python3 pipeline/03_build_postcodes.py --stations all
+node pipeline/04_run_model.mjs --stations all
+node --test
+```
 
 ### Phase 8 — Report, suggestions, exports
 1. Report page, decision-first: headline numbers (need vs use, gap in m³ and %, range, basis), dry-year chart (P50/P90/2018 bars per surface, inline SVG, no libraries), storage/self-sufficiency, then detailed checks, then data provenance and placeholder warnings.

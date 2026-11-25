@@ -2,7 +2,8 @@ import { createRouter } from '../../app/router.js';
 import { renderWarningBanner } from '../components/warning.js';
 import { save, state } from '../../app/state.js';
 import { loadClimate } from '../../data/loadData.js';
-import { runChecks } from '../../model/checks.js';
+import { nearestStation, searchAddressesOrKeepPostcode } from '../../data/location.js';
+import { droughtCheck, runChecks } from '../../model/checks.js';
 
 export function bootLegacyApp(data){
 
@@ -69,6 +70,8 @@ function set(h,s){ const a=[hover,sel]; hover=h; sel=s; a.concat([h,s]).forEach(
 /* ---------- UI wiring ---------- */
 const $ = id => document.getElementById(id);
 const tip=$('tip'), cta=$('cta'), note=$('note'), found=$('found'), pin=$('pin');
+const numberFormat = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
+const formatNumber = value => Number.isFinite(value) ? numberFormat.format(value) : 'not available';
 
 // Dikes drawn as lines across the open water, with a label set along each one
 $('dikes').innerHTML = DIKES.map(d=>{ const [x1,y1]=px(d.a),[x2,y2]=px(d.b), ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI, mx=(x1+x2)/2, my=(y1+y2)/2;
@@ -79,19 +82,82 @@ function readout(i){ $('readName').textContent = i<0?'':U[i].name; $('readType')
 function hit(e){ const b=cv.getBoundingClientRect(), x=Math.floor((e.clientX-b.left)/b.width*W), y=Math.floor((e.clientY-b.top)/b.height*H);
   return x<0||y<0||x>=W||y>=H?-1:label[y*W+x]; }
 
-// Look a postcode up, show it on the map and store the region details for the rest of the tool
-function place(r,pc4,shown){
+let locationFactsRequest = 0;
+const stationDistanceWarningKm = parameters.stationDistanceWarningKm.value;
+
+function appendLocationFact(table, labelText, valueText, sourceText, warningText = null){
+  const row=document.createElement('div'); row.setAttribute('role','row');
+  const label=document.createElement('span'); label.className='fk'; label.setAttribute('role','rowheader'); label.textContent=labelText;
+  const value=document.createElement('b'); value.setAttribute('role','cell'); value.textContent=valueText;
+  const source=document.createElement('small'); source.textContent=sourceText;
+  row.append(label,value,source);
+  if(warningText){ const warning=document.createElement('span'); warning.className='tag bad'; warning.setAttribute('role','note'); warning.textContent=warningText; row.append(warning); }
+  table.append(row);
+  return value;
+}
+
+function droughtSummary(check){
+  if(check.status!=='info'||!check.value) return check.reason||check.explanation;
+  const value=check.value;
+  return `Median year ${value.medianYear}: ${formatNumber(value.medianDeficitMm)} mm; 2018: ${formatNumber(value.deficit2018Mm)} mm; latest season ${value.mostRecentYear}: ${formatNumber(value.mostRecentDeficitMm)} mm; ≥ ${formatNumber(value.thresholdMm)} mm: ${value.yearsAtOrAboveThreshold} of ${value.yearsAssessed} years.`;
+}
+
+async function renderLocationFacts(region){
+  const requestId=++locationFactsRequest;
+  found.replaceChildren();
+  const board=U[region.waterschap];
+  const stationSummary=data.stations.stations[String(region.station)];
+  const stationName=stationSummary?.name||`KNMI station ${region.station||'not assigned'}`;
+  const stationDistance=Number.isFinite(region.stationDistanceKm)?`${formatNumber(region.stationDistanceKm)} km`:'distance not available';
+  const distant=Number.isFinite(region.stationDistanceKm)&&region.stationDistanceKm>stationDistanceWarningKm;
+  if(region.addressBased) appendLocationFact(found,'Location point','Based on your address',`PDOK Locatieserver; postcode ${region.postcode}.`);
+  appendLocationFact(found,'Water board',`${board.name} — ${board.hh?'Hoogheemraadschap':'Waterschap'}`,'waterschappen.json');
+  const stationFact=appendLocationFact(found,'KNMI station',`${stationName}; ${stationDistance}`,region.addressBased?'knmi; distance from address coordinates':'knmi; distance from postcode centre',distant?`Warning: beyond ${stationDistanceWarningKm} km; local rainfall may differ.`:null);
+  const soil=region.soilUnit?data.soils.units[region.soilUnit]:null;
+  const soilValue=soil
+    ? `${region.soilUnit} — ${soil.name}${region.soilCheckedOn?`; checked ${region.soilCheckedOn}`:''}`
+    : 'Not known yet — you can tell us in the questionnaire';
+  appendLocationFact(found,'Soil',soilValue,soil?`staring2018; ${region.soilSource||'bro-soil-map'}`:'staring2018; bro-soil-map (not checked)');
+  appendLocationFact(found,'Groundwater class',region.gt||'Not known',region.gt?'bro-soil-map (test-course check)':'bro-soil-map (not checked)');
+  const droughtValue=appendLocationFact(found,'Drought at this station','Loading climate summary…','knmi; droughtThresholdMm');
+  found.hidden=false;
+  if(!region.station){
+    droughtValue.textContent='No KNMI station is assigned.';
+    return;
+  }
+  let summary=droughtCheck(region,data);
+  if(!data.stations.stations[String(region.station)]?.deficitMm){
+    try{
+      const climate=await loadClimate(region.station,parameters.season);
+      summary=droughtCheck(region,data,climate);
+      if(!stationSummary?.name&&climate._meta?.stationName) stationFact.textContent=`${climate._meta.stationName}; ${stationDistance}`;
+    }catch{
+      if(requestId!==locationFactsRequest) return;
+      droughtValue.textContent='Climate data for this station has not been built yet';
+      return;
+    }
+  }
+  if(requestId!==locationFactsRequest) return;
+  droughtValue.textContent=droughtSummary(summary);
+}
+
+// Look a postcode up, show it on the map and store the region details for the rest of the tool.
+function place(r,pc4,shown,addressSelection=null){
   const w=U[r.waterschap];
-  WW.state.region = {name:w.name, ws:w.name, hh:w.hh, postcode:shown, pc4, lat:r.lat, lon:r.lon, i:w.i, station:r.station, stationDistanceKm:r.stationDistanceKm, soilUnit:r.soilUnit, gt:r.gt, waterschap:r.waterschap};
+  const lat=addressSelection?.lat??r.lat, lon=addressSelection?.lon??r.lon;
+  WW.state.region = {
+    name:w.name, ws:w.name, hh:w.hh, postcode:shown, pc4, lat, lon, i:w.i,
+    station:addressSelection?.station??r.station,
+    stationDistanceKm:addressSelection?.distanceKm??r.stationDistanceKm,
+    soilUnit:r.soilUnit, soilCheckedOn:r.soilCheckedOn, soilSource:r.soilSource,
+    gt:r.gt, waterschap:r.waterschap, addressBased:Boolean(addressSelection)
+  };
   save();
   set(-1,w.i); readout(w.i);
-  const [x,y]=px([r.lon,r.lat]); pin.style.left=(x/MW*100)+'%'; pin.style.top=(y/MH*100)+'%';
+  const [x,y]=px([lon,lat]); pin.style.left=(x/MW*100)+'%'; pin.style.top=(y/MH*100)+'%';
   pin.classList.remove('show'); void pin.offsetWidth; pin.classList.add('show');
-  $('fWs').textContent=w.name; $('fWsT').textContent=w.hh?'Hoogheemraadschap':'Waterschap';
-  const station=data.stations.stations[String(r.station)];
-  $('fSoil').textContent=station?.name||'Not assigned'; $('fSoilT').textContent='nearest climate station';
-  $('fDry').textContent=Number.isFinite(r.stationDistanceKm)?`${r.stationDistanceKm} km`:'Not available'; $('fDryT').textContent='from postcode centre'; found.hidden=false;
-  cta.disabled=false; cta.textContent=`Continue with ${shown}`; note.textContent='';
+  renderLocationFacts(WW.state.region);
+  cta.disabled=false; cta.textContent=`Continue with ${shown}`;
 }
 function findPostcode(raw){
   const m=/^([1-9]\d{3})\s*([A-Za-z]{2})?$/.exec(raw.trim());
@@ -103,13 +169,51 @@ $('pcForm').addEventListener('submit',e=>{ e.preventDefault(); const res=findPos
   if(res.err){ msg.textContent=res.err; found.hidden=true; cta.disabled=true; cta.textContent='Enter your postcode first'; WW.state.region=null; save(); set(-1,-1); pin.classList.remove('show'); readout(-1); return; }
   msg.textContent=''; $('pc').value=res.shown; place(res.r,res.pc4,res.shown); });
 
+$('addressForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const suggestions=$('addressSuggestions'), status=$('addressMsg');
+  suggestions.replaceChildren(); suggestions.hidden=true; status.textContent='Searching PDOK…';
+  const result=await searchAddressesOrKeepPostcode($('address').value,WW.state.region);
+  if(result.fallback){
+    status.textContent=result.postcodeLocation
+      ? 'Address search unavailable or unmatched; continuing with your postcode location.'
+      : 'Address search unavailable or unmatched; enter your postcode to continue.';
+    return;
+  }
+  status.textContent='Select an address to use its coordinates.';
+  result.suggestions.forEach(item=>{
+    const option=document.createElement('button'); option.type='button'; option.className='btn ghost'; option.setAttribute('role','option'); option.textContent=item.label;
+    option.addEventListener('click',()=>{
+      const postcode=findPostcode(item.postcode), nearest=nearestStation(item.lat,item.lon,data.stations.stations);
+      if(postcode.err||!nearest){
+        status.textContent='This address cannot be matched to a postcode and eligible station; use the postcode search instead.';
+        suggestions.hidden=true; return;
+      }
+      $('pc').value=item.postcode;
+      $('pcMsg').textContent='';
+      status.textContent='Based on your address.';
+      place(postcode.r,postcode.pc4,item.postcode,{lat:item.lat,lon:item.lon,station:nearest.station,distanceKm:nearest.distanceKm});
+      suggestions.hidden=true;
+    });
+    suggestions.append(option);
+  });
+  suggestions.hidden=result.suggestions.length===0;
+});
+
 cv.addEventListener('pointermove',e=>{ const i=hit(e); if(i!==hover){set(i,sel);} readout(i>=0?i:sel);
   if(i>=0){const b=cv.getBoundingClientRect(); tip.textContent=U[i].name; tip.style.left=(e.clientX-b.left)+'px'; tip.style.top=(e.clientY-b.top)+'px'; tip.classList.add('show');} else tip.classList.remove('show'); });
 cv.addEventListener('pointerleave',()=>{set(-1,sel);tip.classList.remove('show');readout(sel);});
 cta.addEventListener('click',()=>{ const n=WW.next(); if(n) WW.go(n.id); else note.textContent='The next page is still being drawn.'; });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paintAll);
 (document.fonts&&document.fonts.ready||Promise.resolve()).then(paintAll); paintAll();
-if(WW.state.region && PC[WW.state.region.pc4]){ const saved=WW.state.region; $('pc').value=saved.postcode||saved.pc4; place(PC[saved.pc4],saved.pc4,$('pc').value); }
+if(WW.state.region && PC[WW.state.region.pc4]){
+  const saved=WW.state.region;
+  $('pc').value=saved.postcode||saved.pc4;
+  const addressSelection=saved.addressBased
+    ? {lat:saved.lat,lon:saved.lon,station:saved.station,distanceKm:saved.stationDistanceKm}
+    : null;
+  place(PC[saved.pc4],saved.pc4,$('pc').value,addressSelection);
+}
 
 /* ---------- Register pages ---------- */
 WW.register({ id:'home', label:'Introduction', intro:true });
@@ -235,8 +339,6 @@ $('qNext').addEventListener('click',()=>{
 
 
 /* ---------- Step 4 · Situation report ---------- */
-const numberFormat = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
-const formatNumber = value => Number.isFinite(value) ? numberFormat.format(value) : 'not available';
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[character]);
 const flagged = item => item.status === 'above' || item.status === 'wellAbove';
 
@@ -275,11 +377,16 @@ function checkDetails(item) {
   return `${estimated}<p class="say">${escapeHtml(item.reason || item.explanation)}</p>`;
 }
 
-function generalReport(checks, region) {
+function generalReport(checks, region, climate) {
   const attention = checks.filter(flagged).length;
   const notAssessed = checks.filter(item => item.status === 'notAssessed').length;
   const station = data.stations.stations[String(region?.station)];
+  const stationName = station?.name ?? climate?._meta?.stationName ?? (region?.station ? `KNMI station ${region.station}` : null);
   const total = checks.find(item => item.id === 'totalUse');
+  const distanceWarning = Number.isFinite(region?.stationDistanceKm)
+    && region.stationDistanceKm > stationDistanceWarningKm
+    ? `The matched station is more than ${stationDistanceWarningKm} km away; local rainfall may differ, so model-based results are estimated.`
+    : null;
   const soilUnits = total?.value?.soilUnits ?? [];
   const soilText = region?.soilUnit
     ? `Site soil unit ${escapeHtml(region.soilUnit)}.`
@@ -290,7 +397,7 @@ function generalReport(checks, region) {
     ? `${attention} model-based use check${attention === 1 ? ' exceeds' : 's exceed'} the selected modelled-need bands. These bands are a team design choice, not a regulatory standard.`
     : 'No assessed model-based use check exceeds the selected modelled-need bands. These bands are a team design choice, not a regulatory standard.';
   const basis = total?.basis ?? 'P90';
-  return `<div class="gen"><div><h3>Model summary</h3><p class="lead">${escapeHtml(intro)}${notAssessed ? ` ${notAssessed} check${notAssessed === 1 ? ' is' : 's are'} not assessed; each gives its reason below.` : ''}</p></div><div class="gtxt"><div class="gb"><h5>Location basis</h5><span class="tag">${station ? escapeHtml(station.name) : 'No station assigned'}</span><p>${Number.isFinite(region?.stationDistanceKm) ? `${formatNumber(region.stationDistanceKm)} km from the course.` : 'Station distance is not available.'} ${soilText}</p></div><div class="gb"><h5>Assessment basis</h5><span class="tag">${escapeHtml(basis)}</span><p>The model uses a matching consumption year when available; otherwise it compares with P90 and shows P50 alongside. No model equation or parameter is adjusted to change the result.</p></div></div></div>`;
+  return `<div class="gen"><div><h3>Model summary</h3><p class="lead">${escapeHtml(intro)}${notAssessed ? ` ${notAssessed} check${notAssessed === 1 ? ' is' : 's are'} not assessed; each gives its reason below.` : ''}</p></div><div class="gtxt"><div class="gb"><h5>Location basis</h5><span class="tag">${stationName ? escapeHtml(stationName) : 'No station assigned'}</span><p>${Number.isFinite(region?.stationDistanceKm) ? `${formatNumber(region.stationDistanceKm)} km from the course.` : 'Station distance is not available.'} ${soilText}</p>${distanceWarning?`<span class="tag bad">${escapeHtml(distanceWarning)}</span>`:''}</div><div class="gb"><h5>Assessment basis</h5><span class="tag">${escapeHtml(basis)}</span><p>The model uses a matching consumption year when available; otherwise it compares with P90 and shows P50 alongside. No model equation or parameter is adjusted to change the result.</p></div></div></div>`;
 }
 
 async function renderReport(st) {
@@ -306,7 +413,7 @@ async function renderReport(st) {
   let climateError = null;
   if (region.station) {
     try {
-      climate = await loadClimate(region.station);
+      climate = await loadClimate(region.station, parameters.season);
     } catch (error) {
       climateError = error;
     }
@@ -316,6 +423,9 @@ async function renderReport(st) {
   const assumptions = [
     ...usedPlaceholders.map(path => `${path}: placeholder parameter`),
     checks.some(item => item.estimated) ? 'One or more inputs were estimated; see the relevant check.' : null,
+    Number.isFinite(region.stationDistanceKm) && region.stationDistanceKm > stationDistanceWarningKm
+      ? `Station is beyond the ${stationDistanceWarningKm} km warning distance; model-based checks are estimated.`
+      : null,
     'useBands are a team design choice to confirm with WaterBank and the NGF.'
   ].filter(Boolean);
   body.replaceChildren();
@@ -334,11 +444,12 @@ async function renderReport(st) {
   const flaggedChecks = checks.filter(flagged);
   const assessed = checks.filter(item => item.status !== 'notAssessed');
   const station = data.stations.stations[String(region.station)];
+  const stationName = station?.name ?? climate?._meta?.stationName ?? (region.station ? `KNMI station ${region.station}` : null);
   const jumpLinks = flaggedChecks.map(item => `<button data-go="f-${escapeHtml(item.id)}">${escapeHtml(item.title)}</button>`).join('');
   body.insertAdjacentHTML('beforeend', `
-    <div class="rhead"><h2>Situation <em>report</em></h2><div class="rmeta">Course in<strong>${escapeHtml(region.name)}</strong>${station ? `${escapeHtml(station.name)}${Number.isFinite(region.stationDistanceKm) ? `, ${formatNumber(region.stationDistanceKm)} km away` : ''}<br>` : 'No KNMI station assigned<br>'}${new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' })}</div></div>
+    <div class="rhead"><h2>Situation <em>report</em></h2><div class="rmeta">Course in<strong>${escapeHtml(region.name)}</strong>${stationName ? `${escapeHtml(stationName)}${Number.isFinite(region.stationDistanceKm) ? `, ${formatNumber(region.stationDistanceKm)} km away` : ''}<br>` : 'No KNMI station assigned<br>'}${new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' })}</div></div>
     <div class="rsum"><div><b>${assessed.length}</b><span>checks assessed</span></div><div class="hot"><b>${flaggedChecks.length}</b><span>above the selected-need bands</span></div><div><b>${checks.length - assessed.length}</b><span>not assessed, with reasons</span></div>${jumpLinks ? `<div><span>Jump to</span><div class="chips">${jumpLinks}</div></div>` : ''}</div>
-    ${generalReport(checks, region)}
+    ${generalReport(checks, region, climate)}
     ${checks.map((item, index) => `<article class="f ${flagged(item) ? 'flag' : ''}" id="f-${escapeHtml(item.id)}"><span class="fnum">${String(index + 1).padStart(2, '0')}</span><div class="fl"><h4>${escapeHtml(item.title)}</h4><p class="rule">${escapeHtml(item.explanation)}</p></div><div class="fr"><span class="tag ${flagged(item) ? 'bad' : ''}">${item.status === 'notAssessed' ? 'Not assessed' : item.status === 'info' ? 'Context' : item.status === 'wellAbove' ? 'Well above' : item.status === 'above' ? 'Above' : 'On target'}</span>${checkDetails(item)}</div></article>`).join('')}
     <div class="rfoot"><button class="btn ghost" id="rEdit">Edit your answers</button><button class="btn ghost" id="rPrint">Print or save as PDF</button><button class="btn" id="rNext">See suggestions</button></div>`);
   $('rEdit').onclick = () => WW.go('quiz');
@@ -370,7 +481,7 @@ async function renderSuggestions(st){
   let climate=null;
   let climateError=null;
   if(region.station){
-    try{ climate=await loadClimate(region.station); }
+    try{ climate=await loadClimate(region.station,parameters.season); }
     catch(error){ climateError=error; }
   }
   const checks=runChecks(answers,region,data,climate);

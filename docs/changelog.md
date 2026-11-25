@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-25 — Phase 7, location upgrade
+
+- Expanded the KNMI pipeline to all returned stations with RH and EV24, applying the 95% threshold per April–October season before postcode matching or station modelling. The pipeline reports per-season completeness, kept/dropped stations, postcode distribution, and maximum station distance.
+- Added compact per-station climate snapshots with 0.1 mm values, date-ordered seasonal arrays, and nulls for missing observations. The browser loader expands compact data and retains legacy `days` compatibility.
+- Added the 25 km station-distance assumption; distant station-based use and storage checks are labelled estimated with the reason. The location page now reports water board, station/distance, checked soil and groundwater class, and drought context with sources.
+- Added optional PDOK address search using address coordinates for nearest eligible station selection, with a 4-second timeout and postcode fallback. Only postcode, coordinates, and station are persisted.
+- No GIS or BOFEK lookup was added; non-test-course soil and groundwater are not inferred. This remains deferred and questionnaire soil is used instead.
+- Evidence: synthetic three-station postcode-selection coverage and JavaScript tests for distance warnings, address success/error/timeout, drought fallback, and equivalent compact/legacy climate model results. Python pipeline tests pass. The all-station download and real postcode rebuild remain for the team to run; `node --test` could not be run in this environment.
+
 ## 2026-11-25 — Phase 6, questionnaire update
 
 - Replaced the old questionnaire with 24 skippable course, water, storage, irrigation/system and notes questions; added year-aware inputs, choice and yes/no/don't-know controls, gated storage details, and an explicit area-estimate option. Previous saved answer shapes continue to load safely.
@@ -25,7 +34,7 @@
 ## 2026-11-25 — Phase 4, lean scope
 
 - Added offline KNMI download/parsing, Staringreeks top-block soil building, nearest-station postcode assignment, and JavaScript-model station precomputation pipeline scripts.
-- Reduced Phase 4 from the original brief: removed GIS/BOFEK lookup, the Python model twin, and the broad all-station requirement. BOFEK map lookup remains deferred to Phase 7.
+- Reduced Phase 4 from the original brief: removed GIS/BOFEK lookup, the Python model twin, and the broad all-station requirement. GIS/BOFEK lookup remains out of scope after Phase 7; manually checked test-course records and the questionnaire soil answer are used instead.
 - Added a synthetic KNMI fixture and pipeline tests. Real KNMI station data for 1991–2025 was subsequently generated and committed in `e61dfc2`.
 
 ## 2026-11-25 — Entered sourced physical parameters (v0.1.0)
