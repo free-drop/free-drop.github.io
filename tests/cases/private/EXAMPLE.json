@@ -1,0 +1,25 @@
+{
+  "synthetic": true,
+  "course": "Example course",
+  "station": "290",
+  "soilUnit": "B01",
+  "year": 2026,
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-09-28"
+  },
+  "areasM2": {
+    "greens": 0,
+    "tees": 0,
+    "fairways": 0,
+    "other": 0
+  },
+  "measuredM3": {
+    "greens": 0,
+    "tees": 0,
+    "fairways": 0,
+    "other": 0
+  },
+  "areaSource": "Synthetic example only; no course areas measured.",
+  "measuredSource": "Synthetic example only; no measured irrigation volumes."
+}

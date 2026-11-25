@@ -1,0 +1,25 @@
+{
+  "synthetic": true,
+  "course": "Synthetic validation course",
+  "station": "290",
+  "soilUnit": "B01",
+  "year": 2018,
+  "period": {
+    "start": "2018-04-01",
+    "end": "2018-10-31"
+  },
+  "areasM2": {
+    "greens": 2500,
+    "tees": 1800,
+    "fairways": 62000,
+    "other": 15000
+  },
+  "measuredM3": {
+    "greens": 4100,
+    "tees": 1400,
+    "fairways": 17000,
+    "other": 2500
+  },
+  "areaSource": "Synthetic fixture values created for automated testing.",
+  "measuredSource": "Synthetic fixture values; not actual course irrigation data."
+}

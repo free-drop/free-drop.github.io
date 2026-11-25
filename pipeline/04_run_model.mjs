@@ -2,8 +2,17 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runCourse, summarise, droughtFrequency } from '../js/model/demand.js';
+import { percentile } from '../js/model/units.js';
+import { normaliseBenchmark } from './validation_helpers.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+// Source: deboer2020 (table by Lumbricus), read from a scrambled extract.
+const LUMBRICUS_NORMAL_M3 = 18000;
+const LUMBRICUS_DRY_M3 = 54000;
+const LUMBRICUS_AREA_HA = 18;
+const LUMBRICUS_NORMAL_DEFICIT_MM = 100;
+const LUMBRICUS_DRY_DEFICIT_MM = 300;
+const SENSE_FACTOR = 2;
 const args = process.argv.slice(2);
 const valueAfter = name => {
   const index = args.indexOf(name);
@@ -190,17 +199,36 @@ if (stationIds.includes('290') && soils.units.B01) {
     const dryM3 = ['greens', 'tees', 'fairways'].reduce((total, surface) => {
       return total + (normalSummary[surface].y2018 ?? 0) * params.typicalAreasPerHoleM2[surface].value * 18 / 1000;
     }, 0);
-    // Source: deboer2020, read from a scrambled extract.
-    const LUMBRICUS_NORMAL_M3 = 18000;
-    const LUMBRICUS_DRY_M3 = 54000;
-    const SENSE_FACTOR = 2;
-    const normalStatus = normalM3 >= LUMBRICUS_NORMAL_M3 / SENSE_FACTOR
-      && normalM3 <= LUMBRICUS_NORMAL_M3 * SENSE_FACTOR
-      ? 'WITHIN FACTOR 2' : 'OUTSIDE FACTOR 2 – INVESTIGATE';
-    const dryStatus = dryM3 >= LUMBRICUS_DRY_M3 / SENSE_FACTOR
-      && dryM3 <= LUMBRICUS_DRY_M3 * SENSE_FACTOR
-      ? 'WITHIN FACTOR 2' : 'OUTSIDE FACTOR 2 – INVESTIGATE';
-    console.log(`Station 290 / B01 typical 18-hole P50: ${normalM3.toFixed(0)} m³ (${normalStatus}); Lumbricus benchmark ~${LUMBRICUS_NORMAL_M3} m³`);
-    console.log(`Station 290 / B01 typical 18-hole 2018: ${dryM3.toFixed(0)} m³ (${dryStatus}); Lumbricus benchmark ~${LUMBRICUS_DRY_M3} m³`);
+    const modelAreaHa = ['greens', 'tees', 'fairways'].reduce((total, surface) => {
+      return total + params.typicalAreasPerHoleM2[surface].value * 18 / 10000;
+    }, 0);
+    const medianDeficitMm = percentile(
+      Object.values(stationResults['290'].deficitMm),
+      0.5
+    );
+    const dryDeficitMm = stationResults['290'].deficitMm[2018];
+    const compare = (label, modelM3, benchmarkM3, deficitMm, benchmarkDeficitMm) => {
+      const ratio = modelM3 / benchmarkM3;
+      const rawStatus = ratio >= 1 / SENSE_FACTOR && ratio <= SENSE_FACTOR
+        ? 'WITHIN FACTOR 2' : 'OUTSIDE FACTOR 2 – INVESTIGATE';
+      console.log(`Station 290 / B01 ${label} raw: model ${modelM3.toFixed(0)} m³; benchmark ${benchmarkM3.toFixed(0)} m³; ratio ${ratio.toFixed(2)} (${rawStatus})`);
+      const normalisedBenchmark = normaliseBenchmark(
+        benchmarkM3,
+        modelAreaHa,
+        deficitMm,
+        benchmarkDeficitMm,
+        LUMBRICUS_AREA_HA
+      );
+      const normalisedRatio = modelM3 / normalisedBenchmark;
+      const normalisedStatus = normalisedRatio >= 1 / SENSE_FACTOR && normalisedRatio <= SENSE_FACTOR
+        ? 'WITHIN FACTOR 2' : 'OUTSIDE FACTOR 2 – INVESTIGATE';
+      console.log(`Station 290 / B01 ${label} normalised (area and deficit): model ${modelM3.toFixed(0)} m³; benchmark ${normalisedBenchmark.toFixed(0)} m³; ratio ${normalisedRatio.toFixed(2)} (${normalisedStatus})`);
+    };
+    if (Number.isFinite(medianDeficitMm)) {
+      compare('P50', normalM3, LUMBRICUS_NORMAL_M3, medianDeficitMm, LUMBRICUS_NORMAL_DEFICIT_MM);
+    }
+    if (Number.isFinite(dryDeficitMm)) {
+      compare('2018', dryM3, LUMBRICUS_DRY_M3, dryDeficitMm, LUMBRICUS_DRY_DEFICIT_MM);
+    }
   }
 }

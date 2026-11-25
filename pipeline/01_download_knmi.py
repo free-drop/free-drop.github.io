@@ -2,7 +2,7 @@ import argparse
 import csv
 import json
 import re
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
@@ -68,16 +68,44 @@ def parse_response(text):
     return rows, stations
 
 
-def seasonal_completeness(rows, station):
-    seasonal = [
-        row for row in rows
-        if row["station"] == station and "04-01" <= row["date"][5:] <= "10-31"
-    ]
-    complete = sum(row["P_mm"] is not None and row["ETref_mm"] is not None for row in seasonal)
-    return complete / len(seasonal) * 100 if seasonal else 0.0
+def season_dates(year, season_start, season_end):
+    start = date.fromisoformat(f"{year}-{season_start}")
+    end = date.fromisoformat(f"{year}-{season_end}")
+    if end < start:
+        raise ValueError("Configured season.endDate must not precede season.startDate.")
+    dates = []
+    current = start
+    while current <= end:
+        dates.append(current.isoformat())
+        current += timedelta(days=1)
+    return dates
 
 
-def write_outputs(rows, stations, output_root):
+def seasonal_completeness(rows, station, season_start, season_end):
+    by_year = {}
+    for row in rows:
+        if row["station"] == station:
+            year = int(row["date"][:4])
+            by_year.setdefault(year, {})[row["date"]] = row
+    report = {}
+    for year, station_days in sorted(by_year.items()):
+        expected = season_dates(year, season_start, season_end)
+        complete = sum(
+            day in station_days and
+            station_days[day]["P_mm"] is not None and
+            station_days[day]["ETref_mm"] is not None
+            for day in expected
+        )
+        report[year] = {
+            "completeDays": complete,
+            "seasonDays": len(expected),
+            "percent": complete / len(expected) * 100,
+            "complete": complete / len(expected) >= 0.95,
+        }
+    return report
+
+
+def write_outputs(rows, stations, output_root, season_start, season_end):
     knmi_dir = output_root / "pipeline/raw/knmi"
     knmi_dir.mkdir(parents=True, exist_ok=True)
     for station in sorted(stations):
@@ -93,9 +121,16 @@ def write_outputs(rows, stations, output_root):
         print(
             f"{station}: {station_rows[0]['date']} to {station_rows[-1]['date']}; "
             f"{len(station_rows)} days; missing P_mm={missing_p}; "
-            f"missing ETref_mm={missing_et}; "
-            f"Apr-Oct completeness={seasonal_completeness(station_rows, station):.1f}%"
+            f"missing ETref_mm={missing_et}"
         )
+        for year, result in seasonal_completeness(
+            station_rows, station, season_start, season_end
+        ).items():
+            state = "complete" if result["complete"] else "incomplete"
+            print(
+                f"  season {year}: {result['completeDays']}/{result['seasonDays']} days "
+                f"({result['percent']:.1f}%; {state})"
+            )
     with (knmi_dir / "stations_meta.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=["station", "name", "lat", "lon", "elevation_m"])
         writer.writeheader()
@@ -112,6 +147,9 @@ def main():
     parser.add_argument("--output-dir")
     args = parser.parse_args()
     end = args.end or f"{date.today().year - 1}1231"
+    parameters = json.loads((ROOT / "data/parameters.json").read_text(encoding="utf-8"))
+    season_start = parameters["season"]["startDate"]
+    season_end = parameters["season"]["endDate"]
     station_arg = "ALL" if args.stations == "all" else args.stations.replace(",", ":")
     output_root = Path(args.output_dir) if args.output_dir else ROOT
     if args.dry_run:
@@ -136,7 +174,7 @@ def main():
         }
         (knmi_dir / f"{raw_name}.json").write_text(json.dumps(sidecar, indent=2) + "\n", encoding="utf-8")
     rows, stations = parse_response(text)
-    write_outputs(rows, stations, output_root)
+    write_outputs(rows, stations, output_root, season_start, season_end)
 
 
 if __name__ == "__main__":

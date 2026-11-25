@@ -1,10 +1,16 @@
 # Changelog
 
+## 2026-11-25 — Validation tools (between Phase 4 and 5)
+
+- Added support for complete current-season KNMI downloads through 31 October, season-aware completeness reporting, and normalized station sense checks without modifying model results or parameter values.
+- Added a private course-use comparison command using the existing model and sensitivity functions, synthetic fixtures, tests, and a validation log.
+- Evidence: Phase 4 real-data run commit `e61dfc2`; course-specific values must be entered locally by the team and are not committed.
+
 ## 2026-11-25 — Phase 4, lean scope
 
 - Added offline KNMI download/parsing, Staringreeks top-block soil building, nearest-station postcode assignment, and JavaScript-model station precomputation pipeline scripts.
 - Reduced Phase 4 from the original brief: removed GIS/BOFEK lookup, the Python model twin, and the broad all-station requirement. BOFEK map lookup remains deferred to Phase 7.
-- Added a synthetic KNMI fixture and pipeline tests. Real data remains undownloaded; users must run the documented commands.
+- Added a synthetic KNMI fixture and pipeline tests. Real KNMI station data for 1991–2025 was subsequently generated and committed in `e61dfc2`.
 
 ## 2026-11-25 — Entered sourced physical parameters (v0.1.0)
 

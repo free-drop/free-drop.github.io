@@ -27,3 +27,11 @@ KNMI daily observations are requested over complete calendar years. The model on
 Soil units are temporarily keyed by Staringreeks top-layer building-block codes rather than BOFEK unit IDs. Field capacity and wilting point are calculated with Mualem–van Genuchten parameters at the pF values configured in `parameters.json`. B-block results are rounded to three decimals for the JSON output.
 
 The nearest station is assigned by haversine distance from the pc4 centroid. Test-course soil assignments come from an explicit CSV, because BOFEK map lookup and GIS are deferred.
+
+## Validation tools (between Phase 4 and 5)
+
+The season can be downloaded before the calendar year ends by setting the KNMI request end date to 31 October. A season is assessed against all expected dates from `parameters.json → season`; a year is eligible when at least 95% of those days contain both precipitation and reference evaporation. No December observations are required for an April–October season.
+
+The station sense check reports both the unadjusted Lumbricus benchmark and a normalized benchmark. Normalization is linear in model course area and the station's observed seasonal deficit: `benchmark × (modelAreaHa / 18) × (deficitMm / benchmarkDeficitMm)`. The unadjusted result is retained for transparency; neither comparison changes model outputs or parameters.
+
+`pipeline/05_compare_course.mjs` filters the station climate to a case's stated period, runs the existing course model, and uses the existing one-at-a-time `sensitivity` envelope (P50 basis) to report per-surface and total modelled gross demand. It reports measured/modelled as measured volume divided by the base model volume, and marks whether measured volumes fall within the sensitivity range. Every case area must be positive; missing or zero areas cause an explicit refusal. The result records area and measured-use source notes and the parameter version.

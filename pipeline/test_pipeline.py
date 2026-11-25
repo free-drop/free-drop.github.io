@@ -37,6 +37,16 @@ class PipelineTests(unittest.TestCase):
         self.assertAlmostEqual(b05_fc, 0.121, delta=0.002)
         self.assertAlmostEqual(b05_wp, 0.012, delta=0.002)
 
+    def test_partial_calendar_year_can_have_complete_season(self):
+        knmi = load_module("download_knmi", ROOT / "pipeline/01_download_knmi.py")
+        rows = [
+            {"station": "290", "date": date, "P_mm": 1.0, "ETref_mm": 2.0}
+            for date in knmi.season_dates(2026, "04-01", "10-31")
+        ]
+        result = knmi.seasonal_completeness(rows, "290", "04-01", "10-31")
+        self.assertEqual(result[2026]["percent"], 100)
+        self.assertTrue(result[2026]["complete"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { spawn } from 'node:child_process';
+import { normaliseBenchmark } from '../pipeline/validation_helpers.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -54,6 +55,37 @@ test('Phase 4 dry-run model outputs have valid station and climate shapes', asyn
     // Missing precipitation or reference evaporation rows are dropped, so this is lower than the full season day count.
     assert.equal(climate.days.length, expectedDays);
     assert.deepEqual([...new Set(climate.days.map(day => day.date.slice(0, 4)))], ['2018', '2019']);
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});
+
+test('normalised Lumbricus benchmark scales to area and deficit', () => {
+  assert.equal(normaliseBenchmark(18000, 13.6, 160, 100, 18), 21760);
+});
+
+test('course comparison refuses zero-area example and writes a synthetic happy-path report', async () => {
+  const temp = await mkdtemp(join(tmpdir(), 'free-drop-course-compare-'));
+  try {
+    await assert.rejects(
+      runNodeScript('pipeline/05_compare_course.mjs', [
+        '--case', 'tests/cases/private/EXAMPLE.json',
+        '--output', join(temp, 'example.result.md'),
+      ]),
+      /areasM2\.greens must be a positive number/
+    );
+
+    const resultPath = join(temp, 'synthetic.result.md');
+    await runNodeScript('pipeline/05_compare_course.mjs', [
+      '--case', 'tests/fixtures/course_case_synthetic.json',
+      '--output', resultPath,
+    ]);
+    const report = await readFile(resultPath, 'utf8');
+    assert.match(report, /# Course validation: Synthetic validation course/);
+    assert.match(report, /Parameter version: 0\.1\.0/);
+    assert.match(report, /\| greens \|/);
+    assert.match(report, /\| Total \|/);
+    assert.match(report, /Synthetic fixture values; not actual course irrigation data\./);
   } finally {
     await rm(temp, { recursive: true, force: true });
   }

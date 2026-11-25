@@ -19,6 +19,7 @@ python3 pipeline/01_download_knmi.py --stations 290,260
 python3 pipeline/02_build_soils.py
 python3 pipeline/03_build_postcodes.py --stations 290,260
 node pipeline/04_run_model.mjs --stations 290,260
+node pipeline/05_compare_course.mjs --case tests/cases/private/<name>.json
 python3 -m unittest pipeline/test_pipeline.py
 node --test
 ```
@@ -30,6 +31,15 @@ Script 02 creates `data/soils.json` from `pipeline/raw/soils/staring2018_tabel3.
 Script 03 assigns each pc4 to the nearest sufficiently complete station and merges test-course soil assignments from `pipeline/raw/soils/test_courses.csv`. The header-only template is created automatically.
 
 Script 04 imports `runCourse`, `summarise`, and `droughtFrequency` from JavaScript. It writes `data/stations.json` and `data/climate/<station>.json`.
+
+To add the latest available season, request through 31 October even though the calendar year has not ended:
+
+```bash
+python3 pipeline/01_download_knmi.py --stations 290,260 --end <YYYY>1031
+node pipeline/04_run_model.mjs --stations 290,260
+```
+
+Script 05 compares a private course case with the matching station climate and emits a Markdown report. Private case files stay local; `tests/cases/private/EXAMPLE.json` is the only tracked file in that directory and contains zeros to demonstrate input validation.
 
 Offline synthetic checks:
 
