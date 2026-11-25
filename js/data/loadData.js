@@ -13,6 +13,7 @@ const DATA_FILES = [
 ];
 
 export let placeholderParameters = [];
+const climateCache = new Map();
 
 function assertObject(value, label) {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
@@ -258,4 +259,43 @@ export async function loadData() {
   const data = Object.fromEntries(entries);
   const placeholders = validateData(data);
   return { data, placeholders };
+}
+
+/**
+ * Fetch and cache validated daily climate data for a KNMI station.
+ * @param {string|number} station KNMI station identifier
+ * @returns {Promise<object>} Station climate JSON
+ */
+export function loadClimate(station) {
+  const key = String(station);
+  if (!/^\d+$/.test(key)) return Promise.reject(new TypeError('A numeric KNMI station is required to load climate data.'));
+  if (!climateCache.has(key)) {
+    const request = fetch(`data/climate/${key}.json`).then(async response => {
+      if (!response.ok) throw new Error(`Could not load data/climate/${key}.json: HTTP ${response.status}.`);
+      const climate = await response.json();
+      assertObject(climate, `data/climate/${key}.json`);
+      if (String(climate.station) !== key || !Array.isArray(climate.days)) {
+        throw new TypeError(`Invalid climate file data/climate/${key}.json: station and days[] are required.`);
+      }
+      climate.days.forEach((day, index) => {
+        const label = `data/climate/${key}.json days[${index}]`;
+        assertObject(day, label);
+        if (
+          typeof day.date !== 'string' ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(day.date) ||
+          !Object.hasOwn(day, 'P_mm') ||
+          !Object.hasOwn(day, 'ETref_mm') ||
+          ![day.P_mm, day.ETref_mm].every(value => value === null || (typeof value === 'number' && Number.isFinite(value)))
+        ) {
+          throw new TypeError(`${label} must include date, P_mm, and ETref_mm (numeric values or null).`);
+        }
+      });
+      return climate;
+    }).catch(error => {
+      climateCache.delete(key);
+      throw error;
+    });
+    climateCache.set(key, request);
+  }
+  return climateCache.get(key);
 }

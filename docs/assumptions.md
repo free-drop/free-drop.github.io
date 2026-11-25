@@ -2,10 +2,10 @@
 
 ## Phase 2 data status
 
-- Every future physical model parameter is currently a placeholder with a provisional zero value, zero low/high bounds, a null source, and a `TODO(team): source needed` note. These values are not used by the current prototype report.
-- Prototype reference thresholds, the comparison buffer, the sand multiplier, and source ranking remain in `parameters.json → legacyReferences` as unsourced assumptions. They are retained only to preserve Phase 1 behaviour and are marked for removal in Phase 5.
-- The prototype's postcode soil letters and High/Low drought labels are carried forward unchanged; they are not verified BOFEK assignments or a drought-frequency calculation. The team must verify them before relying on location results.
-- MCDA scores and criteria weights are placeholders pending agreement with WaterBank and the NGF. Legacy suggestion scores remain alongside schema-conforming weights so the prototype recommendations behave as before.
+- Physical parameters have sourced, assumption, and placeholder statuses. Placeholder values remain provisional and must not be interpreted as measured data; the model reports the placeholder paths used in its output.
+- Prototype reference thresholds, the comparison buffer, the sand multiplier, and source ranking were removed when the Phase 5 model-based checks replaced the prototype report.
+- The postcode soil letters and water-board drought labels are not used as model inputs. Unknown site soils use the Phase 5 soil envelope, and drought context is calculated from stored station seasonal deficits.
+- MCDA scores and criteria weights are placeholders pending agreement with WaterBank and the NGF. Existing suggestion weights remain; the retired `spph` and `spray` scoring signals are no longer supplied.
 
 ## Phase 3 model conventions
 
@@ -42,3 +42,11 @@ The greens and fairways Kc values are based on measurements against FAO Penman-M
 - Staringreeks B-block values are provisional pipeline templates until every row is checked against Table 3. O-block data is retained only in the source CSV.
 - Test-course soil assignments and groundwater classes require manual course-level entries from the team; no GIS or BOFEK map interpretation is performed in this phase.
 - Days with a missing `P_mm` or `ETref_mm` are dropped from the daily water balance rather than filled. This slightly underestimates seasonal demand; years with less than 95% complete season data are excluded entirely.
+
+## Phase 5 report assumptions
+
+- Where a postcode has no assigned site soil, the report runs each sandy soil unit in the tool and shows the resulting minimum–maximum demand envelope. Greens use `sandRootzone`; no single site soil is guessed.
+- Missing greens, tees or fairways areas may be estimated from the number of holes and `typicalAreasPerHoleM2`. Such model results are labelled estimated. Without areas or a hole count, area-based checks are not assessed.
+- The `useBands` thresholds (1.00 and 1.25 relative to P90 demand) are team design choices to confirm with WaterBank and the NGF. They are not sourced standards.
+- `DUbyCondition` is a placeholder for future condition-specific distribution uniformity; current model runs continue to use each surface's `DU`.
+- Storage/self-sufficiency is not assessed until Phase 6 adds pond and catchment questions. Water-source shares are reported factually and are not ranked.

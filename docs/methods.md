@@ -2,9 +2,9 @@
 
 ## Phase 2 data registry
 
-Prototype geography, questionnaire content, solutions, recommendation scores, and reference values are loaded from `data/*.json`. Phase 2 does not change calculation methods: the legacy report still uses the original prototype checks. Its reference values are explicitly isolated in `parameters.json → legacyReferences`; they are not physical-model outputs.
+Prototype geography, questionnaire content, solutions, and recommendation scores are loaded from `data/*.json`. Report calculations use the soil-water model described below; prototype reference checks have been removed.
 
-The data loader fetches and validates the data files before starting the app. It exposes the paths and metadata for every configured placeholder parameter. The report warning identifies the unsourced legacy assumptions used in its results; the physical-model placeholders are not used by the legacy calculations.
+The data loader fetches and validates the data files before starting the app. It exposes placeholder parameter paths and loads station climate data on demand, validating and caching it per station.
 
 ## Phase 3: soil-water balance and demand
 
@@ -35,3 +35,11 @@ The season can be downloaded before the calendar year ends by setting the KNMI r
 The station sense check reports both the unadjusted Lumbricus benchmark and a normalized benchmark. Normalization is linear in model course area and the station's observed seasonal deficit: `benchmark × (modelAreaHa / 18) × (deficitMm / benchmarkDeficitMm)`. The unadjusted result is retained for transparency; neither comparison changes model outputs or parameters.
 
 `pipeline/05_compare_course.mjs` filters the station climate to a case's stated period, runs the existing course model, and uses the existing one-at-a-time `sensitivity` envelope (P50 basis) to report per-surface and total modelled gross demand. It reports measured/modelled as measured volume divided by the base model volume, and marks whether measured volumes fall within the sensitivity range. Every case area must be positive; missing or zero areas cause an explicit refusal. The result records area and measured-use source notes and the parameter version.
+
+## Phase 5: model-based checks
+
+The report compares annual consumption with course demand at P90 (the 1-in-10 dry-year percentile), and shows P50 alongside. Demand ranges combine each surface's one-at-a-time sensitivity envelope with the soil envelope where the postcode has no known soil unit. Greens always use `sandRootzone`; other surfaces run against each site-soil unit for an unknown-site-soil envelope. Areas come from the questionnaire or, when missing, from `typicalAreasPerHoleM2 × holes`; estimated inputs are labelled.
+
+Use bands classify the consumption-to-P90 ratio: at or below 1.00 is on target; above 1.00 through 1.25 is above; greater than 1.25 is well above. These thresholds are team design assumptions pending confirmation with WaterBank and the NGF, not regulatory standards. Total use is also converted to mm over the irrigated area, and surface use is the stated distribution share multiplied by total annual consumption. Missing inputs are listed with a reason rather than inferred.
+
+Drought context uses the station's stored seasonal deficit series to report the median, 2018, latest season, and threshold exceedance count. Water sources are reported as user-entered shares without ranking. System age and irrigation scheduling are context only. Storage is not assessed until the pond and catchment questions are added in Phase 6. The model continues using `surfaces.*.DU`; `DUbyCondition` remains a placeholder.

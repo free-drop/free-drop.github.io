@@ -3,7 +3,7 @@
     "version": "0.1.0",
     "built": "2026-11-25",
     "sources": [],
-    "notes": "Physical parameters entered from literature on 2026-11-25; see each parameter's source and note. useBands and seepageMmPerDay remain placeholders. Values marked assumption must be checked against course measurements."
+    "notes": "Physical parameters entered from literature on 2026-11-25; see each parameter's source and note. DUbyCondition and seepageMmPerDay remain placeholders; useBands are team design assumptions. Values marked assumption must be checked against course measurements."
   },
   "surfaces": {
     "greens": {
@@ -345,22 +345,51 @@
   },
   "useBands": {
     "onTargetMax": {
-      "value": 0.0,
-      "unit": "fraction",
-      "low": 0.0,
-      "high": 0.0,
+      "value": 1.0,
+      "unit": "ratio to modelled P90 need",
+      "low": 1.0,
+      "high": 1.0,
       "source": null,
-      "status": "placeholder",
-      "note": "TODO(team): source needed"
+      "status": "assumption",
+      "note": "Team design choice (to confirm with WaterBank and the NGF): use at or below the modelled need of a 1-in-10 dry year at the course's location counts as on target."
     },
     "aboveMax": {
+      "value": 1.25,
+      "unit": "ratio to modelled P90 need",
+      "low": 1.25,
+      "high": 1.25,
+      "source": null,
+      "status": "assumption",
+      "note": "Team design choice: up to 25% above the modelled P90 need counts as above; more counts as well above. 25% sits inside the model's own uncertainty range (DU, Zr, Kc)."
+    }
+  },
+  "DUbyCondition": {
+    "new": {
       "value": 0.0,
       "unit": "fraction",
       "low": 0.0,
       "high": 0.0,
       "source": null,
       "status": "placeholder",
-      "note": "TODO(team): source needed"
+      "note": "TODO(team): source needed. DU by system condition; until sourced, the model uses surfaces.*.DU."
+    },
+    "average": {
+      "value": 0.0,
+      "unit": "fraction",
+      "low": 0.0,
+      "high": 0.0,
+      "source": null,
+      "status": "placeholder",
+      "note": "TODO(team): source needed. DU by system condition; until sourced, the model uses surfaces.*.DU."
+    },
+    "old": {
+      "value": 0.0,
+      "unit": "fraction",
+      "low": 0.0,
+      "high": 0.0,
+      "source": null,
+      "status": "placeholder",
+      "note": "TODO(team): source needed. DU by system condition; until sourced, the model uses surfaces.*.DU."
     }
   },
   "typicalAreasPerHoleM2": {
@@ -391,124 +420,6 @@
       "status": "sourced",
       "note": "Source detail: Shaddox et al. (2023), HortTechnology 33(3), 296-304; De Boer, B. (2020), Maak de borst maar nat, Greenkeeper 3/2020, pp. 32-37 (table by Lumbricus). US median 2021: 27.1 acres of fairways = 6,093 m² per hole. Dutch estimate: 15.5 ha for an 18-hole course = 8,611 m² per hole, used as the high value."
     }
-  },
-  "legacyReferences": {
-    "usage": {
-      "ref": {
-        "value": 200,
-        "unit": "mm per year",
-        "low": 200,
-        "high": 200,
-        "source": null,
-        "status": "assumption",
-        "note": "prototype value, unsourced, to be removed in Phase 5"
-      }
-    },
-    "sprayersPerHectare": {
-      "ref": {
-        "value": 60,
-        "unit": "sprayers per hectare",
-        "low": 60,
-        "high": 60,
-        "source": null,
-        "status": "assumption",
-        "note": "prototype value, unsourced, to be removed in Phase 5"
-      }
-    },
-    "sprayingDays": {
-      "ref": {
-        "value": 75,
-        "unit": "days per year",
-        "low": 75,
-        "high": 75,
-        "source": null,
-        "status": "assumption",
-        "note": "prototype value, unsourced, to be removed in Phase 5"
-      },
-      "tolerance": {
-        "value": 20,
-        "unit": "days",
-        "low": 20,
-        "high": 20,
-        "source": null,
-        "status": "assumption",
-        "note": "prototype value, unsourced, to be removed in Phase 5"
-      }
-    },
-    "systemAge": {
-      "ref": {
-        "value": 20,
-        "unit": "years",
-        "low": 20,
-        "high": 20,
-        "source": null,
-        "status": "assumption",
-        "note": "prototype value, unsourced, to be removed in Phase 5"
-      }
-    },
-    "distributionMmPerYear": {
-      "Greens": {
-        "value": 1040,
-        "unit": "mm per year",
-        "low": 1040,
-        "high": 1040,
-        "source": null,
-        "status": "assumption",
-        "note": "prototype value, unsourced, to be removed in Phase 5"
-      },
-      "Tees": {
-        "value": 428,
-        "unit": "mm per year",
-        "low": 428,
-        "high": 428,
-        "source": null,
-        "status": "assumption",
-        "note": "prototype value, unsourced, to be removed in Phase 5"
-      },
-      "Fairways": {
-        "value": 65,
-        "unit": "mm per year",
-        "low": 65,
-        "high": 65,
-        "source": null,
-        "status": "assumption",
-        "note": "prototype value, unsourced, to be removed in Phase 5"
-      },
-      "Other": {
-        "value": 126,
-        "unit": "mm per year",
-        "low": 126,
-        "high": 126,
-        "source": null,
-        "status": "assumption",
-        "note": "prototype value, unsourced, to be removed in Phase 5"
-      }
-    },
-    "bufferFactor": {
-      "value": 1.1,
-      "unit": "fraction",
-      "low": 1.1,
-      "high": 1.1,
-      "source": null,
-      "status": "assumption",
-      "note": "prototype value, unsourced, to be removed in Phase 5"
-    },
-    "sandReferenceFactor": {
-      "value": 1.4545454545454546,
-      "unit": "fraction",
-      "low": 1.4545454545454546,
-      "high": 1.4545454545454546,
-      "source": null,
-      "status": "assumption",
-      "note": "prototype value, unsourced, to be removed in Phase 5"
-    },
-    "sourceRank": [
-      "Treated effluent",
-      "Groundwater",
-      "Surface water",
-      "Drinking water"
-    ],
-    "notes": "prototype value, unsourced, to be removed in Phase 5"
   },
   "seepageMmPerDay": {
     "value": 0.0,

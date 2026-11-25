@@ -1,6 +1,8 @@
 import { createRouter } from '../../app/router.js';
 import { renderWarningBanner } from '../components/warning.js';
 import { save, state } from '../../app/state.js';
+import { loadClimate } from '../../data/loadData.js';
+import { runChecks } from '../../model/checks.js';
 
 export function bootLegacyApp(data){
 
@@ -16,7 +18,6 @@ const R = waterschappen.regions;
 const WS = R.map(region => region.boundary);
 const DROUGHT = R.map(region => region.drought);
 const U = R.map((region, i) => ({...region, wi: i, ws: region.name, drought: DROUGHT[i], i}));
-const SOILNAME = postcodes.soilLetters;
 const PC = postcodes.pc4;
 const LAND = coastline.land;
 const ISLAND_OWNER = waterschappen.islandOwner;
@@ -80,15 +81,16 @@ function hit(e){ const b=cv.getBoundingClientRect(), x=Math.floor((e.clientX-b.l
 
 // Look a postcode up, show it on the map and store the region details for the rest of the tool
 function place(r,pc4,shown){
-  const w=U[r.waterschap], soil=SOILNAME[r.soilLetter];
-  WW.state.region = {name:w.name, ws:w.name, hh:w.hh, drought:w.drought, soil, soilEstimate:postcodes._meta.soilEstimate, postcode:shown, pc4, lat:r.lat, lon:r.lon, i:w.i};
+  const w=U[r.waterschap];
+  WW.state.region = {name:w.name, ws:w.name, hh:w.hh, postcode:shown, pc4, lat:r.lat, lon:r.lon, i:w.i, station:r.station, stationDistanceKm:r.stationDistanceKm, soilUnit:r.soilUnit, gt:r.gt, waterschap:r.waterschap};
   save();
   set(-1,w.i); readout(w.i);
   const [x,y]=px([r.lon,r.lat]); pin.style.left=(x/MW*100)+'%'; pin.style.top=(y/MH*100)+'%';
   pin.classList.remove('show'); void pin.offsetWidth; pin.classList.add('show');
   $('fWs').textContent=w.name; $('fWsT').textContent=w.hh?'Hoogheemraadschap':'Waterschap';
-  $('fSoil').textContent=soil; $('fSoilT').textContent=postcodes._meta.soilEstimate?'Regional estimate':'Bodemkaart (BRO)';
-  $('fDry').textContent=w.drought; found.hidden=false;
+  const station=data.stations.stations[String(r.station)];
+  $('fSoil').textContent=station?.name||'Not assigned'; $('fSoilT').textContent='nearest climate station';
+  $('fDry').textContent=Number.isFinite(r.stationDistanceKm)?`${r.stationDistanceKm} km`:'Not available'; $('fDryT').textContent='from postcode centre'; found.hidden=false;
   cta.disabled=false; cta.textContent=`Continue with ${shown}`; note.textContent='';
 }
 function findPostcode(raw){
@@ -197,7 +199,7 @@ function restoreAnswers(answers){
   });
   answersRestored=true;
 }
-function quizEnter(st){ restoreAnswers(st.answers||{}); $('qRegion').innerHTML = st.region ? `${st.region.name}<small style="display:block;margin-top:4px;font:400 .85rem var(--sans);color:var(--muted)">Postcode ${st.region.postcode}<br>${st.region.soil} soil, ${st.region.drought.toLowerCase()} drought risk</small>` : ''; quizSync(); }
+function quizEnter(st){ restoreAnswers(st.answers||{}); const station=data.stations.stations[String(st.region?.station)]; $('qRegion').innerHTML = st.region ? `${st.region.name}<small style="display:block;margin-top:4px;font:400 .85rem var(--sans);color:var(--muted)">Postcode ${st.region.postcode}<br>${station?.name||'No KNMI station'}${Number.isFinite(st.region.stationDistanceKm)?`, ${st.region.stationDistanceKm} km away`:''}</small>` : ''; quizSync(); }
 $('qform').addEventListener('input',quizSync); $('qform').addEventListener('change',quizSync);
 $('qform').addEventListener('click',e=>{ const b=e.target.closest('.clr'); if(!b) return; const q=b.closest('.q'); q.querySelectorAll('input').forEach(i=>{ if(i.type==='checkbox'||i.type==='radio') i.checked=false; else i.value=''; }); q.querySelectorAll('select').forEach(x=>x.selectedIndex=0); quizSync(); });
 $('qBack').addEventListener('click',()=>WW.go('location'));
@@ -209,141 +211,102 @@ $('qNext').addEventListener('click',()=>{
 
 
 /* ---------- Step 4 · Situation report ---------- */
-// Reference values. Water is measured in mm per year: 1 mm = 1 litre per m² = 1 m³ per 1,000 m².
-// No margin is applied to the three per-area references; a course is flagged when it is above the reference.
-const legacyReferences = parameters.legacyReferences;
-const REF = { usage:{ref:legacyReferences.usage.ref.value}, spph:{ref:legacyReferences.sprayersPerHectare.ref.value}, spray:{ref:legacyReferences.sprayingDays.ref.value,tol:legacyReferences.sprayingDays.tolerance.value}, age:{ref:legacyReferences.systemAge.ref.value}, dist:Object.fromEntries(Object.entries(legacyReferences.distributionMmPerYear).map(([name,value])=>[name,value.value])) };
-// Sandy soil holds less water, so courses on sand are allowed more: the usage and distribution references are raised by 1600/1100 (the earlier 1,100 to 1,600 m³ per hole step).
-// Buffer: a course is only flagged once it is more than 10% above the reference for water usage (total and per surface).
-const BUF = legacyReferences.bufferFactor.value;
-const SAND_FACTOR = legacyReferences.sandReferenceFactor.value;
-function refsFor(region){ const sand=!!region&&/sand/i.test(region.soil||''), k=sand?SAND_FACTOR:1;
-  return { sand, k, usage:{ref:REF.usage.ref*k}, dist:Object.fromEntries(Object.entries(REF.dist).map(([n,v])=>[n,v*k])) }; }
-const DROUGHT_TXT = 'Your course is situated in an area at higher risk of droughts. Make sure your course is prepared for longer periods of drought. This risk also means that your Waterschap is more likely to restrict your water usage.';
-const SRC_RANK = legacyReferences.sourceRank;
-const nfmt = new Intl.NumberFormat('en-GB',{maximumFractionDigits:1}), nf = v => nfmt.format(v), nf0 = v => Math.round(v).toLocaleString('en-GB');
-function gauge(v,ref,lim,flag){ const max=(Math.max(v,lim||ref)*1.25)||1;
-  return `<div class="gauge"><i class="${flag?'bad':''}" style="width:${Math.min(100,v/max*100)}%"></i><b style="left:${ref/max*100}%"></b>${lim?`<b class="lim" style="left:${lim/max*100}%"></b>`:''}</div>`; }
-const has = v => v!==null && v!==undefined && v!=='' && !Number.isNaN(v);
-const metric = (v,unit,ref,lim,flag,say) => v===null
-  ? `<p class="say">This can’t be calculated yet.</p>`
-  : `<p class="big">${nf(v)}<small>${unit}</small></p>${gauge(v,ref,lim,flag)}<p class="say ${flag?'hit':''}">${say}</p>`;
+const numberFormat = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
+const formatNumber = value => Number.isFinite(value) ? numberFormat.format(value) : 'not available';
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[character]);
+const flagged = item => item.status === 'above' || item.status === 'wellAbove';
 
-const SURF = [['Greens','Greens'],['Tees','Tees'],['Fairways','Fairways'],['Other','Other']];
-// Surface areas in m². Tees, fairways and greens are needed for a total; "Other" counts as 0 when left empty.
-function areasOf(A){ const a=A.areas||{}, g=k=>has(a[k])&&+a[k]>0?+a[k]:null;
-  const known=!!(g('Greens')&&g('Tees')&&g('Fairways'));
-  return { a:Object.fromEntries(SURF.map(([k])=>[k,g(k)])), total:known?SURF.reduce((t,[k])=>t+(g(k)||0),0):null }; }
-function makeReport(A,region){
-  const ar=areasOf(A), ha=ar.total?ar.total/10000:null, cons=has(A.consumption)?+A.consumption:null, D=A.distribution||{}, S = A.sources||{}, F = [], RF=refsFor(region), sandNote=RF.sand?` Sandy soil: the reference is raised by ${Math.round((SAND_FACTOR-1)*100)}% (×${SAND_FACTOR.toFixed(2)}).`:'';
-  // 1 · water use per m² (mm per year)
-  { const r=RF.usage, lim=r.ref*BUF, v=ar.total&&cons!==null?cons/ar.total*1000:null, flag=v!==null&&v>lim;
-  F.push({id:'usage', name:'Water usage per m²', val:v, flag, rule:`Reference: ${nf0(r.ref)} mm of water per m² per year (1 mm = 1 litre per m²).${sandNote} Flagged when your course is more than ${Math.round((BUF-1)*100)}% above it (over ${nf0(lim)} mm).`,
-      body:metric(v,'mm per m² per year',r.ref,lim,flag, v===null?'':`Based on ${nf(cons)} m³ over ${nf(ha)} ha. `+(flag?`That is ${nf0(v-r.ref)} mm (${nf0((v/r.ref-1)*100)}%) above the reference, beyond the 10% buffer. <strong>Overall water usage should be lowered.</strong>`:(v>r.ref?`Slightly above the reference, but within the 10% buffer (up to ${nf0(lim)} mm). Water usage is in good shape.`:'At or below the reference. Water usage is in good shape.')))}); }
-  // 2 · sprayers per hectare
-  { const r=REF.spph, v=ha&&has(A.sprayers)?A.sprayers/ha:null, flag=v!==null&&v>r.ref;
-    F.push({id:'spph', name:'Sprayers per hectare', val:v, flag, rule:`Reference: ${r.ref} sprayers per hectare. Flagged when your course has more.`,
-      body:metric(v,'sprayers per hectare',r.ref,null,flag, flag?'The number of sprayers points to an <strong>inefficient system</strong>.':'The number of sprayers is in line with the reference.')}); }
-  // 3 · amount of spraying
-  { const r=REF.spray, v=+A.sprayDays, flag=v>r.ref+r.tol;
-    F.push({id:'spray', name:'How much spraying', flag, rule:`Reference: ${r.ref} days and nights of spraying per year. Flagged when more than ${r.tol} above it (over ${r.ref+r.tol}).`,
-      body:metric(v,'days and nights',r.ref,r.ref+r.tol,flag, flag?'The quantity of spraying points to an <strong>inefficient system</strong>.':'The quantity of spraying is in line with the reference.')}); }
-  // 4 · system age
-  { const r=REF.age, v=+A.age, flag=v>r.ref;
-    F.push({id:'age', name:'Age of pumps and pipes', flag, rule:`Reference: ${r.ref} years. Flagged when the system is older.`,
-      body:metric(v,'years old',r.ref,null,flag, flag?'System age is a <strong>limiting factor</strong>, and the system might need replacing.':'The system is within the reference age.')}); }
-  // 5 · spraying distribution: water per surface in mm per year = share of the water x consumption / area of that surface
-  { const R=RF.dist, mm={}, bad={}, msgs=[]; let any=false;
-    SURF.forEach(([k])=>{ const area=ar.a[k], p=D[k], v=cons!==null&&area&&has(p)?cons*(p/100)/area*1000:null; mm[k]=v; if(v!==null){ any=true; if(v>R[k]*BUF) bad[k]=true; } });
-    const MSG={Greens:'Greens are being sprayed too much.',Tees:'Tees are being sprayed too much.',Fairways:'Fairways are being sprayed too much.',Other:'Too much water is being used for miscellaneous purposes.'};
-    ['Fairways','Greens','Tees','Other'].forEach(k=>{ if(bad[k]) msgs.push(MSG[k]); });
-    const flag=msgs.length>0, vals=SURF.map(([k])=>mm[k]).filter(v=>v!==null), max=Math.max(...vals,...Object.values(R).map(v=>v*BUF))*1.15;
-    F.push({id:'dist', name:'Spraying distribution', mm, bad, flag, rule:`Reference, in mm per year: greens ${nf0(R.Greens)}, tees ${nf0(R.Tees)}, fairways ${nf0(R.Fairways)}, other ${nf0(R.Other)}. ${sandNote} Flagged when a surface receives more than 10% above its reference.`,
-      body:SURF.map(([k,l])=>`<div class="drow ${bad[k]?'bad':''}"><span>${l}</span><div class="gauge"><i class="${bad[k]?'bad':''}" style="width:${mm[k]===null?0:mm[k]/max*100}%"></i><b style="left:${R[k]/max*100}%"></b><b class="lim" style="left:${R[k]*BUF/max*100}%"></b></div><span>${mm[k]===null?'not given':nf0(mm[k])+' mm'} <small>(ref ${nf0(R[k])}, flag over ${nf0(R[k]*BUF)})</small></span></div>`).join('')
-        +(flag?msgs.map(m=>`<p class="say hit">${m}</p>`).join(''):'<p class="say">The distribution is in line with the reference.</p>')
-        +(vals.length<4?'<p class="say na">A surface without an area, or without a share of the water, is not compared.</p>':'')}); }
-  // 6 · water sources
-  { const used=SRC_RANK.filter(x=>S[x]!==undefined), drink=used.includes('Drinking water'), surf=used.includes('Surface water'), flag=drink||surf, say=[];
-    if(drink) say.push('Drinking water is used. This is <strong>highly wasteful</strong>, and a change in the system is required.');
-    if(surf) say.push('Surface water is used. This <strong>could be harmful to the environment</strong>, and it is highly subject to restrictions.');
-    if(!flag&&used.length) say.push(`Only ${used.map(x=>x.toLowerCase()).join(' and ')} ${used.length>1?'are':'is'} used: the water source being used is <strong>good</strong>.`);
-    F.push({id:'src', name:'Water sources', flag, rule:'Ranked best to worst: treated effluent, groundwater, surface water, drinking water. Any use of drinking or surface water is flagged.',
-      body:`<ol class="ladder">${SRC_RANK.map((x,i)=>`<li class="${S[x]!==undefined?'use':''} ${S[x]!==undefined&&(x==='Drinking water'||x==='Surface water')?'bad':''}"><span>${i+1}</span><b>${x}</b><em>${S[x]!==undefined?S[x]+'% of supply':'Not used'}</em></li>`).join('')}</ol>`+say.map(m=>`<p class="say ${flag?'hit':''}">${m}</p>`).join('')}); }
-  // 7 · data-driven irrigation
-  { const yes=A.smart&&A.smart.answer==='yes', flag=!yes;
-    F.push({id:'smart', name:'Data-driven irrigation', flag, rule:'Reference: yes. Flagged when no smart, data-driven system decides sprinkler use.',
-      body:`<p class="big">${yes?'Yes':'No'}</p><p class="say ${flag?'hit':''}" style="margin-top:14px">${yes?'Sprinkler use is decided by a smart, data-driven system. This matches the reference.':'This needs to be <strong>addressed to improve the efficiency</strong> of the irrigation.'}</p>`}); }
-  // anything that depends on an unanswered question is left out of the comparison
-  const NA={usage:!(ar.total&&cons!==null), spph:!(ha&&has(A.sprayers)), spray:!has(A.sprayDays), age:!has(A.age), dist:!Object.values(F.find(f=>f.id==='dist').mm).some(v=>v!==null), src:!Object.keys(S).length, smart:!(A.smart&&A.smart.answer)};
-  const WHY={usage:'water use per m² needs the yearly consumption and the surface areas of tees, fairways and greens, and one of them was left blank.', spph:'sprayers per hectare needs the number of sprayers and the surface areas of tees, fairways and greens, and one of them was left blank.', spray:'the number of days and nights of spraying was left blank.', age:'the age of the pumps and pipes was left blank.', dist:'it needs the yearly consumption, the distribution of water and the surface areas, and too much of that was left blank.', src:'no water sources were given.', smart:'this question was left blank.'};
-  F.forEach(f=>{ f.na=NA[f.id]; if(f.na){ f.flag=false; f.bad={}; f.body=`<p class="say na">Not assessed: ${WHY[f.id]}</p>`; } });
-  return F;
+function checkDetails(item) {
+  const estimated = item.estimated ? '<span class="tag">Estimated</span>' : '';
+  if (item.id === 'totalUse' && item.value) {
+    return `<p class="big">${formatNumber(item.value.consumptionM3)}<small>m³ per year</small></p>
+      <p class="say">${formatNumber(item.value.consumptionMm)} mm over the irrigated area; ratio to P90: ${item.value.ratio.toFixed(2)}; gap to P90: ${formatNumber(item.value.gapM3)} m³.</p>
+      <p class="rule">Need in a 1-in-10 dry year: ${formatNumber(item.reference.P90M3)} m³ (range ${formatNumber(item.range.low)}–${formatNumber(item.range.high)}); P50: ${formatNumber(item.reference.P50M3)} m³. Basis: ${escapeHtml(item.basis)}.</p>`;
+  }
+  if (item.id === 'surfaceUse') {
+    const rows = item.value.surfaces.map(surface => surface.status === 'notAssessed'
+      ? `<tr><th>${escapeHtml(surface.surface)}</th><td colspan="3">Not assessed: ${escapeHtml(surface.reason)}</td></tr>`
+      : `<tr><th>${escapeHtml(surface.surface)}</th><td>${formatNumber(surface.value.useM3)} m³ (${formatNumber(surface.value.useMm)} mm)</td><td>${formatNumber(surface.reference.P90M3)} m³ (range ${formatNumber(surface.range.low)}–${formatNumber(surface.range.high)}); P50 ${formatNumber(surface.reference.P50Mm)} mm</td><td>${escapeHtml(surface.status)} (ratio ${surface.value.ratio.toFixed(2)})</td></tr>`).join('');
+    return `${estimated}<table><thead><tr><th>Surface</th><th>Use</th><th>P90 need (sensitivity range)</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table><p class="say">Basis: ${escapeHtml(item.basis)}. ${escapeHtml(item.explanation)}</p>`;
+  }
+  if (item.id === 'sources' && item.value) {
+    const rows = Object.entries(item.value).map(([source, share]) => `<li>${escapeHtml(source)}: ${share === null ? 'not provided' : `${formatNumber(share)}%`}</li>`).join('');
+    return `<ul>${rows}</ul>${item.reason ? `<p class="say na">Not assessed: ${escapeHtml(item.reason)}</p>` : ''}<p class="say">${escapeHtml(item.explanation)}</p>`;
+  }
+  if (item.id === 'drought' && item.value) {
+    return `<p class="say">${escapeHtml(item.explanation)}</p>`;
+  }
+  if (item.value && item.id === 'system') {
+    return `<p class="say">${escapeHtml(item.explanation)}</p>`;
+  }
+  if (item.value && item.id === 'allowed') {
+    return `<p class="big">${formatNumber(item.value.consumptionM3)}<small>m³ per year</small></p><p class="say">${escapeHtml(item.explanation)}</p>`;
+  }
+  return `${estimated}<p class="say">${escapeHtml(item.reason || item.explanation)}</p>`;
 }
-function generalReport(A,F,region){
-  const by=id=>F.find(f=>f.id===id), fl=id=>by(id).flag, S=A.sources||{}, R=Object.assign({},REF,refsFor(region)), ar=areasOf(A), ha=ar.total?ar.total/10000:null;
-  const eff=[], use=[], src=[];
-  // efficiency
-  if(fl('spph')) eff.push(`With ${nf(by('spph').val)} sprayers per hectare against a reference of ${R.spph.ref}, the layout points to an inefficient system. Check whether every sprayer is needed and whether coverage overlaps.`);
-  if(fl('spray')) eff.push(`Sprayers were active on ${nf(A.sprayDays)} days and nights, ${nf(A.sprayDays-R.spray.ref)} more than the reference of ${R.spray.ref}. That quantity of spraying also points to an inefficient system.`);
-  if(fl('age')) eff.push(`At ${nf(A.age)} years old the pumps and pipes are past the ${R.age.ref}-year reference. System age is now a limiting factor, and replacement should be planned.`);
-  if(fl('dist')){ const d=by('dist'), lab={Greens:'Greens',Tees:'Tees',Fairways:'Fairways'};
-    ['Fairways','Greens','Tees'].forEach(k=>{ if(d.bad[k]) eff.push(`${lab[k]} receive ${nf0(d.mm[k])} mm of water a year against a reference of ${nf0(R.dist[k])} mm, so they are being sprayed too much.`); });
-    if(d.bad.Other) eff.push(`Other areas receive ${nf0(d.mm.Other)} mm of water a year, where the reference is ${nf0(R.dist.Other)} mm. Too much water is being used outside greens, tees and fairways.`); }
-  if(fl('smart')) eff.push('There is no smart, data-driven control of the sprinklers. Without it, irrigation can’t follow actual need, so adding it would improve irrigation efficiency.');
-  // total use
-  const u=by('usage');
-  if(u.na) use.push('Total use can’t be compared with the reference because the yearly consumption or the surface areas were left blank.');
-  else if(u.flag) use.push(`The course uses ${nf(u.val)} mm of water per m² a year (${nf(A.consumption)} m³ over ${nf(ha)} ha), ${nf0(u.val-R.usage.ref)} mm above the reference of ${nf0(R.usage.ref)} mm${refsFor(region).sand?' (raised for sandy soil)':''}. Overall water usage should be lowered${eff.length?'. The efficiency measures above are the natural place to start':''}.`);
-  else use.push(`At ${nf(u.val)} mm per m² a year (${nf(A.consumption)} m³ in total), use is within the 10% buffer around the reference of ${nf0(R.usage.ref)} mm${refsFor(region).sand?' (raised for sandy soil)':''}. The aim here is to hold that level.`);
-  if(typeof A.allowed==='number' && A.consumption>A.allowed) use.push(`Annual consumption is also above the ${nf(A.allowed)} m³ you are currently allowed to extract. Check this with ${region?region.ws:'your waterschap'}.`);
-  // sources
-  const dw=S['Drinking water']!==undefined, sw=S['Surface water']!==undefined;
-  if(dw) src.push(`Drinking water makes up ${S['Drinking water']}% of supply. This is highly wasteful, and a change in the system is required.`);
-  if(sw) src.push(`Surface water makes up ${S['Surface water']}% of supply. It could be harmful to the environment and is highly subject to restrictions.`);
-  if(dw||sw) src.push('The preferred sources, in order, are treated effluent and then groundwater. Shifting the supply towards them is the improvement to aim for.');
-  else if(Object.keys(S).length) src.push(`The supply comes only from ${Object.keys(S).map(x=>x.toLowerCase()).join(' and ')}, ${Object.keys(S).length>1?'which are the two best-ranked sources':'one of the two best-ranked sources'}. The water source being used is good.`);
-  else src.push('No water sources were given, so this area couldn’t be assessed.');
-  const bad=[fl('spph')||fl('spray')||fl('age')||fl('dist')||fl('smart')?'efficiency':null, fl('usage')?'total use':null, fl('src')?'water sources':null].filter(Boolean);
-  const lead0=bad.length?`The course needs improvement in ${bad.length>1?bad.slice(0,-1).join(', ')+' and '+bad.slice(-1):bad[0]}. Each is covered below. Because rules are set per waterschap, confirm any change with ${region?region.ws:'your waterschap'} first.`
-    :'On every measure compared, the course is in line with the reference. The points below are about holding that position.';
-  const nas=F.filter(f=>f.na).length, lead=lead0+(nas?` ${nas} area${nas>1?'s were':' was'} not assessed because the question${nas>1?'s were':' was'} left blank.`:'');
-  const blk=(t,flag,arr,ok,na)=>`<div class="gb"><h5>${t}</h5><span class="tag ${flag?'bad':''}">${na?'Not assessed':flag?'Needs improvement':'In good shape'}</span>${(arr.length?arr:[ok]).map(x=>`<p>${x}</p>`).join('')}</div>`;
-  const effIds=['spph','spray','age','dist','smart'], effNa=effIds.filter(id=>by(id).na).length, effFlag=eff.length>0;
-  const effOk=effNa===effIds.length?'None of the efficiency questions were answered, so this area couldn’t be assessed.':effNa?'Everything that was answered sits within the reference. Keep monitoring it so it stays there.':'Sprayers, spraying, system age, distribution and control all sit within the reference. Keep monitoring them so they stay there.';
-  const overAllowed=typeof A.allowed==='number'&&A.consumption>A.allowed;
-  return `<div class="gen"><div><h3>General report</h3><p class="lead">${lead}</p></div><div class="gtxt">`
-    +blk('Efficiency',effFlag,eff,effOk,!effFlag&&effNa===effIds.length)
-    +blk('Total use',fl('usage')||overAllowed,use,'',u.na&&!overAllowed)
-    +blk('Water sources',fl('src'),src,'',by('src').na)+`</div></div>`;
+
+function generalReport(checks, region) {
+  const attention = checks.filter(flagged).length;
+  const notAssessed = checks.filter(item => item.status === 'notAssessed').length;
+  const station = data.stations.stations[String(region?.station)];
+  const intro = attention
+    ? `${attention} model-based use check${attention === 1 ? ' exceeds' : 's exceed'} the selected P90 use bands. These bands are a team design choice, not a regulatory standard.`
+    : 'No assessed model-based use check exceeds the selected P90 use bands. These bands are a team design choice, not a regulatory standard.';
+  return `<div class="gen"><div><h3>Model summary</h3><p class="lead">${escapeHtml(intro)}${notAssessed ? ` ${notAssessed} check${notAssessed === 1 ? ' is' : 's are'} not assessed; each gives its reason below.` : ''}</p></div><div class="gtxt"><div class="gb"><h5>Location basis</h5><span class="tag">${station ? escapeHtml(station.name) : 'No station assigned'}</span><p>${Number.isFinite(region?.stationDistanceKm) ? `${formatNumber(region.stationDistanceKm)} km from the course.` : 'Station distance is not available.'} ${region?.soilUnit ? `Site soil unit ${escapeHtml(region.soilUnit)}.` : 'Site soil is unknown; model results use the envelope across soil types.'}</p></div><div class="gb"><h5>Assessment basis</h5><span class="tag">P90</span><p>The model compares annual use with a 1-in-10 dry-year need and shows P50 alongside. No model equation or parameter is adjusted to change the result.</p></div></div></div>`;
 }
-function renderReport(st){
-  const A=st.answers||{}, F=makeReport(A,st.region), hot=F.filter(f=>f.flag), rg=st.region||{}, sand=/sand/i.test(rg.soil||''), dry=rg.drought==='High', nas=F.filter(f=>f.na).length, cmp=F.length-nas;
-  const usedLegacy = [
-    ['usage reference', legacyReferences.usage.ref],
-    ['sprayers-per-hectare reference', legacyReferences.sprayersPerHectare.ref],
-    ['irrigation-days reference and tolerance', legacyReferences.sprayingDays.ref],
-    ['system-age reference', legacyReferences.systemAge.ref],
-    ...Object.entries(legacyReferences.distributionMmPerYear).map(([name, value]) => [`${name} distribution reference`, value]),
-    ['comparison buffer', legacyReferences.bufferFactor],
-    ['sand reference factor', legacyReferences.sandReferenceFactor]
-  ].map(([label, parameter]) => `${label}: ${parameter.value} ${parameter.unit} (${parameter.status})`);
-  $('repBody').replaceChildren();
-  $('repBody').appendChild(renderWarningBanner({
-    title: 'Prototype reference values are provisional',
-    message: 'This report still uses unsourced assumptions from the prototype; physical model placeholders are not used in these results.',
-    items: usedLegacy
+
+async function renderReport(st) {
+  const answers = st.answers || {};
+  const region = st.region || {};
+  const body = $('repBody');
+  body.replaceChildren();
+  const loading = document.createElement('p');
+  loading.className = 'say';
+  loading.textContent = 'Calculating…';
+  body.appendChild(loading);
+  let climate = null;
+  let climateError = null;
+  if (region.station) {
+    try {
+      climate = await loadClimate(region.station);
+    } catch (error) {
+      climateError = error;
+    }
+  }
+  const checks = runChecks(answers, region, data, climate);
+  const usedPlaceholders = [...new Set(checks.flatMap(item => item.placeholdersUsed))].sort();
+  const assumptions = [
+    ...usedPlaceholders.map(path => `${path}: placeholder parameter`),
+    checks.some(item => item.estimated && item.id === 'totalUse') ? 'Areas or site soil were estimated; see the relevant check.' : null,
+    'useBands are a team design choice to confirm with WaterBank and the NGF.'
+  ].filter(Boolean);
+  body.replaceChildren();
+  body.appendChild(renderWarningBanner({
+    title: 'Model assumptions and placeholders',
+    message: 'The report compares course use with modelled demand; listed assumptions and placeholders affect how results should be interpreted.',
+    items: assumptions
   }));
-  $('repBody').insertAdjacentHTML('beforeend', `
-   <div class="rhead"><h2>Situation <em>report</em></h2><div class="rmeta">Course in<strong>${st.region?st.region.name:''}</strong>${st.region?`${st.region.soil} soil, ${st.region.drought.toLowerCase()} drought risk<br>`:''}${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</div></div>
-   <div class="rsum"><div><b>${cmp}</b><span>areas compared with the reference</span></div><div class="hot"><b>${hot.length}</b><span>need attention</span></div><div><b>${cmp-hot.length}</b><span>on target</span></div>${nas?`<div><b>${nas}</b><span>not assessed, left blank</span></div>`:''}
-     <div><b class="sm">${rg.soil||''}</b><span>soil type${rg.soilEstimate?' (regional estimate)':''}</span></div><div class="${dry?'hot':''}"><b class="sm">${rg.drought||''}</b><span>drought risk</span></div>
-     ${hot.length?`<div><span>Jump to</span><div class="chips">${hot.map(f=>`<button data-go="f-${f.id}">${f.name}</button>`).join('')}</div></div>`:''}</div>`
-   +(dry?`<div class="drought"><span class="tag bad">Higher drought risk</span><p>${DROUGHT_TXT}</p></div>`:'')
-   +generalReport(A,F,st.region)
-   +F.map((f,i)=>`<article class="f ${f.flag?'flag':''}" id="f-${f.id}"><span class="fnum">${String(i+1).padStart(2,'0')}</span><div class="fl"><h4>${f.name}</h4><p class="rule">${f.rule}</p></div><div class="fr"><span class="tag ${f.flag?'bad':''}">${f.na?'Not assessed':f.flag?'Needs attention':'On target'}</span>${f.body}</div></article>`).join('')
-   +`<div class="rfoot"><button class="btn ghost" id="rEdit">Edit your answers</button><button class="btn ghost" id="rPrint">Print or save as PDF</button><button class="btn" id="rNext">See suggestions</button></div>`);
-  $('rEdit').onclick=()=>WW.go('quiz'); $('rPrint').onclick=()=>window.print(); $('rNext').onclick=()=>{const n=WW.next(); if(n) WW.go(n.id);};
-  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>$(b.dataset.go).scrollIntoView({behavior:'smooth',block:'start'}));
+  if (climateError) {
+    const errorNote = document.createElement('p');
+    errorNote.className = 'say na';
+    errorNote.setAttribute('role', 'alert');
+    errorNote.textContent = `Climate data could not be loaded: ${climateError.message}`;
+    body.appendChild(errorNote);
+  }
+  const flaggedChecks = checks.filter(flagged);
+  const assessed = checks.filter(item => item.status !== 'notAssessed');
+  const station = data.stations.stations[String(region.station)];
+  const jumpLinks = flaggedChecks.map(item => `<button data-go="f-${escapeHtml(item.id)}">${escapeHtml(item.title)}</button>`).join('');
+  body.insertAdjacentHTML('beforeend', `
+    <div class="rhead"><h2>Situation <em>report</em></h2><div class="rmeta">Course in<strong>${escapeHtml(region.name)}</strong>${station ? `${escapeHtml(station.name)}${Number.isFinite(region.stationDistanceKm) ? `, ${formatNumber(region.stationDistanceKm)} km away` : ''}<br>` : 'No KNMI station assigned<br>'}${new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' })}</div></div>
+    <div class="rsum"><div><b>${assessed.length}</b><span>checks assessed</span></div><div class="hot"><b>${flaggedChecks.length}</b><span>above the P90 bands</span></div><div><b>${checks.length - assessed.length}</b><span>not assessed, with reasons</span></div>${jumpLinks ? `<div><span>Jump to</span><div class="chips">${jumpLinks}</div></div>` : ''}</div>
+    ${generalReport(checks, region)}
+    ${checks.map((item, index) => `<article class="f ${flagged(item) ? 'flag' : ''}" id="f-${escapeHtml(item.id)}"><span class="fnum">${String(index + 1).padStart(2, '0')}</span><div class="fl"><h4>${escapeHtml(item.title)}</h4><p class="rule">${escapeHtml(item.explanation)}</p></div><div class="fr"><span class="tag ${flagged(item) ? 'bad' : ''}">${item.status === 'notAssessed' ? 'Not assessed' : item.status === 'info' ? 'Context' : item.status === 'wellAbove' ? 'Well above' : item.status === 'above' ? 'Above' : 'On target'}</span>${checkDetails(item)}</div></article>`).join('')}
+    <div class="rfoot"><button class="btn ghost" id="rEdit">Edit your answers</button><button class="btn ghost" id="rPrint">Print or save as PDF</button><button class="btn" id="rNext">See suggestions</button></div>`);
+  $('rEdit').onclick = () => WW.go('quiz');
+  $('rPrint').onclick = () => window.print();
+  $('rNext').onclick = () => { const next = WW.next(); if (next) WW.go(next.id); };
+  document.querySelectorAll('[data-go]').forEach(button => button.onclick = () => $(button.dataset.go).scrollIntoView({ behavior:'smooth', block:'start' }));
 }
 
 const SOL = solutions;
@@ -353,7 +316,7 @@ const NGF = weights.ngfGuideUrl;
 const CH = weights.suggestionChapters;
 const FLAGTXT = weights.suggestionFlagLabels;
 // How strongly each solution addresses each flag (0 = not at all, 3 = directly)
-// An ageing system (older than the reference age) always puts leak detection and flow metering (u12) first, hence its very high weight for 'age'.
+// Age remains contextual; existing solution weights can still use the age signal.
 const WGT = weights.legacySuggestions;
 const host = u => { try { return new URL(u).hostname.replace(/^www\./,''); } catch(e){ return 'link'; } };
 const ngfLink = n => `<a href="${NGF}/${n}" target="_blank" rel="noopener">chapter ${n}, ${CH[n].en}</a>`;
@@ -364,46 +327,59 @@ function solBody(x){
     +`<p class="ngfl">NGF guide: ${x.ngf.map(ngfLink).join(', ')}</p>`;
 }
 const streamName = x => x.stream==='use' ? 'Reduce water usage' : 'Change water source';
-function renderSuggestions(st){
-  const A=st.answers||{}, F=makeReport(A,st.region), by=id=>F.find(f=>f.id===id).flag, D=A.distribution||{}, S=A.sources||{};
-  const by2=k=>(F.find(f=>f.id==='dist').bad||{})[k];
-  const on={usage:by('usage'),spph:by('spph'),spray:by('spray'),age:by('age'),distF:!!by2('Fairways'),distG:!!by2('Greens'),distT:!!by2('Tees'),distO:!!by2('Other'),smart:by('smart'),srcD:S['Drinking water']!==undefined,srcS:S['Surface water']!==undefined};
-  // signals read straight from the questionnaire answers (not part of the report comparison)
-  const yn=id=>A[id]&&A[id].answer, txt=id=>typeof A[id]==='string'?A[id].trim():'';
-  on.noBuf = yn('buffers')==='no';
-  on.day = yn('dayspray')==='yes';
-  on.over = typeof A.allowed==='number' && has(A.consumption) && +A.consumption>A.allowed;
-  on.altNo = /^(no|not|cannot|can’t|can't|unable|nee)\b/i.test(txt('alt'));
-  on.noTrack = /^(none|no|nothing|n\/?a|geen|-+)\W*$/i.test(txt('tracking'));
+async function renderSuggestions(st){
+  const answers=st.answers||{}, region=st.region||{};
+  let climate=null;
+  let climateError=null;
+  if(region.station){
+    try{ climate=await loadClimate(region.station); }
+    catch(error){ climateError=error; }
+  }
+  const checks=runChecks(answers,region,data,climate);
+  const activeFlags=new Set(checks.flatMap(item=>item.flags));
+  const on={
+    usage:activeFlags.has('usage'),
+    distG:activeFlags.has('distG'),distT:activeFlags.has('distT'),distF:activeFlags.has('distF'),distO:activeFlags.has('distO'),
+    srcD:activeFlags.has('srcD'),srcS:activeFlags.has('srcS'),noBuf:activeFlags.has('noBuf'),
+    day:activeFlags.has('day'),smart:activeFlags.has('smart'),age:activeFlags.has('age'),over:activeFlags.has('over')
+  };
+  const yn=id=>answers[id]&&answers[id].answer, txt=id=>typeof answers[id]==='string'?answers[id].trim():'';
+  on.altNo=/^(no|not|cannot|can’t|can't|unable|nee)\b/i.test(txt('alt'));
+  on.noTrack=/^(none|no|nothing|n\/?a|geen|-+)\W*$/i.test(txt('tracking'));
   const SRCK=['srcD','srcS','noBuf'], MODK=['altNo','noTrack'];
-  const nAns=['noBuf','day','over','noTrack'].filter(k=>on[k]).length, active=Object.keys(on).filter(k=>on[k]), nFlag=F.filter(f=>f.flag).length;
-  const score=x=>Object.entries(WGT[x.id]).reduce((a,[k,w])=>a+(on[k]?w:0),0);
-  const why=x=>Object.keys(WGT[x.id]).filter(k=>on[k]).map(k=>FLAGTXT[k]);
-  const pick=stream=>SOL.filter(x=>x.stream===stream).map(x=>({x,sc:score(x)})).filter(o=>o.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,1);
-  let useP = active.some(k=>![...SRCK,...MODK].includes(k)) ? pick('use') : [], srcP = (on.srcD||on.srcS||on.noBuf||on.over) ? pick('source') : [];
-  const nothing = !useP.length && !srcP.length;
-  if(nothing){ useP=[{x:SOL.find(x=>x.id==='u4'),sc:0,fb:1}]; srcP=[{x:SOL.find(x=>x.id==='s4'),sc:0,fb:1}]; }
-  const recIds = new Set([...useP,...srcP].map(o=>o.x.id));
-  // NGF chapters, most relevant first
-  const order=[4,2,5,3], chap=order.map((n,i)=>({n,i,hit:CH[n].flags.filter(k=>on[k])})).sort((a,b)=>b.hit.length-a.hit.length||a.i-b.i);
-  const card=o=>`<article class="sc"><span class="stag">${streamName(o.x)}</span><h4>${o.x.title}</h4><p class="why">${o.fb?'A simple, low-cost way to keep improving.':'Addresses: '+why(o.x).join(', ')+'.'}</p>${solBody(o.x)}</article>`;
-  const group=(t,note,arr,empty)=>`<div class="grp"><h4>${t}</h4>`+(arr.length?`<p class="fine">${note}</p><div class="cards">${arr.map(card).join('')}</div>`:`<p class="fine">${empty}</p>`)+`</div>`;
+  const nAns=['noBuf','day','over','noTrack'].filter(key=>on[key]).length;
+  const active=Object.keys(on).filter(key=>on[key]);
+  const nFlag=activeFlags.size;
+  const ignoredFlags=new Set(['spph','spray']);
+  const score=solution=>Object.entries(WGT[solution.id]).filter(([key])=>!ignoredFlags.has(key)).reduce((sum,[key,weight])=>sum+(on[key]?weight:0),0);
+  const why=solution=>Object.keys(WGT[solution.id]).filter(key=>!ignoredFlags.has(key)&&on[key]).map(key=>FLAGTXT[key]);
+  const pick=stream=>SOL.filter(solution=>solution.stream===stream).map(solution=>({x:solution,sc:score(solution)})).filter(item=>item.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,1);
+  let useP=active.some(key=>![...SRCK,...MODK].includes(key))?pick('use'):[];
+  let srcP=(on.srcD||on.srcS||on.noBuf||on.over)?pick('source'):[];
+  const nothing=!useP.length&&!srcP.length;
+  if(nothing){ useP=[{x:SOL.find(solution=>solution.id==='u4'),sc:0,fb:1}]; srcP=[{x:SOL.find(solution=>solution.id==='s4'),sc:0,fb:1}]; }
+  const recIds=new Set([...useP,...srcP].map(item=>item.x.id));
+  const order=[4,2,5,3], chap=order.map((n,i)=>({n,i,hit:CH[n].flags.filter(key=>on[key])})).sort((a,b)=>b.hit.length-a.hit.length||a.i-b.i);
+  const card=item=>`<article class="sc"><span class="stag">${streamName(item.x)}</span><h4>${item.x.title}</h4><p class="why">${item.fb?'A simple, low-cost way to keep improving.':'Addresses: '+why(item.x).join(', ')+'.'}</p>${solBody(item.x)}</article>`;
+  const group=(title,note,items,empty)=>`<div class="grp"><h4>${title}</h4>`+(items.length?`<p class="fine">${note}</p><div class="cards">${items.map(card).join('')}</div>`:`<p class="fine">${empty}</p>`)+`</div>`;
+  const station=data.stations.stations[String(region.station)];
   $('sugBody').innerHTML=`
-   <div class="rhead"><h2>Suggested <em>next moves</em></h2><div class="rmeta">For a course in<strong>${st.region?st.region.name:''}</strong>${nFlag} area${nFlag===1?'':'s'} flagged</div></div>
-   <p class="sintro">${nothing?'Nothing was flagged, so these are ways to keep improving.':`Your situation report flagged <strong>${nFlag} area${nFlag===1?'':'s'}</strong>${nAns?`, and your questionnaire answers add <strong>${nAns} more point${nAns===1?'':'s'}</strong>`:''}.`} Every suggestion below points back to the NGF guide <a class="lnk" style="color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px" href="${NGF}" target="_blank" rel="noopener"><em>Duurzaam waterbeheer, een handreiking</em></a>, followed by solutions from the database that match what was flagged.</p>
+   <div class="rhead"><h2>Suggested <em>next moves</em></h2><div class="rmeta">For a course in<strong>${escapeHtml(region.name)}</strong>${station?`${escapeHtml(station.name)}${Number.isFinite(region.stationDistanceKm)?`, ${formatNumber(region.stationDistanceKm)} km away`:''}<br>`:''}${nFlag} relevant signal${nFlag===1?'':'s'}</div></div>
+   ${climateError?`<p class="say na" role="alert">Climate data could not be loaded: ${escapeHtml(climateError.message)}. Model-based flags are not assessed.</p>`:''}
+   <p class="sintro">${nothing?'No recommendation flags were raised, so these are ways to keep improving.':`Your checks and questionnaire answers raise <strong>${nFlag} relevant signal${nFlag===1?'':'s'}</strong>${nAns?`, including <strong>${nAns} additional context signal${nAns===1?'':'s'}</strong>`:''}.`} Every suggestion below points back to the NGF guide <a class="lnk" style="color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px" href="${NGF}" target="_blank" rel="noopener"><em>Duurzaam waterbeheer, een handreiking</em></a>, followed by solutions from the database that match what was flagged.</p>
    <div class="sh"><h3>Where to read in the NGF guide</h3><p>Four parts of the guide, with the ones that match your flags first.</p></div>`
-   +chap.map(c=>{const m=CH[c.n]; return `<div class="ch5 ${c.hit.length?'on':''}"><span class="cn">${c.n}</span><div><h4>${m.en}</h4><p class="nl">${m.nl}</p><p class="fine">${m.sub}</p></div><div>${c.hit.length?`<span class="tag bad">Start here</span><p>Relevant because of: ${c.hit.map(k=>FLAGTXT[k]).join(', ')}.</p>`:'<span class="tag">Nothing flagged here</span><p class="fine">Still worth reading for context.</p>'}<a class="lnk" href="${NGF}/${c.n}" target="_blank" rel="noopener">Read chapter ${c.n} of the guide</a></div></div>`}).join('')
+   +chap.map(chapter=>{const meta=CH[chapter.n]; return `<div class="ch5 ${chapter.hit.length?'on':''}"><span class="cn">${chapter.n}</span><div><h4>${meta.en}</h4><p class="nl">${meta.nl}</p><p class="fine">${meta.sub}</p></div><div>${chapter.hit.length?`<span class="tag bad">Start here</span><p>Relevant because of: ${chapter.hit.map(key=>FLAGTXT[key]).join(', ')}.</p>`:'<span class="tag">Nothing flagged here</span><p class="fine">Still worth reading for context.</p>'}<a class="lnk" href="${NGF}/${chapter.n}" target="_blank" rel="noopener">Read chapter ${chapter.n} of the guide</a></div></div>`}).join('')
    +`<div class="sh"><h3>Recommended solutions</h3><p>The single most applicable solution from each category of the database below, matched to what was flagged in the report and to your questionnaire answers, such as having no water storage buffers.</p></div>`
-   +group('Reduce water usage','For the efficiency and usage points in your report.',useP,'Nothing in your report calls for a reduction in usage right now.')
-   +group('Change water source','For the water-source points in your report.',srcP,'Your water sources are in good shape, so a change of source isn’t recommended. All options remain in the database below.')
+   +group('Reduce water usage','For the modelled use points in your report.',useP,'Nothing in your report calls for a reduction in usage right now.')
+   +group('Change water source','For the water-source points in your report.',srcP,'Your water sources are not flagged for a change. All options remain in the database below.')
    +`<div class="sh"><h3>Solution database</h3><p>The full list, in two categories. Open any one for benefits, challenges, costs and examples.</p></div>
      <button class="btn ghost" id="dbToggle" aria-expanded="false" aria-controls="dbWrap" style="margin-top:22px">Show the full solution database</button>
      <div id="dbWrap" hidden><div class="tabs" role="group" aria-label="Filter solutions"><button class="on" data-f="all">All ${SOL.length}</button><button data-f="use">Reduce water usage</button><button data-f="source">Change water source</button></div>
-     <div id="db">${SOL.map(x=>`<details class="dbi" data-stream="${x.stream}"><summary><span class="stag">${streamName(x)}</span><b>${x.title}</b>${recIds.has(x.id)?'<em class="rec">Recommended for you</em>':''}</summary><div class="dbody">${solBody(x)}</div></details>`).join('')}</div></div>
+     <div id="db">${SOL.map(solution=>`<details class="dbi" data-stream="${solution.stream}"><summary><span class="stag">${streamName(solution)}</span><b>${solution.title}</b>${recIds.has(solution.id)?'<em class="rec">Recommended for you</em>':''}</summary><div class="dbody">${solBody(solution)}</div></details>`).join('')}</div></div>
      <div class="rfoot"><button class="btn ghost" id="sBack">Back to the report</button><button class="btn" id="sPrint">Print or save as PDF</button></div>`;
-  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
-    document.querySelectorAll('.dbi').forEach(d=>d.hidden = b.dataset.f!=='all' && d.dataset.stream!==b.dataset.f); });
-  $('dbToggle').onclick=e=>{ const w=$('dbWrap'), open=w.hidden; w.hidden=!open; e.currentTarget.setAttribute('aria-expanded',open); e.currentTarget.textContent=open?'Hide the full solution database':'Show the full solution database'; };
+  document.querySelectorAll('.tabs button').forEach(button=>button.onclick=()=>{ document.querySelectorAll('.tabs button').forEach(item=>item.classList.toggle('on',item===button));
+    document.querySelectorAll('.dbi').forEach(details=>details.hidden=button.dataset.f!=='all'&&details.dataset.stream!==button.dataset.f); });
+  $('dbToggle').onclick=event=>{ const wrapper=$('dbWrap'),open=wrapper.hidden; wrapper.hidden=!open; event.currentTarget.setAttribute('aria-expanded',open); event.currentTarget.textContent=open?'Hide the full solution database':'Show the full solution database'; };
   $('sBack').onclick=()=>WW.go('report'); $('sPrint').onclick=()=>window.print();
 }
 

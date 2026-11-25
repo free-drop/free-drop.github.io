@@ -37,7 +37,7 @@
       <div class="copy">
         <h1><span>Where is your</span><span>golf course located?</span></h1>
         <svg class="sq" viewBox="0 0 170 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 8c9-9 15 9 24 0s15 9 24 0 15 9 24 0 15 9 24 0 15 9 24 0 15 9 22 0"/></svg>
-        <p class="lede">Each of the 21 <strong>waterschappen</strong> sets its own rules on groundwater abstraction, discharge and levies, and soil and drought risk change what a course needs. Enter your course’s postcode and we will place it on the map, find its waterschap and look up the soil type.</p>
+        <p class="lede">Each of the 21 <strong>waterschappen</strong> sets its own rules on groundwater abstraction, discharge and levies. A course’s climate station and soil data influence its modelled water need. Enter your course’s postcode and we will place it on the map, find its waterschap and show its nearest climate station.</p>
         <form class="pc" id="pcForm" novalidate>
           <label class="pcl" for="pc">Your course’s postcode</label>
           <div class="pcrow"><input id="pc" class="line pcin" type="text" inputmode="text" autocomplete="postal-code" maxlength="7" placeholder="1234 AB" aria-describedby="pcMsg"><button class="btn" id="pcGo" type="submit">Find my course</button></div>
@@ -46,8 +46,8 @@
         </form>
         <div class="facts" id="found" hidden>
           <div><span class="fk">Waterschap</span><b id="fWs"></b><small id="fWsT"></small></div>
-          <div><span class="fk">Soil type</span><b id="fSoil"></b><small id="fSoilT"></small></div>
-          <div><span class="fk">Drought risk</span><b id="fDry"></b><small>for this waterschap</small></div>
+          <div><span class="fk">KNMI station</span><b id="fSoil"></b><small id="fSoilT"></small></div>
+          <div><span class="fk">Station distance</span><b id="fDry"></b><small id="fDryT"></small></div>
         </div>
         <div class="go">
           <button class="btn" id="cta" disabled>Enter your postcode first</button>

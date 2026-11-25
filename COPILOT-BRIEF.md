@@ -259,17 +259,13 @@ Lean Phase 4 scope agreed for this project:
 **Check:** scripts run with `--dry-run` offline; Python and Node tests pass if runtimes are available.
 
 ### Phase 5 — Replace the old checks with the model
-1. `checks.js` returns structured results: `{ id, status: 'ok'|'above'|'wellAbove'|'notAssessed', value, unit, reference, range, basis: 'yearX'|'P50', flags: [...], placeholdersUsed: [...] }`.
-2. New checks:
-   - total use vs modelled need (§3.7), mm/yr and m³;
-   - per-surface use vs need (when shares and areas are given);
-   - storage and self-sufficiency (§3.8);
-   - drought frequency at the location (§3.9);
-   - water sources: share from drinking water / groundwater / alternatives, reported factually (no "surface water is harmful" claims);
-   - system: age and condition as information and as input to the DU choice (`parameters.json → DUbyCondition`, placeholder), not as a pass/fail.
-3. Remove `REF`, `SAND_FACTOR`, the 60-sprayers-per-hectare check, the days-of-spraying check and the old source ladder. Log each removal and its reason in `docs/changelog.md`.
+1. `checks.js` exports pure `runChecks(answers, location, data, climate)` and returns results with `status`, `value`, `unit`, `reference`, optional `range`, `basis` (`P50`, `P90`, or `y<YYYY>`), `estimated`, `flags`, `placeholdersUsed`, `reason`, and `explanation`.
+2. Compare total and per-surface use with modelled P90 demand and show P50 context and sensitivity ranges. If site soil is unknown, show the envelope across soil units; use `sandRootzone` for greens. Estimate missing areas from holes only when possible, and identify estimated inputs. Use `useBands` (on target ≤1.00; above ≤1.25) as explicit team design assumptions.
+3. Report station drought context, water-source shares without ranking, system age/scheduling as information, and permitted extraction as a fact comparison. Storage remains not assessed with a reason until Phase 6 adds pond and catchment questions. Keep `DUbyCondition` as a placeholder; the model continues to use `surfaces.*.DU`.
+4. Load station climate on demand and cache it after validating the shape. A climate-load failure makes model-based checks not assessed with reasons; the rest of the report still renders.
+5. Remove the prototype thresholds, per-surface reference distribution, comparison buffer, source ladder, sprayers-per-hectare check and spraying-days check. Keep questionnaire questions for sprayers and spraying days, but do not judge them. Do not edit suggestion weights; stop supplying the obsolete `spph` and `spray` flags to scoring.
 
-**Check:** a test course gives sensible results; every result carries its basis year and range; no `legacyReferences` are read anywhere.
+**Check:** synthetic tests cover the use-band boundaries, soil envelope, hole-based area estimate, explicit not-assessed reasons, placeholder paths, and an end-to-end synthetic course. The browser report shows model ranges, basis, estimated labels, and reasons; `legacyReferences`, `SAND_FACTOR`, and `SRC_RANK` are not read from `js/` or `data/`.
 
 ### Phase 6 — Questionnaire update
 Edit `data/questions.json` (and the renderer only as needed):

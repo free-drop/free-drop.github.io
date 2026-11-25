@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-25 — Phase 5, model-based checks
+
+- Replaced prototype report thresholds with modelled P90 course demand, P50 context, sensitivity ranges, soil envelopes, and explicit not-assessed reasons. Added the cached climate loader, runtime use bands, station context, system/source/storage checks, and synthetic check tests.
+- Removed the sprayers-per-hectare check: sprinkler count says nothing about efficiency without coverage and area (usability test, de Hoge Kleij, 3 Nov 2026). Removed the spraying-days check because the count alone does not measure demand or irrigation efficiency. Removed old per-surface reference thresholds and the use buffer because surface need is now calculated by the model. Removed source ranking; entered water-source shares are reported factually because they have no universal best-to-worst order.
+- Removed the system-age pass/fail threshold and age suggestion flag; age remains contextual only. The age flag is removed until a sourced replacement criterion exists; Phase 6 can ask directly whether the system needs replacing. Removed all legacy report references from `parameters.json`; no model equation, physical model parameter value, CSS, or suggestion weight was changed.
+- The retired `spph` scoring signal is no longer supplied for solutions u5, u6, u9 and u12. The retired `spray` signal is no longer supplied for u3, u4, u5, u7, u8, u10, u11 and u12. The weights remain unchanged; scoring ignores only these two obsolete inputs.
+- Evidence: `tests/checks.test.js`; `node --test` and the Live Server flow should be run after this change.
+
 ## 2026-11-25 — Validation tools (between Phase 4 and 5)
 
 - Added support for complete current-season KNMI downloads through 31 October, season-aware completeness reporting, and normalized station sense checks without modifying model results or parameter values.
