@@ -3,94 +3,138 @@
     "version": "0.0.0",
     "built": null,
     "sources": [],
-    "notes": "Prototype datasets are carried forward pending source verification."
+    "notes": "Questionnaire questions; all answers are optional."
   },
   "questions": [
     {
+      "id": "holes",
+      "chapter": "Your course",
+      "text": "How many holes does your course have?",
+      "hint": "Course size helps estimate areas when measurements are unavailable.",
+      "type": "num",
+      "unit": "holes",
+      "options": [],
+      "required": false
+    },
+    {
+      "id": "areas",
+      "chapter": "Your course",
+      "text": "What is the area of each part of your course?",
+      "hint": "Measure them on an aerial photo (e.g. PDOK luchtfoto) or ask your course architect. Without them, Free Drop estimates from typical courses.",
+      "type": "areas",
+      "unit": "m²",
+      "options": [
+        { "id": "greens", "label": "Greens" },
+        { "id": "tees", "label": "Tees" },
+        { "id": "fairways", "label": "Fairways" },
+        { "id": "other", "label": "Other" }
+      ],
+      "required": false
+    },
+    {
+      "id": "soil",
+      "chapter": "Your course",
+      "text": "What is the soil under your tees and fairways?",
+      "hint": "Look up your course on the BRO soil map (bodemkaart) if you are not sure.",
+      "type": "choice",
+      "unit": "",
+      "options": [
+        { "id": "fineSandLoamPoor", "label": "Fine sand, little loam (leemarm zand)" },
+        { "id": "fineSandWeaklyLoamy", "label": "Fine sand, slightly loamy (zwak lemig zand)" },
+        { "id": "fineSandStronglyLoamy", "label": "Fine sand, loamy (sterk lemig zand)" },
+        { "id": "fineSandVeryLoamy", "label": "Fine sand, very loamy (zeer sterk lemig zand)" },
+        { "id": "coarseSand", "label": "Coarse sand (grof zand)" },
+        { "id": "clay", "label": "Clay (klei)" },
+        { "id": "peat", "label": "Peat (veen)" },
+        { "id": "unknown", "label": "Don't know" }
+      ],
+      "required": false
+    },
+    {
+      "id": "greensRootzone",
+      "chapter": "Your course",
+      "text": "Are your greens built on a sand root zone (e.g. USGA-type construction)?",
+      "hint": "Greens on a constructed sand root zone hold water differently from native soil.",
+      "type": "yni",
+      "unit": "",
+      "options": [],
+      "required": false
+    },
+    {
       "id": "consumption",
       "chapter": "Your water",
-      "text": "What is your total estimated water consumption per year?",
-      "hint": "",
+      "text": "What is your total water consumption per year?",
+      "hint": "This is compared with the course's modelled irrigation need.",
       "type": "num",
       "unit": "m³ per year",
       "options": [],
       "required": false
     },
     {
-      "id": "sources",
+      "id": "consumptionYear",
       "chapter": "Your water",
-      "text": "What source(s) are used at your course?",
-      "hint": "Select every source you use, then divide 100% between them.",
-      "type": "split",
+      "text": "Which year does that figure refer to?",
+      "hint": "A matching climate year allows a like-for-like comparison.",
+      "type": "num",
+      "unit": "year",
+      "year": true,
+      "options": [],
+      "required": false
+    },
+    {
+      "id": "consumptionKnown",
+      "chapter": "Your water",
+      "text": "How is that water-use figure known?",
+      "hint": "The source tells us how certain the reported figure is.",
+      "type": "choice",
       "unit": "",
       "options": [
-        "Drinking water",
-        "Surface water",
+        { "id": "meter", "label": "Water meter" },
+        { "id": "software", "label": "Irrigation software" },
+        { "id": "estimate", "label": "Estimate" },
+        { "id": "unknown", "label": "Don't know" }
+      ],
+      "required": false
+    },
+    {
+      "id": "sources",
+      "chapter": "Your water",
+      "text": "Which water sources does your course use?",
+      "hint": "Select each source and divide 100% between the sources you use.",
+      "type": "split",
+      "unit": "%",
+      "options": [
         "Groundwater",
-        "Treated effluent"
+        "Surface water",
+        "Drinking water",
+        "Treated effluent",
+        "Industrial residual water",
+        "Rainwater or runoff harvesting",
+        "Stored water (pond or underground)"
       ],
       "required": false,
       "gate": true
     },
     {
-      "id": "areas",
-      "chapter": "Your water",
-      "text": "What is the surface area of each of the playing surfaces?",
-      "hint": "Give the area of each in square metres. Tees, fairways and greens are needed to compare water use per square metre. Leave “Other” empty if you have none.",
-      "type": "areas",
-      "unit": "",
-      "options": [
-        "Tees",
-        "Fairways",
-        "Greens",
-        "Other"
-      ],
-      "required": false
-    },
-    {
       "id": "distribution",
       "chapter": "Your water",
-      "text": "How is water usage distributed across your course?",
-      "hint": "Divide 100% across the four areas.",
+      "text": "How is water use distributed across the course?",
+      "hint": "Divide 100% between the surfaces that receive irrigation.",
       "type": "split",
-      "unit": "",
+      "unit": "%",
       "options": [
         "Tees",
         "Fairways",
         "Greens",
         "Other"
       ],
-      "required": false
-    },
-    {
-      "id": "buffers",
-      "chapter": "Storage and spraying",
-      "text": "Does your course make use of water storage buffers?",
-      "hint": "Ponds, tanks and the like.",
-      "type": "yn",
-      "unit": "",
-      "options": [],
-      "required": false,
-      "suboptions": [
-        "Pond or ditch with attached pump and pipes",
-        "Storage tanks"
-      ]
-    },
-    {
-      "id": "dayspray",
-      "chapter": "Storage and spraying",
-      "text": "Does your course require spraying during the day?",
-      "hint": "",
-      "type": "yn",
-      "unit": "",
-      "options": [],
       "required": false
     },
     {
       "id": "allowed",
-      "chapter": "The system",
-      "text": "How much water are you currently allowed to extract?",
-      "hint": "Enter a number, or tick unlimited.",
+      "chapter": "Your water",
+      "text": "How much water are you permitted to extract each year?",
+      "hint": "This lets us compare reported use with the permitted amount.",
       "type": "num",
       "unit": "m³ per year",
       "options": [],
@@ -98,90 +142,165 @@
       "unlimitedOption": true
     },
     {
+      "id": "buffers",
+      "chapter": "Storage",
+      "text": "Does your course store water (pond, basin, underground tank)?",
+      "hint": "Storage can supply irrigation when rainfall and other inflows are low.",
+      "type": "yni",
+      "unit": "",
+      "options": [],
+      "required": false
+    },
+    {
+      "id": "pondArea",
+      "chapter": "Storage",
+      "text": "What is the water surface area of the storage?",
+      "hint": "The surface area is used to calculate rainfall and open-water evaporation.",
+      "type": "num",
+      "unit": "m²",
+      "options": [],
+      "required": false,
+      "showWhen": { "id": "buffers", "answer": "yes" }
+    },
+    {
+      "id": "pondVolume",
+      "chapter": "Storage",
+      "text": "What is the usable storage volume?",
+      "hint": "If you only know the depth, multiply depth (m) by surface area (m²).",
+      "type": "num",
+      "unit": "m³",
+      "options": [],
+      "required": false,
+      "showWhen": { "id": "buffers", "answer": "yes" }
+    },
+    {
+      "id": "catchmentArea",
+      "chapter": "Storage",
+      "text": "What hard-surface area drains into the storage?",
+      "hint": "Include roofs, car parks and paths that are connected to the storage.",
+      "type": "num",
+      "unit": "m²",
+      "options": [],
+      "required": false,
+      "showWhen": { "id": "buffers", "answer": "yes" }
+    },
+    {
+      "id": "pondLeakage",
+      "chapter": "Storage",
+      "text": "Does the storage noticeably lose water to the ground?",
+      "hint": "Known leakage can make actual self-sufficiency lower than this estimate.",
+      "type": "yni",
+      "unit": "",
+      "options": [],
+      "required": false,
+      "showWhen": { "id": "buffers", "answer": "yes" }
+    },
+    {
+      "id": "dayspray",
+      "chapter": "Irrigation and system",
+      "text": "Do you irrigate during the day?",
+      "hint": "Daytime irrigation can affect evaporation losses and scheduling.",
+      "type": "yni",
+      "unit": "",
+      "options": [],
+      "required": false
+    },
+    {
+      "id": "fairwayPractice",
+      "chapter": "Irrigation and system",
+      "text": "How are fairways irrigated?",
+      "hint": "The model uses fairway practice to interpret fairway demand.",
+      "type": "choice",
+      "unit": "",
+      "options": [
+        { "id": "full", "label": "Fairways are irrigated to keep them green" },
+        { "id": "survival", "label": "Only to keep the grass alive in drought" },
+        { "id": "none", "label": "Fairways are not irrigated" },
+        { "id": "unknown", "label": "Don't know" }
+      ],
+      "required": false
+    },
+    {
       "id": "age",
-      "chapter": "The system",
-      "text": "How many years old is the current system of pumps and pipes?",
-      "hint": "",
+      "chapter": "Irrigation and system",
+      "text": "How many years old is the current irrigation system?",
+      "hint": "Age is shown as context; it does not trigger a pass or fail.",
       "type": "num",
       "unit": "years",
       "options": [],
       "required": false
     },
     {
-      "id": "sprayDays",
-      "chapter": "The system",
-      "text": "How many days and nights last year were sprayers active?",
-      "hint": "",
-      "type": "num",
-      "unit": "days and nights",
-      "options": [],
+      "id": "condition",
+      "chapter": "Irrigation and system",
+      "text": "How would you describe the irrigation system's condition?",
+      "hint": "Condition is recorded for context; it does not change model distribution uniformity.",
+      "type": "choice",
+      "unit": "",
+      "options": [
+        { "id": "good", "label": "Good" },
+        { "id": "fair", "label": "Fair" },
+        { "id": "poor", "label": "Poor" },
+        { "id": "unknown", "label": "Don't know" }
+      ],
       "required": false
     },
     {
-      "id": "holes",
-      "chapter": "The system",
-      "text": "How many holes does your course have?",
-      "hint": "",
-      "type": "num",
-      "unit": "holes",
-      "options": [],
+      "id": "moisture",
+      "chapter": "Irrigation and system",
+      "text": "How do you measure soil moisture?",
+      "hint": "Measurement methods help describe how irrigation decisions are made.",
+      "type": "choice",
+      "unit": "",
+      "options": [
+        { "id": "none", "label": "No measurement" },
+        { "id": "probe", "label": "Handheld probe" },
+        { "id": "sensors", "label": "Fixed soil-moisture sensors" },
+        { "id": "unknown", "label": "Don't know" }
+      ],
       "required": false
     },
     {
-      "id": "sprayers",
-      "chapter": "The system",
-      "text": "How many sprayers are installed?",
-      "hint": "",
-      "type": "num",
-      "unit": "sprayers",
-      "options": [],
-      "required": false
-    },
-    {
-      "id": "smart",
-      "chapter": "The system",
-      "text": "Does your course make use of smart, data-driven systems for deciding sprinkler usage?",
-      "hint": "",
-      "type": "yn",
+      "id": "centralControl",
+      "chapter": "Irrigation and system",
+      "text": "Is irrigation controlled from a central system or app?",
+      "hint": "Central control can support scheduling across the course.",
+      "type": "yni",
       "unit": "",
       "options": [],
       "required": false
     },
     {
       "id": "tracking",
-      "chapter": "In your own words",
-      "text": "What system do you currently use to keep track of your water usage and management?",
-      "hint": "",
-      "type": "text",
+      "chapter": "Irrigation and system",
+      "text": "How do you keep track of water use?",
+      "hint": "A clear record can support checks of water use over time.",
+      "type": "choice",
+      "unit": "",
+      "options": [
+        { "id": "meter", "label": "Water meter" },
+        { "id": "software", "label": "Irrigation software" },
+        { "id": "manual", "label": "Written log" },
+        { "id": "none", "label": "Not tracked" },
+        { "id": "unknown", "label": "Don't know" }
+      ],
+      "required": false
+    },
+    {
+      "id": "altReady",
+      "chapter": "Irrigation and system",
+      "text": "Could another water source be connected to your storage or irrigation system?",
+      "hint": "This records whether alternative sources could be considered later.",
+      "type": "yni",
       "unit": "",
       "options": [],
       "required": false
     },
     {
-      "id": "reduced",
-      "chapter": "In your own words",
-      "text": "What steps have you already taken to reduce water usage?",
-      "hint": "",
-      "type": "text",
-      "unit": "",
-      "options": [],
-      "required": false
-    },
-    {
-      "id": "irrigation",
-      "chapter": "In your own words",
-      "text": "What type of irrigation or sprinkler setup is currently installed?",
-      "hint": "",
-      "type": "text",
-      "unit": "",
-      "options": [],
-      "required": false
-    },
-    {
-      "id": "alt",
-      "chapter": "In your own words",
-      "text": "Would your current infrastructure be able to accept alternative water sources?",
-      "hint": "",
+      "id": "notes",
+      "chapter": "Anything else",
+      "text": "Anything else about your water situation?",
+      "hint": "Add context not covered by the questions above; this note is not used in calculations.",
       "type": "text",
       "unit": "",
       "options": [],

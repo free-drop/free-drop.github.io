@@ -9,13 +9,13 @@
 
 ## Phase 3 model conventions
 
-- Each year starts with the configured `Dr = 0 mm` on 1 April and includes observations through 31 October. Dutch winter recharge is represented by this reset, not by simulating winter weather.
+- Each demand-model year starts with the configured `Dr = 0 mm` on 1 April and includes observations through 31 October. Dutch winter recharge is represented by this reset, not by simulating winter weather.
 - Irrigation is allowed in April–October. One constant Kc is used per surface for the whole season.
 - Soil water content uses field capacity at pF 2.0 and wilting point at pF 4.2, as selected by the team. No verified soil measurements have been added; placeholder theta values cannot produce a physically meaningful run.
 - Actual ETc is capped by available root-zone water to preserve the daily mass balance when potential ETc exceeds the remaining bucket water.
 - Capillary rise is configured at zero mm/day. Surface runoff from turf is not modeled (zero assumption); the separate catchment runoff coefficient remains a placeholder. Shallow groundwater classes set `capillaryRiseIgnored` in model output; the current model does not estimate capillary supply.
 - Percentiles use linear interpolation. Sensitivity varies one parameter at a time, not a joint uncertainty distribution.
-- Storage starts at the provided initial volume; callers must state that volume. It is not assumed to be full at the start of the season.
+- The storage function starts at the provided initial volume. The Phase 6 questionnaire check assumes the usable pond volume is full at the start of each season; this may overstate self-sufficiency if the pond is not full.
 
 ## Parameter assumptions
 
@@ -45,8 +45,22 @@ The greens and fairways Kc values are based on measurements against FAO Penman-M
 
 ## Phase 5 report assumptions
 
-- Where a postcode has no assigned site soil, the report runs each sandy soil unit in the tool and shows the resulting minimum–maximum demand envelope. Greens use `sandRootzone`; no single site soil is guessed.
+- Where a postcode has no assigned site soil, a selected questionnaire soil maps to its Staringreeks unit; otherwise the report runs each sandy soil unit and shows the resulting demand envelope. Clay and peat are not represented and use the sandy-soil envelope with a caveat. Greens use `sandRootzone` unless the user explicitly says they are built on native soil.
 - Missing greens, tees or fairways areas may be estimated from the number of holes and `typicalAreasPerHoleM2`. Such model results are labelled estimated. Without areas or a hole count, area-based checks are not assessed.
 - The `useBands` thresholds (1.00 and 1.25 relative to P90 demand) are team design choices to confirm with WaterBank and the NGF. They are not sourced standards.
 - `DUbyCondition` is a placeholder for future condition-specific distribution uniformity; current model runs continue to use each surface's `DU`.
-- Storage/self-sufficiency is not assessed until Phase 6 adds pond and catchment questions. Water-source shares are reported factually and are not ranked.
+- Water-source shares are reported factually and are not ranked.
+
+## Phase 6 questionnaire and storage assumptions
+
+- The soil-question mapping in `soils.json#questionnaireMap` is a team choice connecting user-facing descriptions to top-layer Staringreeks units; it is not a BRO/BOFEK soil lookup.
+- Fairway practice `survival` is represented by the model's full-care need as an upper bound. `fairwaySurvival.MAD` and `fairwaySurvival.refillTarget` remain placeholders and do not alter the balance equations. `none` excludes fairways from course need and surface comparisons.
+- Storage simulations start each season full. They include rain on the pond and runoff from the connected hard-surface catchment, but not captured turf drainage. Seepage is set to the existing zero-valued placeholder, so the self-sufficiency result is optimistic. If catchment area is skipped, it is treated as zero and the result is estimated.
+- `selfSufficiencyLowThreshold` of 0.5 is a team design choice, not a regulatory or sourced threshold.
+
+## Factors named by users but not modelled
+
+- Golfer traffic
+- Topography
+- Wind
+- Wetting agents

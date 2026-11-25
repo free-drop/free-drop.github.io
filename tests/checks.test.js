@@ -4,6 +4,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { runChecks } from '../js/model/checks.js';
+import { runCourse } from '../js/model/demand.js';
+import { storageNeededForSelfSufficiency } from '../js/model/storage.js';
 import { loadClimate } from '../js/data/loadData.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -40,12 +42,55 @@ test('unknown site soil uses the all-soil envelope and is marked estimated', () 
   assert.match(total.explanation, /all sandy soil types/);
 });
 
+test('questionnaire soil mapping selects the mapped Staringreeks unit; clay retains a sandy-soil caveat', () => {
+  const mapped = runChecks(
+    { areas: areaAnswers, consumption: 30000, soil: { answer: 'fineSandWeaklyLoamy' } },
+    { ...baseLocation, soilUnit: null },
+    data,
+    climate
+  );
+  const mappedTotal = getCheck(mapped, 'totalUse');
+  assert.deepEqual(mappedTotal.value.soilUnits, ['B02']);
+  assert.equal(mappedTotal.estimated, false);
+
+  const clay = runChecks(
+    { areas: areaAnswers, consumption: 30000, soil: { answer: 'clay' } },
+    { ...baseLocation, soilUnit: null },
+    data,
+    climate
+  );
+  const clayTotal = getCheck(clay, 'totalUse');
+  assert.equal(clayTotal.estimated, true);
+  assert.match(clayTotal.explanation, /Clay and peat soils are not in the tool yet/);
+});
+
+test('greens use site soil only when the root-zone answer is no', () => {
+  const answers = {
+    areas: areaAnswers,
+    consumption: 30000,
+    soil: { answer: 'fineSandWeaklyLoamy' }
+  };
+  const sandRootzone = checksFor({ ...answers, greensRootzone: { answer: 'yes' } });
+  const siteSoil = checksFor({ ...answers, greensRootzone: { answer: 'no' } });
+  assert.notEqual(
+    getCheck(sandRootzone, 'totalUse').reference.P90M3,
+    getCheck(siteSoil, 'totalUse').reference.P90M3
+  );
+  assert.match(getCheck(siteSoil, 'totalUse').explanation, /Greens use the selected site soil/);
+});
+
 test('missing surface areas are estimated from hole count', () => {
   const checks = checksFor({ holes: 18, consumption: 30000 });
   const total = getCheck(checks, 'totalUse');
   assert.equal(total.estimated, true);
   assert.ok(total.reference.P90M3 > 0);
   assert.match(total.explanation, /estimated from the number of holes/);
+});
+
+test('the unknown-area choice estimates areas from holes', () => {
+  const checks = checksFor({ areas: { unknown: true }, holes: 18, consumption: 30000 });
+  assert.equal(getCheck(checks, 'totalUse').estimated, true);
+  assert.ok(getCheck(checks, 'totalUse').reference.P90M3 > 0);
 });
 
 test('missing station, climate, areas, and source data produce explicit not-assessed reasons', () => {
@@ -66,6 +111,171 @@ test('missing station, climate, areas, and source data produce explicit not-asse
   assert.ok(getCheck(noAreas, 'sources').reason);
 });
 
+test('an empty answer set and older saved answer shapes do not throw', () => {
+  const empty = runChecks({}, { ...baseLocation, station: null }, data, null);
+  assert.ok(empty.every(item => item.status !== 'notAssessed' || item.reason));
+
+  const oldAnswers = runChecks({
+    buffers: { answer: 'yes' },
+    dayspray: { answer: 'no' },
+    smart: { answer: 'no' },
+    sprayers: 90,
+    sprayDays: 100,
+    tracking: 'I use a spreadsheet',
+    alt: 'no'
+  }, { ...baseLocation, station: null }, data, null);
+  assert.equal(getCheck(oldAnswers, 'system').value.daytimeIrrigation, 'no');
+  assert.ok(!getCheck(oldAnswers, 'system').flags.includes('day'));
+});
+
+test('consumption year selects a year basis when climate is available and otherwise explains the P90 fallback', () => {
+  const matching = checksFor({
+    areas: areaAnswers,
+    consumption: 30000,
+    consumptionYear: 2019
+  });
+  assert.equal(getCheck(matching, 'totalUse').basis, 'y2019');
+  assert.ok(getCheck(matching, 'totalUse').reference.P50M3 > 0);
+  assert.ok(getCheck(matching, 'totalUse').reference.P90M3 > 0);
+
+  const outside = checksFor({
+    areas: areaAnswers,
+    consumption: 30000,
+    consumptionYear: 1990
+  });
+  assert.equal(getCheck(outside, 'totalUse').basis, 'P90');
+  assert.match(getCheck(outside, 'totalUse').reason, /outside the available climate years/);
+});
+
+test('fairway practice excludes non-irrigated fairways and caps survival status', () => {
+  const answers = { areas: areaAnswers, consumption: 30000, distribution: { Fairways: 100 } };
+  const full = checksFor({ ...answers, fairwayPractice: { answer: 'full' } });
+  const none = checksFor({ ...answers, fairwayPractice: { answer: 'none' } });
+  assert.ok(getCheck(none, 'totalUse').reference.P90M3 < getCheck(full, 'totalUse').reference.P90M3);
+  assert.match(getCheck(none, 'surfaceUse').value.surfaces.find(item => item.surface === 'fairways').reason, /excluded/);
+
+  const survival = checksFor({ ...answers, fairwayPractice: { answer: 'survival' } });
+  const fairways = getCheck(survival, 'surfaceUse').value.surfaces.find(item => item.surface === 'fairways');
+  assert.equal(fairways.status, 'info');
+  assert.ok(!fairways.flags.includes('distF'));
+  assert.ok(fairways.placeholdersUsed.includes('parameters.fairwaySurvival.MAD'));
+  assert.ok(fairways.placeholdersUsed.includes('parameters.fairwaySurvival.refillTarget'));
+});
+
+test('storage reports self-sufficiency and a larger pond does not reduce it', () => {
+  const answers = {
+    areas: areaAnswers,
+    consumption: 30000,
+    buffers: { answer: 'yes' },
+    pondArea: 2500,
+    catchmentArea: 10000,
+    pondLeakage: { answer: 'no' }
+  };
+  const small = checksFor({ ...answers, pondVolume: 100 });
+  const large = checksFor({ ...answers, pondVolume: 50000 });
+  const smallStorage = getCheck(small, 'storage');
+  const largeStorage = getCheck(large, 'storage');
+  assert.ok(smallStorage.value.P50.selfSufficiencyPct >= 0);
+  assert.ok(smallStorage.value.P50.selfSufficiencyPct <= 100);
+  assert.ok(smallStorage.value.P90.selfSufficiencyPct <= 100);
+  assert.ok(largeStorage.value.P90.selfSufficiencyPct >= smallStorage.value.P90.selfSufficiencyPct);
+  assert.equal(smallStorage.value.startsFull, true);
+  assert.ok(smallStorage.flags.includes('lowSelfSufficiency'));
+});
+
+test('storage P90 self-sufficiency is the 10th percentile and matches the dry season', () => {
+  const years = Array.from({ length: 10 }, (_, index) => 2018 + index);
+  const dryYears = new Set([2018, 2019]);
+  const syntheticClimate = makeStorageClimate(years, dryYears);
+  const answers = {
+    areas: areaAnswers,
+    consumption: 30000,
+    buffers: { answer: 'yes' },
+    pondArea: 2500,
+    pondVolume: 1000,
+    catchmentArea: 100000
+  };
+  const checks = runChecks(answers, baseLocation, data, syntheticClimate);
+  const dryChecks = runChecks(answers, baseLocation, data, makeStorageClimate([2018], new Set([2018])));
+  const wetChecks = runChecks(answers, baseLocation, data, makeStorageClimate([2020], new Set()));
+  const storage = getCheck(checks, 'storage');
+  const drySeason = getCheck(dryChecks, 'storage');
+  const wetSeason = getCheck(wetChecks, 'storage');
+
+  assert.equal(storage.value.P90.selfSufficiencyPct, drySeason.value.P50.selfSufficiencyPct);
+  assert.ok(storage.value.P90.selfSufficiencyPct <= storage.value.P50.selfSufficiencyPct);
+  assert.ok(wetSeason.value.P50.selfSufficiencyPct > drySeason.value.P50.selfSufficiencyPct);
+  assert.ok(storage.flags.includes('lowSelfSufficiency'));
+  assert.match(storage.explanation, /P90 \(1-in-10 dry year\) self-sufficiency/);
+});
+
+test('storage capacity needed starting full is no greater than starting empty', () => {
+  const syntheticClimate = makeSyntheticClimate([2020]);
+  const areasM2 = {
+    greens: areaAnswers.Greens,
+    tees: areaAnswers.Tees,
+    fairways: areaAnswers.Fairways,
+    other: areaAnswers.Other
+  };
+  const compareSizing = catchmentAreaM2 => {
+    const answers = {
+      areas: areaAnswers,
+      consumption: 30000,
+      buffers: { answer: 'yes' },
+      pondArea: 2500,
+      pondVolume: 1000,
+      catchmentArea: catchmentAreaM2
+    };
+    const fullStartStorage = getCheck(
+      runChecks(answers, baseLocation, data, syntheticClimate),
+      'storage'
+    );
+    const courseRun = runCourse(syntheticClimate.days, {
+      areasM2,
+      soilUnit: baseLocation.soilUnit,
+      groundwaterClass: baseLocation.gt
+    }, data.parameters, data.soils);
+    const year = courseRun.years[0];
+    const daily = year.surfaces.greens.daily.map((day, index) => ({
+      date: day.date,
+      P_mm: day.P_mm,
+      ETref_mm: day.ETref_mm,
+      demandGrossM3: Object.entries(areasM2).reduce(
+        (total, [surface, areaM2]) => total + year.surfaces[surface].daily[index].Igross_mm * areaM2 / 1000,
+        0
+      ),
+      drainageM3: 0
+    }));
+    const emptyStartCapacity = storageNeededForSelfSufficiency(daily, {
+      pondAreaM2: answers.pondArea,
+      catchmentAreaM2,
+      runoffCoefficientDefault: data.parameters.runoffCoefficientDefault,
+      openWaterFactor: data.parameters.openWaterFactor,
+      seepageMmPerDay: data.parameters.seepageMmPerDay,
+      initialStorageM3: 0
+    }, 1);
+
+    assert.equal(fullStartStorage.value.storageNeededAchievable, true);
+    assert.ok(fullStartStorage.value.storageNeededForSelfSufficiencyM3 > 0);
+    if (emptyStartCapacity.achievable) {
+      assert.ok(
+        fullStartStorage.value.storageNeededForSelfSufficiencyM3 <= emptyStartCapacity.capacityM3 + 1e-6
+      );
+    } else {
+      assert.ok(fullStartStorage.value.storageNeededForSelfSufficiencyM3 > 0);
+    }
+    return { fullStartStorage, emptyStartCapacity };
+  };
+
+  compareSizing(100000);
+  const wetterCase = compareSizing(10000000);
+  assert.equal(wetterCase.emptyStartCapacity.achievable, true);
+  assert.ok(
+    wetterCase.fullStartStorage.value.storageNeededForSelfSufficiencyM3
+      <= wetterCase.emptyStartCapacity.capacityM3 + 1e-6
+  );
+});
+
 test('age of one year remains informational and raises no age flag', () => {
   const checks = runChecks({ age: 1 }, { ...baseLocation, station: null }, data, null);
   const system = getCheck(checks, 'system');
@@ -83,8 +293,11 @@ test('system placeholders are reported and a non-zero synthetic course runs end 
       .map(([key, value]) => [key, value / measuredTotal * 100])),
     sources: { 'Surface water': 100 },
     allowed: 10000,
-    smart: { answer: 'no' },
+    moisture: { answer: 'none' },
+    centralControl: { answer: 'no' },
     dayspray: { answer: 'yes' },
+    tracking: { answer: 'none' },
+    altReady: { answer: 'no' },
     buffers: { answer: 'no' },
     age: 18
   };
@@ -96,7 +309,7 @@ test('system placeholders are reported and a non-zero synthetic course runs end 
   assert.equal(getCheck(checks, 'drought').status, 'info');
   assert.deepEqual(getCheck(checks, 'sources').flags, ['srcS']);
   assert.deepEqual(getCheck(checks, 'storage').flags, ['noBuf']);
-  assert.deepEqual(getCheck(checks, 'system').flags, ['smart', 'day']);
+  assert.deepEqual(getCheck(checks, 'system').flags, ['smart', 'day', 'noTrack', 'altNo']);
   assert.deepEqual(getCheck(checks, 'allowed').flags, ['over']);
   assert.ok(getCheck(checks, 'system').placeholdersUsed.every(path => path.includes('DUbyCondition')));
   assert.ok(checks.every(item => item.status !== 'notAssessed' || item.reason));
@@ -147,6 +360,20 @@ function makeSyntheticClimate(years) {
         date: date.toISOString().slice(0, 10),
         P_mm: rainy ? 12 : 0.4,
         ETref_mm: 2.8 + ((day + month) % 5) * 0.25
+      });
+    }
+  }
+  return { station: '290', synthetic: true, days };
+}
+
+function makeStorageClimate(years, dryYears) {
+  const days = [];
+  for (const year of years) {
+    for (let date = new Date(Date.UTC(year, 3, 1)); date <= new Date(Date.UTC(year, 9, 31)); date.setUTCDate(date.getUTCDate() + 1)) {
+      days.push({
+        date: date.toISOString().slice(0, 10),
+        P_mm: dryYears.has(year) ? 0 : 2,
+        ETref_mm: 4
       });
     }
   }

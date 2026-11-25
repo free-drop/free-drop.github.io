@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-25 — Phase 6, questionnaire update
+
+- Replaced the old questionnaire with 24 skippable course, water, storage, irrigation/system and notes questions; added year-aware inputs, choice and yes/no/don't-know controls, gated storage details, and an explicit area-estimate option. Previous saved answer shapes continue to load safely.
+- Added the data-driven Staringreeks questionnaire soil map, consumption-year comparison with P90 fallback, fairway practice handling, storage self-sufficiency and new system/source flags. Storage seasons start full; seepage remains an optimistic zero-valued placeholder. No model equation or suggestion weight changed.
+- `sprayers` removed: sprinkler count says nothing about efficiency without coverage and area (usability test, de Hoge Kleij, 3 Nov 2026). `sprayDays` removed: a count does not describe daytime irrigation practice; replaced by the yes/no `dayspray` irrigation question. `smart` was replaced by explicit moisture-measurement and central-control questions because "smart" was ambiguous. `reduced` and the free-text `irrigation` question were removed because unstructured descriptions are not model inputs; optional `notes` remain. Free-text `tracking` and `alt` were replaced by explicit choices so flags do not parse prose.
+- Added a note on golfer traffic, topography, wind and wetting agents as factors users name but the model does not yet represent.
+- Evidence: `tests/checks.test.js`, `tests/questions.test.js`; run `node --test` and complete the questionnaire in Live Server.
+
 ## 2026-11-25 — Phase 5, model-based checks
 
 - Replaced prototype report thresholds with modelled P90 course demand, P50 context, sensitivity ranges, soil envelopes, and explicit not-assessed reasons. Added the cached climate loader, runtime use bands, station context, system/source/storage checks, and synthetic check tests.

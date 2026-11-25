@@ -123,15 +123,18 @@ $('toHome').addEventListener('click',()=>WW.go('home'));
 
 
 /* ---------- Step 3 · Questionnaire ---------- */
-const QS = questions.map(q=>({ch:q.chapter,id:q.id,t:q.text,type:q.type,unit:q.unit,opts:q.options,hint:q.hint,gate:q.gate,unl:q.unlimitedOption,sub:q.suboptions}));
+const QS = questions.map(q=>({ch:q.chapter,id:q.id,t:q.text,type:q.type,unit:q.unit,opts:q.options,hint:q.hint,gate:q.gate,unl:q.unlimitedOption,year:q.year,showWhen:q.showWhen}));
 const slug = x => x.toLowerCase().replace(/[^a-z]+/g,'');
+const optionId = option => typeof option === 'string' ? slug(option) : option.id;
+const optionLabel = option => typeof option === 'string' ? option : option.label;
 function qField(q){
-  if(q.type==='num') return `<label class="fld"><input class="line" type="number" min="0" step="any" inputmode="decimal" name="${q.id}" aria-label="${q.t}"><span class="unit">${q.unit}</span></label>`+(q.unl?`<label class="chk"><input type="checkbox" name="${q.id}:unl"><span>Unlimited</span></label>`:'');
-  if(q.type==='areas') return q.opts.map(o=>{const k=slug(o); return `<div class="srow ar"><label class="plain"><span>${o}</span></label><span class="areaw"><input class="pct area" type="number" min="0" step="any" inputmode="decimal" name="${q.id}:${k}" aria-label="${o}, square metres"></span></div>`}).join('')+`<p class="tot" aria-live="polite"></p>`;
+  if(q.type==='num') return `<label class="fld"><input class="line" type="number" min="${q.year?1991:0}" ${q.year?`max="${new Date().getFullYear()}" step="1" inputmode="numeric"`:'step="any" inputmode="decimal"'} name="${q.id}" aria-label="${q.t}"><span class="unit">${q.unit}</span></label>`+(q.unl?`<label class="chk"><input type="checkbox" name="${q.id}:unl"><span>Unlimited</span></label>`:'');
+  if(q.type==='areas') return q.opts.map(o=>{const k=optionId(o),label=optionLabel(o); return `<div class="srow ar"><label class="plain"><span>${label}</span></label><span class="areaw"><input class="pct area" type="number" min="0" step="any" inputmode="decimal" name="${q.id}:${k}" aria-label="${label}, square metres"></span></div>`}).join('')
+    +`<label class="chk"><input type="checkbox" name="${q.id}:unknown"><span>I don't know my areas – estimate them from the number of holes</span></label><p class="tot" aria-live="polite"></p>`;
   if(q.type==='split') return q.opts.map(o=>{const k=slug(o); return `<div class="srow"><label class="${q.gate?'chk':'plain'}">${q.gate?`<input type="checkbox" name="${q.id}:on:${k}">`:''}<span>${o}</span></label><span class="pctw"><input class="pct" type="number" min="0" max="100" step="1" inputmode="numeric" name="${q.id}:${k}" ${q.gate?'disabled':''} aria-label="${o}, percent"></span></div>`}).join('')
     +`<div class="sbar" aria-hidden="true">${q.opts.map((o,j)=>`<span class="s${j}"></span>`).join('')}</div><p class="tot" aria-live="polite"></p>`;
-  if(q.type==='yn') return `<div class="yn"><label><input type="radio" name="${q.id}" value="yes"><span>Yes</span></label><label><input type="radio" name="${q.id}" value="no"><span>No</span></label></div>`
-    +(q.sub?`<div class="sub" hidden><select class="sel" name="${q.id}:type" aria-label="Type of storage buffer"><option value="">Choose a type</option>${q.sub.map(o=>`<option>${o}</option>`).join('')}</select></div>`:'');
+  if(q.type==='yni') return `<div class="yn"><label><input type="radio" name="${q.id}" value="yes"><span>Yes</span></label><label><input type="radio" name="${q.id}" value="no"><span>No</span></label><label><input type="radio" name="${q.id}" value="unknown"><span>Don't know</span></label></div>`;
+  if(q.type==='choice') return `<div class="yn choice" role="group" aria-label="${q.t}">${q.opts.map(option=>`<label><input type="radio" name="${q.id}" value="${optionId(option)}"><span>${optionLabel(option)}</span></label>`).join('')}</div>`;
   return `<textarea class="ta" name="${q.id}" rows="3" aria-label="${q.t}"></textarea>`;
 }
 $('qform').innerHTML = QS.map((q,i)=>(q.ch?`<h3 class="ch">${q.ch}</h3>`:'')+`<div class="q" data-id="${q.id}"><span class="qn">${String(i+1).padStart(2,'0')}</span><div><h4>${q.t}</h4>${q.hint?`<p class="hint">${q.hint}</p>`:''}${qField(q)}${q.type!=='text'?`<button type="button" class="clr" data-clr="${q.id}" hidden>Clear answer</button>`:''}</div></div>`).join('')
@@ -139,31 +142,41 @@ $('qform').innerHTML = QS.map((q,i)=>(q.ch?`<h3 class="ch">${q.ch}</h3>`:'')+`<d
 
 function readQ(q,fd){
   const g = n => fd.get(n);
-  if(q.type==='num'){ if(q.unl && g(q.id+':unl')) return {ok:true,blank:false,v:'unlimited'}; const v=g(q.id), blank=v===''||v===null; return {ok:blank||+v>=0, blank, v:blank?null:+v}; }
+  if(q.showWhen && g(q.showWhen.id)!==q.showWhen.answer) return {ok:true,blank:true,v:null};
+  if(q.type==='num'){ if(q.unl && g(q.id+':unl')) return {ok:true,blank:false,v:'unlimited'}; const v=g(q.id), blank=v===''||v===null, parsed=blank?null:+v; const validYear=blank||!q.year||(Number.isInteger(parsed)&&parsed>=1991&&parsed<=new Date().getFullYear()); return {ok:(blank||parsed>=0)&&validYear, blank, v:parsed}; }
   if(q.type==='split'){ const v={}; let sum=0,n=0,any=false;
     q.opts.forEach(o=>{ const k=slug(o); if(q.gate && !g(`${q.id}:on:${k}`)) return; const p=g(`${q.id}:${k}`), has=p!==''&&p!==null; if(has) any=true; v[o]=has?+p:0; sum+=v[o]; n++; });
     if(q.gate ? n===0 : !any) return {ok:true,blank:true,v:{},sum:0};
     return {ok:Math.abs(sum-100)<.01, blank:false, v, sum}; }
   if(q.type==='areas'){ const v={}; let sum=0,any=false,ok=true;
-    q.opts.forEach(o=>{ const p=g(`${q.id}:${slug(o)}`), has=p!==''&&p!==null; v[o]=has?+p:null; if(has){ any=true; sum+=+p; if(+p<0) ok=false; } });
+    if(g(`${q.id}:unknown`)) return {ok:true,blank:false,v:{unknown:true},sum:0};
+    q.opts.forEach(o=>{ const key=optionId(o),label=optionLabel(o),p=g(`${q.id}:${key}`), has=p!==''&&p!==null; v[key]=has?+p:null; if(has){ any=true; sum+=+p; if(+p<0) ok=false; } });
     return {ok, blank:!any, v, sum}; }
-  if(q.type==='yn'){ const a=g(q.id), t=g(q.id+':type'); return {ok:true, blank:!a, v:{answer:a||null, type:a==='yes'?(t||null):null}}; }
-  const v=(g(q.id)||'').trim(); return {ok:true, blank:!v, v, filled:!!v};
+  if(q.type==='yni'||q.type==='choice'){ const a=g(q.id); return {ok:true, blank:!a, v:{answer:a||null}}; }
+  const v=(g(q.id)||'').trim(); return {ok:true, blank:!v, v:v||null, filled:!!v};
 }
 let QR = {};
 function quizSync(){
   const f=$('qform'), E=f.elements;
+  QS.filter(q=>q.showWhen).forEach(q=>{
+    const visible=E[q.showWhen.id].value===q.showWhen.answer, el=f.querySelector(`[data-id="${q.id}"]`);
+    el.hidden=!visible;
+    if(!visible) el.querySelectorAll('input,select,textarea').forEach(control=>{
+      if(control.type==='radio'||control.type==='checkbox') control.checked=false;
+      else control.value='';
+    });
+  });
   QS.filter(q=>q.gate).forEach(q=>{
     const boxes=q.opts.map(o=>E[`${q.id}:on:${slug(o)}`]), on=boxes.filter(b=>b.checked);
     q.opts.forEach((o,j)=>{ const p=E[`${q.id}:${slug(o)}`]; p.disabled=!boxes[j].checked; if(!boxes[j].checked) p.value=''; });
     if(on.length===1){ const p=E[on[0].name.replace(':on:',':')]; if(!p.value) p.value=100; }
   });
   QS.filter(q=>q.unl).forEach(q=>{ E[q.id].disabled = E[q.id+':unl'].checked; });
-  QS.filter(q=>q.sub).forEach(q=>{ f.querySelector(`[data-id="${q.id}"] .sub`).hidden = E[q.id].value!=='yes'; });
+  QS.filter(q=>q.type==='areas').forEach(q=>{ const unknown=E[`${q.id}:unknown`].checked; q.opts.forEach(o=>{ const p=E[`${q.id}:${optionId(o)}`]; p.disabled=unknown; if(unknown) p.value=''; }); });
   const fd=new FormData(f); let done=0; QR={};
   QS.forEach(q=>{ const r=readQ(q,fd); QR[q.id]=r; const el=f.querySelector(`[data-id="${q.id}"]`); const d=q.type==='text'?r.filled:!r.blank;
     el.classList.toggle('done',!!d&&r.ok); if(d) done++; if(r.ok) el.classList.remove('bad'); const cb=el.querySelector('.clr'); if(cb) cb.hidden=!d;
-    if(q.type==='areas'){ const t=el.querySelector('.tot'); t.textContent=r.blank?'Optional: leave this empty to skip it.':`Total: ${r.sum.toLocaleString('en-GB',{maximumFractionDigits:1})} m²`; t.classList.toggle('ok',!r.blank&&r.ok); }
+    if(q.type==='areas'){ const t=el.querySelector('.tot'); t.textContent=r.blank?'Optional: leave this empty to skip it.':r.v.unknown?'Areas will be estimated from the number of holes.':`Total: ${r.sum.toLocaleString('en-GB',{maximumFractionDigits:1})} m²`; t.classList.toggle('ok',!r.blank&&r.ok); }
     if(q.type==='split'){ q.opts.forEach((o,j)=>{ const v=r.v[o]||0; el.querySelectorAll('.sbar span')[j].style.width=Math.min(100,v)+'%'; });
       const t=el.querySelector('.tot'); t.textContent=r.blank?'Optional: leave this empty to skip it.':`Total: ${r.sum||0}% of 100%`; t.classList.toggle('ok',r.ok&&!r.blank); }
   });
@@ -181,7 +194,16 @@ function restoreAnswers(answers){
     if(q.type==='num'){
       if(value==='unlimited' && q.unl) elements[`${q.id}:unl`].checked=true;
       else if(value!=='unlimited') elements[q.id].value=String(value);
-    } else if(q.type==='areas' || q.type==='split'){
+    } else if(q.type==='areas'){
+      const unknown=value.unknown===true;
+      elements[`${q.id}:unknown`].checked=unknown;
+      q.opts.forEach(option=>{
+        const key=optionId(option), optionValue=value[key]??value[optionLabel(option)];
+        elements[`${q.id}:${key}`].disabled=unknown;
+        if(unknown) return;
+        if(optionValue!==undefined && optionValue!==null) elements[`${q.id}:${key}`].value=String(optionValue);
+      });
+    } else if(q.type==='split'){
       q.opts.forEach(option=>{
         const key=slug(option), optionValue=value[option];
         if(q.gate){
@@ -191,10 +213,12 @@ function restoreAnswers(answers){
         }
         if(optionValue!==undefined && optionValue!==null) elements[`${q.id}:${key}`].value=String(optionValue);
       });
-    } else if(q.type==='yn'){
-      const answer=value.answer;
-      if(answer) elements[`${q.id}`].value=answer;
-      if(value.type && q.sub) elements[`${q.id}:type`].value=value.type;
+    } else if(q.type==='yni'){
+      const saved=value.answer??value;
+      if(['yes','no','unknown'].includes(saved)) elements[`${q.id}`].value=saved;
+    } else if(q.type==='choice'){
+      const saved=value&&typeof value==='object'?value.answer:value;
+      if(q.opts.some(option=>optionId(option)===saved)) elements[`${q.id}`].value=saved;
     } else if(q.type==='text') elements[q.id].value=String(value);
   });
   answersRestored=true;
@@ -220,14 +244,20 @@ function checkDetails(item) {
   const estimated = item.estimated ? '<span class="tag">Estimated</span>' : '';
   if (item.id === 'totalUse' && item.value) {
     return `<p class="big">${formatNumber(item.value.consumptionM3)}<small>m³ per year</small></p>
-      <p class="say">${formatNumber(item.value.consumptionMm)} mm over the irrigated area; ratio to P90: ${item.value.ratio.toFixed(2)}; gap to P90: ${formatNumber(item.value.gapM3)} m³.</p>
-      <p class="rule">Need in a 1-in-10 dry year: ${formatNumber(item.reference.P90M3)} m³ (range ${formatNumber(item.range.low)}–${formatNumber(item.range.high)}); P50: ${formatNumber(item.reference.P50M3)} m³. Basis: ${escapeHtml(item.basis)}.</p>`;
+      <p class="say">${formatNumber(item.value.consumptionMm)} mm over the irrigated area; ratio to selected need: ${item.value.ratio.toFixed(2)}; gap: ${formatNumber(item.value.gapM3)} m³.${item.value.consumptionKnownText?` Figure source: ${escapeHtml(item.value.consumptionKnownText)}.`:''}</p>
+      <p class="rule">Need (${escapeHtml(item.basis)}): ${formatNumber(item.reference.selectedM3)} m³ (range ${formatNumber(item.range.low)}–${formatNumber(item.range.high)}); P50: ${formatNumber(item.reference.P50M3)} m³; P90: ${formatNumber(item.reference.P90M3)} m³.</p>`;
   }
   if (item.id === 'surfaceUse') {
     const rows = item.value.surfaces.map(surface => surface.status === 'notAssessed'
       ? `<tr><th>${escapeHtml(surface.surface)}</th><td colspan="3">Not assessed: ${escapeHtml(surface.reason)}</td></tr>`
-      : `<tr><th>${escapeHtml(surface.surface)}</th><td>${formatNumber(surface.value.useM3)} m³ (${formatNumber(surface.value.useMm)} mm)</td><td>${formatNumber(surface.reference.P90M3)} m³ (range ${formatNumber(surface.range.low)}–${formatNumber(surface.range.high)}); P50 ${formatNumber(surface.reference.P50Mm)} mm</td><td>${escapeHtml(surface.status)} (ratio ${surface.value.ratio.toFixed(2)})</td></tr>`).join('');
-    return `${estimated}<table><thead><tr><th>Surface</th><th>Use</th><th>P90 need (sensitivity range)</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table><p class="say">Basis: ${escapeHtml(item.basis)}. ${escapeHtml(item.explanation)}</p>`;
+      : `<tr><th>${escapeHtml(surface.surface)}</th><td>${formatNumber(surface.value.useM3)} m³ (${formatNumber(surface.value.useMm)} mm)</td><td>${formatNumber(surface.reference.selectedM3)} m³ (range ${formatNumber(surface.range.low)}–${formatNumber(surface.range.high)}); P50 ${formatNumber(surface.reference.P50Mm)} mm, P90 ${formatNumber(surface.reference.P90Mm)} mm</td><td>${escapeHtml(surface.status)}${surface.value.ratio!==undefined?` (ratio ${surface.value.ratio.toFixed(2)})`:''}</td></tr>`).join('');
+    return `${estimated}<table><thead><tr><th>Surface</th><th>Use</th><th>Need and sensitivity range</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table><p class="say">Basis: ${escapeHtml(item.basis)}. ${escapeHtml(item.explanation)}</p>`;
+  }
+  if(item.id==='storage'&&item.value){
+    const p50=item.value.P50,p90=item.value.P90;
+    return `<p class="say">P50 self-sufficiency: ${formatNumber(p50.selfSufficiencyPct)}%; external shortfall ${formatNumber(p50.externalShortfallM3)} m³; overflow ${formatNumber(p50.overflowM3)} m³.</p>
+      <p class="say">P90 self-sufficiency: ${formatNumber(p90.selfSufficiencyPct)}%; external shortfall ${formatNumber(p90.externalShortfallM3)} m³; overflow ${formatNumber(p90.overflowM3)} m³.</p>
+      <p class="say">P90 capacity needed for 100% self-sufficiency: ${item.value.storageNeededForSelfSufficiencyM3===null?'not achievable':`${formatNumber(item.value.storageNeededForSelfSufficiencyM3)} m³`}.</p>${estimated}`;
   }
   if (item.id === 'sources' && item.value) {
     const rows = Object.entries(item.value).map(([source, share]) => `<li>${escapeHtml(source)}: ${share === null ? 'not provided' : `${formatNumber(share)}%`}</li>`).join('');
@@ -249,10 +279,18 @@ function generalReport(checks, region) {
   const attention = checks.filter(flagged).length;
   const notAssessed = checks.filter(item => item.status === 'notAssessed').length;
   const station = data.stations.stations[String(region?.station)];
+  const total = checks.find(item => item.id === 'totalUse');
+  const soilUnits = total?.value?.soilUnits ?? [];
+  const soilText = region?.soilUnit
+    ? `Site soil unit ${escapeHtml(region.soilUnit)}.`
+    : soilUnits.length === 1
+      ? `Questionnaire maps the site to soil unit ${escapeHtml(soilUnits[0])}.`
+      : 'Site soil is unknown; model results use the envelope across soil types.';
   const intro = attention
-    ? `${attention} model-based use check${attention === 1 ? ' exceeds' : 's exceed'} the selected P90 use bands. These bands are a team design choice, not a regulatory standard.`
-    : 'No assessed model-based use check exceeds the selected P90 use bands. These bands are a team design choice, not a regulatory standard.';
-  return `<div class="gen"><div><h3>Model summary</h3><p class="lead">${escapeHtml(intro)}${notAssessed ? ` ${notAssessed} check${notAssessed === 1 ? ' is' : 's are'} not assessed; each gives its reason below.` : ''}</p></div><div class="gtxt"><div class="gb"><h5>Location basis</h5><span class="tag">${station ? escapeHtml(station.name) : 'No station assigned'}</span><p>${Number.isFinite(region?.stationDistanceKm) ? `${formatNumber(region.stationDistanceKm)} km from the course.` : 'Station distance is not available.'} ${region?.soilUnit ? `Site soil unit ${escapeHtml(region.soilUnit)}.` : 'Site soil is unknown; model results use the envelope across soil types.'}</p></div><div class="gb"><h5>Assessment basis</h5><span class="tag">P90</span><p>The model compares annual use with a 1-in-10 dry-year need and shows P50 alongside. No model equation or parameter is adjusted to change the result.</p></div></div></div>`;
+    ? `${attention} model-based use check${attention === 1 ? ' exceeds' : 's exceed'} the selected modelled-need bands. These bands are a team design choice, not a regulatory standard.`
+    : 'No assessed model-based use check exceeds the selected modelled-need bands. These bands are a team design choice, not a regulatory standard.';
+  const basis = total?.basis ?? 'P90';
+  return `<div class="gen"><div><h3>Model summary</h3><p class="lead">${escapeHtml(intro)}${notAssessed ? ` ${notAssessed} check${notAssessed === 1 ? ' is' : 's are'} not assessed; each gives its reason below.` : ''}</p></div><div class="gtxt"><div class="gb"><h5>Location basis</h5><span class="tag">${station ? escapeHtml(station.name) : 'No station assigned'}</span><p>${Number.isFinite(region?.stationDistanceKm) ? `${formatNumber(region.stationDistanceKm)} km from the course.` : 'Station distance is not available.'} ${soilText}</p></div><div class="gb"><h5>Assessment basis</h5><span class="tag">${escapeHtml(basis)}</span><p>The model uses a matching consumption year when available; otherwise it compares with P90 and shows P50 alongside. No model equation or parameter is adjusted to change the result.</p></div></div></div>`;
 }
 
 async function renderReport(st) {
@@ -277,7 +315,7 @@ async function renderReport(st) {
   const usedPlaceholders = [...new Set(checks.flatMap(item => item.placeholdersUsed))].sort();
   const assumptions = [
     ...usedPlaceholders.map(path => `${path}: placeholder parameter`),
-    checks.some(item => item.estimated && item.id === 'totalUse') ? 'Areas or site soil were estimated; see the relevant check.' : null,
+    checks.some(item => item.estimated) ? 'One or more inputs were estimated; see the relevant check.' : null,
     'useBands are a team design choice to confirm with WaterBank and the NGF.'
   ].filter(Boolean);
   body.replaceChildren();
@@ -299,7 +337,7 @@ async function renderReport(st) {
   const jumpLinks = flaggedChecks.map(item => `<button data-go="f-${escapeHtml(item.id)}">${escapeHtml(item.title)}</button>`).join('');
   body.insertAdjacentHTML('beforeend', `
     <div class="rhead"><h2>Situation <em>report</em></h2><div class="rmeta">Course in<strong>${escapeHtml(region.name)}</strong>${station ? `${escapeHtml(station.name)}${Number.isFinite(region.stationDistanceKm) ? `, ${formatNumber(region.stationDistanceKm)} km away` : ''}<br>` : 'No KNMI station assigned<br>'}${new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' })}</div></div>
-    <div class="rsum"><div><b>${assessed.length}</b><span>checks assessed</span></div><div class="hot"><b>${flaggedChecks.length}</b><span>above the P90 bands</span></div><div><b>${checks.length - assessed.length}</b><span>not assessed, with reasons</span></div>${jumpLinks ? `<div><span>Jump to</span><div class="chips">${jumpLinks}</div></div>` : ''}</div>
+    <div class="rsum"><div><b>${assessed.length}</b><span>checks assessed</span></div><div class="hot"><b>${flaggedChecks.length}</b><span>above the selected-need bands</span></div><div><b>${checks.length - assessed.length}</b><span>not assessed, with reasons</span></div>${jumpLinks ? `<div><span>Jump to</span><div class="chips">${jumpLinks}</div></div>` : ''}</div>
     ${generalReport(checks, region)}
     ${checks.map((item, index) => `<article class="f ${flagged(item) ? 'flag' : ''}" id="f-${escapeHtml(item.id)}"><span class="fnum">${String(index + 1).padStart(2, '0')}</span><div class="fl"><h4>${escapeHtml(item.title)}</h4><p class="rule">${escapeHtml(item.explanation)}</p></div><div class="fr"><span class="tag ${flagged(item) ? 'bad' : ''}">${item.status === 'notAssessed' ? 'Not assessed' : item.status === 'info' ? 'Context' : item.status === 'wellAbove' ? 'Well above' : item.status === 'above' ? 'Above' : 'On target'}</span>${checkDetails(item)}</div></article>`).join('')}
     <div class="rfoot"><button class="btn ghost" id="rEdit">Edit your answers</button><button class="btn ghost" id="rPrint">Print or save as PDF</button><button class="btn" id="rNext">See suggestions</button></div>`);
@@ -316,7 +354,7 @@ const NGF = weights.ngfGuideUrl;
 const CH = weights.suggestionChapters;
 const FLAGTXT = weights.suggestionFlagLabels;
 // How strongly each solution addresses each flag (0 = not at all, 3 = directly)
-// Age remains contextual; existing solution weights can still use the age signal.
+// Age is contextual only; the model does not raise an age signal.
 const WGT = weights.legacySuggestions;
 const host = u => { try { return new URL(u).hostname.replace(/^www\./,''); } catch(e){ return 'link'; } };
 const ngfLink = n => `<a href="${NGF}/${n}" target="_blank" rel="noopener">chapter ${n}, ${CH[n].en}</a>`;
@@ -341,11 +379,9 @@ async function renderSuggestions(st){
     usage:activeFlags.has('usage'),
     distG:activeFlags.has('distG'),distT:activeFlags.has('distT'),distF:activeFlags.has('distF'),distO:activeFlags.has('distO'),
     srcD:activeFlags.has('srcD'),srcS:activeFlags.has('srcS'),noBuf:activeFlags.has('noBuf'),
-    day:activeFlags.has('day'),smart:activeFlags.has('smart'),age:activeFlags.has('age'),over:activeFlags.has('over')
+    day:activeFlags.has('day'),smart:activeFlags.has('smart'),age:activeFlags.has('age'),over:activeFlags.has('over'),
+    noTrack:activeFlags.has('noTrack'),altNo:activeFlags.has('altNo')
   };
-  const yn=id=>answers[id]&&answers[id].answer, txt=id=>typeof answers[id]==='string'?answers[id].trim():'';
-  on.altNo=/^(no|not|cannot|can’t|can't|unable|nee)\b/i.test(txt('alt'));
-  on.noTrack=/^(none|no|nothing|n\/?a|geen|-+)\W*$/i.test(txt('tracking'));
   const SRCK=['srcD','srcS','noBuf'], MODK=['altNo','noTrack'];
   const nAns=['noBuf','day','over','noTrack'].filter(key=>on[key]).length;
   const active=Object.keys(on).filter(key=>on[key]);

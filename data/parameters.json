@@ -392,6 +392,35 @@
       "note": "TODO(team): source needed. DU by system condition; until sourced, the model uses surfaces.*.DU."
     }
   },
+  "fairwaySurvival": {
+    "MAD": {
+      "value": 0.0,
+      "unit": "fraction",
+      "low": 0.0,
+      "high": 0.0,
+      "source": null,
+      "status": "placeholder",
+      "note": "TODO(team): source needed. Survival irrigation of fairways; until sourced the tool shows full-care need as an upper bound."
+    },
+    "refillTarget": {
+      "value": 0.0,
+      "unit": "fraction",
+      "low": 0.0,
+      "high": 0.0,
+      "source": null,
+      "status": "placeholder",
+      "note": "TODO(team): source needed. Survival irrigation of fairways; until sourced the tool shows full-care need as an upper bound."
+    }
+  },
+  "selfSufficiencyLowThreshold": {
+    "value": 0.5,
+    "unit": "fraction",
+    "low": 0.5,
+    "high": 0.5,
+    "source": null,
+    "status": "assumption",
+    "note": "Team design choice"
+  },
   "typicalAreasPerHoleM2": {
     "greens": {
       "value": 742,

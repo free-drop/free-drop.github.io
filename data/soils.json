@@ -7,6 +7,15 @@
     ],
     "notes": "Top-layer Staringreeks building blocks; BOFEK map lookup deferred."
   },
+  "questionnaireMap": {
+    "fineSandLoamPoor": "B01",
+    "fineSandWeaklyLoamy": "B02",
+    "fineSandStronglyLoamy": "B03",
+    "fineSandVeryLoamy": "B04",
+    "coarseSand": "B05",
+    "clay": null,
+    "peat": null
+  },
   "units": {
     "B01": {
       "name": "leemarm, zeer fijn tot matig fijn zand",

@@ -268,18 +268,17 @@ Lean Phase 4 scope agreed for this project:
 **Check:** synthetic tests cover the use-band boundaries, soil envelope, hole-based area estimate, explicit not-assessed reasons, placeholder paths, and an end-to-end synthetic course. The browser report shows model ranges, basis, estimated labels, and reasons; `legacyReferences`, `SAND_FACTOR`, and `SRC_RANK` are not read from `js/` or `data/`.
 
 ### Phase 6 — Questionnaire update
-Edit `data/questions.json` (and the renderer only as needed):
-- Areas per surface with an "I don't know — estimate from number of holes" option.
-- Actual water use per year, the year it refers to, and how it is known (meter / software / estimate).
-- Sources: add rainwater/runoff harvesting, industrial residual water, stored water; keep splitting to 100 %.
-- "Are your greens built on a sand root zone?" (yes / no / don't know).
-- Storage: pond surface area, usable volume or depth, connected catchment area (roofs, car park, drains), noticeable leakage (yes/no/unknown).
-- System: age, condition (good / fair / poor / don't know), soil-moisture measurement (none / handheld probe / sensors), central control (yes/no).
-- Irrigation practice: daytime irrigation (yes/no), fairways irrigated (full / survival only / not at all).
-- Use "irrigation" throughout, never "spraying".
-- Replace free-text-parsed questions with explicit choices; keep one optional free-text "anything else".
+Update `data/questions.json`, the questionnaire renderer, and `checks.js`:
+- Keep all questions optional; support yes/no/don't know, data-driven choices, year inputs, unknown-area estimates, and legacy saved answers.
+- Use the ordered course, water, storage, irrigation/system, and notes questions in `data/questions.json`. Storage details show only when buffers are answered yes; areas may be estimated from holes.
+- Map soil answers via `soils.json#questionnaireMap`; postcode soil takes precedence, unknown/clay/peat choices use the sandy-soil envelope, and greens use the sand root zone unless the user answers no.
+- Compare consumption with its stated year when climate exists; otherwise fall back to P90 and explain why. Report whether consumption came from a meter, software, or an estimate.
+- Fairways marked not irrigated are excluded from demand and surface comparison. Survival irrigation is shown as an upper bound using full-care need; the survival parameters remain placeholders.
+- When pond area and volume are supplied, simulate storage for every climate year, starting each season full. Use catchment runoff, open-water evaporation and the seepage placeholder; report P50/P90 self-sufficiency, shortfall, overflow and P90 storage needed for full self-sufficiency. Flag P90 self-sufficiency below the team-choice 50% threshold.
+- Report condition, moisture measurement, central control, water-use tracking and alternative-source readiness. Keep `DUbyCondition` as a placeholder and do not change suggestion weights or model equations.
+- Do not add questions for golfer traffic, topography, wind or wetting agents; list these as factors not yet modelled. Use irrigation wording in all user-facing text.
 
-**Check:** every question can be skipped; skipped inputs lead to "not assessed" or "estimated", never to an error.
+**Check:** tests cover skipped/legacy answers, soil mapping and caveats, year selection/fallback, fairway practice, storage monotonicity and questionnaire wording; skipped questions never throw.
 
 ### Phase 7 — Location upgrade
 1. Location page shows: waterschap, nearest KNMI station (name + distance), soil unit (name), groundwater class, drought frequency — each with its source.

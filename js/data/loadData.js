@@ -112,6 +112,12 @@ function validateData(data) {
     assertObject(data.parameters.surfaces[surface], `data/parameters.json surfaces.${surface}`);
   }
   assertObject(data.soils.units, 'data/soils.json units');
+  assertObject(data.soils.questionnaireMap, 'data/soils.json questionnaireMap');
+  for (const [option, unit] of Object.entries(data.soils.questionnaireMap)) {
+    if (unit !== null && !Object.hasOwn(data.soils.units, unit)) {
+      throw new TypeError(`data/soils.json questionnaireMap.${option} refers to unknown soil unit "${unit}".`);
+    }
+  }
   assertObject(data.postcodes.pc4, 'data/postcodes.json pc4');
   assertArray(data.waterschappen.regions, 'data/waterschappen.json regions');
   data.waterschappen.regions.forEach((region, index) => {
