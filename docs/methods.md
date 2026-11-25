@@ -19,3 +19,11 @@ Each model result carries the paths of placeholder parameters and assumptions ac
 Course demand runs the same daily balance per surface and year. Gross volume is `IgrossMm × areaM2 / 1000`; total depth is the area-weighted gross volume divided by total area. Sensitivity reruns each of DU, Zr, p, MAD and Kc at its low/high bound, one parameter at a time, and reports the resulting envelope and largest parameter range.
 
 The storage balance adds rain on the pond and runoff-adjusted catchment, plus drainage; it subtracts open-water evaporation, seepage and gross irrigation demand, limits storage to capacity, and records overflow and external shortfall. Drought deficit is the maximum April–September cumulative `ETref − P`, with the cumulative value floored at zero each day. No Excel reference CSVs are present yet; the Node test suite includes a CSV loader and skips reference comparisons with an explanatory test result until cases are supplied. Each future CSV needs a same-named JSON sidecar with `expectedAnnual` totals for `inetMm`, `igrossMm`, `dpMm`, and `etcMm`.
+
+## Phase 4: lean data pipeline
+
+KNMI daily observations are requested over complete calendar years. The model only uses 1 April–31 October; drought deficit uses 1 April–30 September. Missing observations are retained as missing, and a station is eligible for postcode assignment only when at least 95% of April–October observations over the downloaded years contain both precipitation and Makkink reference evaporation.
+
+Soil units are temporarily keyed by Staringreeks top-layer building-block codes rather than BOFEK unit IDs. Field capacity and wilting point are calculated with Mualem–van Genuchten parameters at the pF values configured in `parameters.json`. B-block results are rounded to three decimals for the JSON output.
+
+The nearest station is assigned by haversine distance from the pc4 centroid. Test-course soil assignments come from an explicit CSV, because BOFEK map lookup and GIS are deferred.

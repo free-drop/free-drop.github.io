@@ -248,16 +248,15 @@ where every `P` is a parameter object:
 **Check:** `node --test tests/` passes.
 
 ### Phase 4 — Data pipeline (Python, offline)
-Write the scripts; the student runs them on their own machine.
-1. `requirements.txt`: `pandas`, `numpy`, `geopandas`, `shapely`, `pyproj`, `requests`.
-2. `01_download_knmi.py`: download daily `RH` and `EV24` (variable group `PRCP`) for all KNMI automatic stations from 1991-01-01 to the last full year, from the KNMI daily-data service (`https://www.daggegevens.knmi.nl/klimatologie/daggegevens`, POST form with `start`, `end`, `vars`, `stns`). Save raw files to `pipeline/raw/knmi/`; parse to tidy CSV (`station, date, P_mm, ETref_mm`) with unit conversion and the `-1` rule; report missing days per station.
-3. `02_build_soils.py`: read the BOFEK2020 map/table and the Staringreeks 2018 parameters the student downloads into `pipeline/raw/soils/`; for each BOFEK unit compute θFC (state the pF used) and θWP (pF 4.2) of the top layer; write `data/soils.json` with sources.
-4. `03_build_postcodes.py`: take pc4 centroids (from the current `postcodes.json`), assign nearest station (haversine, only stations with ≥ 95 % complete data), BOFEK unit (majority of the centroid and 8 points at 1.5 km, as in the prototype), groundwater class from the BRO soil map; write `data/postcodes.json`.
-5. `model.py`: Python twin of `waterBalance.js`/`demand.js` with identical equations and parameter handling. Include a self-test that reproduces the JS test cases.
-6. `04_run_model.py`: for every station × soil unit × surface × year → P50/P90/2018 and deficits → `data/stations.json`; optionally write `data/climate/<station>.json` for the P50 year, P90 year and 2018.
-7. Each script prints what it read, what it wrote, and a short summary; each is rerunnable; document all steps in `pipeline/README.md` (this is the NGF maintenance guide).
+Lean Phase 4 scope agreed for this project:
+1. `requirements.txt`: only `pandas`, `numpy`, and `requests`.
+2. `01_download_knmi.py`: download or parse KNMI daily `RH` and `EV24`, with robust header parsing and synthetic `--dry-run` support.
+3. `02_build_soils.py`: read the hand-made Staringreeks template and compute top-layer B-block field capacity and wilting point.
+4. `03_build_postcodes.py`: assign nearest stations meeting 95% April–October completeness and merge test-course soil overrides.
+5. `04_run_model.mjs`: precompute station results with the existing JavaScript model and write climate JSON.
+6. No GIS/BOFEK map lookup and no Python model twin in this phase.
 
-**Check:** scripts run with `--dry-run` without network; `model.py` self-test matches the JS tests.
+**Check:** scripts run with `--dry-run` offline; Python and Node tests pass if runtimes are available.
 
 ### Phase 5 — Replace the old checks with the model
 1. `checks.js` returns structured results: `{ id, status: 'ok'|'above'|'wellAbove'|'notAssessed', value, unit, reference, range, basis: 'yearX'|'P50', flags: [...], placeholdersUsed: [...] }`.

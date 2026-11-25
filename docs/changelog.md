@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-25 — Phase 4, lean scope
+
+- Added offline KNMI download/parsing, Staringreeks top-block soil building, nearest-station postcode assignment, and JavaScript-model station precomputation pipeline scripts.
+- Reduced Phase 4 from the original brief: removed GIS/BOFEK lookup, the Python model twin, and the broad all-station requirement. BOFEK map lookup remains deferred to Phase 7.
+- Added a synthetic KNMI fixture and pipeline tests. Real data remains undownloaded; users must run the documented commands.
+
 ## 2026-11-25 — Entered sourced physical parameters (v0.1.0)
 
 - Replaced the physical parameter placeholders with the sourced, assumption and placeholder values from the literature-entering task.
@@ -30,3 +36,9 @@
 - Added parameter provenance paths to model results, including the shallow-groundwater warning flag; expanded methods, assumptions and data-source documentation for the equations, conventions and current data limitations.
 - Added hand-worked 10-day cases, per-day mass-balance and depletion-limit checks, irrigation-month and wetter-climate checks, course/sensitivity/storage/drought tests, plus a CSV/JSON Excel-reference loader. The reference comparison has a clear skip while `tests/cases/` has no CSV files.
 - Evidence: all 12 non-reference test cases passed in a browser-executed harness; the synthetic Excel CSV and sidecar path also passed, and the empty-case skip path was verified. JSON conventions and the browser data loader passed. `node --test tests/` could not run because Node.js is not installed in this environment.
+
+## 2026-11-25 — Fix: parameter sources as registry keys
+
+- The v0.1.0 parameter entry put full citations in `source`, but `loadData.js` requires `source` to be a key in `data/meta.json`, so the app failed to load. Each `source` is now a registry key (e.g. `aamlid2016`); the full citation and the table/page are kept at the start of `note` ("Source detail: …"). Added 13 entries to the `meta.json` source registry and the Staringreeks URL.
+- `seepageMmPerDay` note now starts with the required `TODO(team): source needed` text.
+- Evidence: loader validates all datasets; `node --test` model tests pass (Phase 4 pipeline test still failing, see Phase 4).

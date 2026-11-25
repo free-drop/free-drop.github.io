@@ -7,5 +7,118 @@
   },
   "version": "0.0.0",
   "built": null,
-  "sources": {}
+  "sources": {
+    "knmi": {
+      "title": "Daily KNMI station observations",
+      "author": "Royal Netherlands Meteorological Institute (KNMI)",
+      "year": 2026,
+      "url": "https://www.daggegevens.knmi.nl/klimatologie/daggegevens",
+      "accessed": "placeholder"
+    },
+    "staring2018": {
+      "title": "Staringreeks update 2018",
+      "author": "Heinen, M., Bakker, G. & Wösten, J.H.M.",
+      "year": 2020,
+      "url": "https://edepot.wur.nl/512761",
+      "accessed": "placeholder"
+    },
+    "bro-soil-map": {
+      "title": "BRO soil map viewer",
+      "author": "BRO",
+      "year": 2026,
+      "url": "https://basisregistratieondergrond.nl/",
+      "accessed": "placeholder"
+    },
+    "aamlid2016": {
+      "title": "Crop coefficients, growth rates and quality of cool-season turfgrasses. Journal of Agronomy and Crop Science 202(1), 69-80",
+      "author": "Aamlid, T.S., Knox, J.W., Riley, H., Kvalbein, A. & Pettersen, T.",
+      "year": 2016,
+      "url": "https://doi.org/10.1111/jac.12130",
+      "accessed": "2026-11-25"
+    },
+    "allen1998": {
+      "title": "Crop evapotranspiration: guidelines for computing crop water requirements. FAO Irrigation and Drainage Paper 56",
+      "author": "Allen, R.G., Pereira, L.S., Raes, D. & Smith, M.",
+      "year": 1998,
+      "url": "https://www.fao.org/3/x0490e/x0490e0e.htm",
+      "accessed": "2026-11-25"
+    },
+    "poro2012": {
+      "title": "Efficient irrigation for recreational turf in the cool-humid Northeast: II. Summer rooting. ASA-CSSA-SSSA Annual Meeting, poster 366-20",
+      "author": "Poro, J., Ebdon, J. & DaCosta, M.",
+      "year": 2012,
+      "url": "https://a-c-s.confex.com/crops/2012am/webprogram/Paper73650.html",
+      "accessed": "2026-11-25"
+    },
+    "murphy2002": {
+      "title": "Best management practices for irrigating golf course turf. Rutgers Cooperative Extension Bulletin E278",
+      "author": "Murphy, J.A.",
+      "year": 2002,
+      "url": "https://victory.usopen.com/content/dam/usga/images/course-care/water-resource-center/bmps-irrigating-golf-course-turf-rutgers-univ.pdf",
+      "accessed": "2026-11-25"
+    },
+    "nysgolfbmp": {
+      "title": "New York State Golf Course Best Management Practices, section 4.5 Irrigation management decisions",
+      "author": "Cornell University / New York State Golf BMPs",
+      "year": 2026,
+      "url": "https://nysgolfbmp.cals.cornell.edu/?p=59641",
+      "accessed": "2026-11-25"
+    },
+    "vogt2024": {
+      "title": "How irrigation audits can help you save. GCM (citing the Irrigation Association Certified Golf Irrigation Auditor manual)",
+      "author": "Vogt, M.D.",
+      "year": 2024,
+      "url": "https://gcmonline.com/course/profiles/news/how-irrigation-audits-can-help-you-save",
+      "accessed": "2026-11-25"
+    },
+    "walters2011": {
+      "title": "Stewardship coefficient: measuring the impact of best practices. Irrigation Association technical paper",
+      "author": "Walters, R.",
+      "year": 2011,
+      "url": "https://www.irrigation.org/IA/FileUploads/IA/Resources/TechnicalPapers/2011/StewardshipCoefficientMeasuringTheImpactOfBestPractices.pdf",
+      "accessed": "2026-11-25"
+    },
+    "feddes1987": {
+      "title": "Crop factors in relation to Makkink reference-crop evapotranspiration. In Hooghart, J.C. (ed.), Evaporation and weather, TNO Proceedings and Information No. 39",
+      "author": "Feddes, R.A.",
+      "year": 1987,
+      "url": "https://edepot.wur.nl/184033",
+      "accessed": "2026-11-25"
+    },
+    "usga2018": {
+      "title": "Recommendations for a Method of Putting Green Construction",
+      "author": "United States Golf Association",
+      "year": 2018,
+      "url": "https://archive.lib.msu.edu/tic/usgamisc/monos/2018recommendationsmethodputtinggreen.pdf",
+      "accessed": "2026-11-25"
+    },
+    "bertelkamp2017": {
+      "title": "Regenwater als bron voor drinkwater in Nederland: een haalbare kaart? H2O-Online",
+      "author": "Bertelkamp, C., Hofman-Caris, R., Roelandse, A., van der Aa, R. & van der Hoek, J.P.",
+      "year": 2017,
+      "url": "https://edepot.wur.nl/431558",
+      "accessed": "2026-11-25"
+    },
+    "knmi2018droogte": {
+      "title": "De droogte van 2018",
+      "author": "KNMI",
+      "year": 2018,
+      "url": "https://cdn.knmi.nl/knmi/pdf/bibliotheek/weerbrochures/droogterapport2018.pdf",
+      "accessed": "2026-11-25"
+    },
+    "shaddox2023": {
+      "title": "Land-use and energy practices on U.S. golf courses. HortTechnology 33(3), 296-304",
+      "author": "Shaddox, T.W., Unruh, J.B., Johnson, M.E., Brown, C.D. & Stacey, G.",
+      "year": 2023,
+      "url": "https://gcmonline.com/research/news/a-continued-study-of-turfgrass-use-on-us-golf-courses",
+      "accessed": "2026-11-25"
+    },
+    "deboer2020": {
+      "title": "Maak de borst maar nat. Greenkeeper 3/2020, pp. 32-37 (table by Lumbricus)",
+      "author": "De Boer, B.",
+      "year": 2020,
+      "url": "https://greenkeeper.eu/upload/artikelen/gk320maakdeborstmaarnat.pdf",
+      "accessed": "2026-11-25"
+    }
+  }
 }

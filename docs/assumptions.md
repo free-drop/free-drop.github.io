@@ -35,3 +35,10 @@
 - `sandRootzone.thetaWP`: Water content at pF 4.2 for B05 coarse sand = 0.012 and B01 loam-poor fine sand = 0.026, computed with m = 1 - 1/n. USGA gives no wilting point.
 
 The greens and fairways Kc values are based on measurements against FAO Penman-Monteith ETo, while Free Drop uses KNMI Makkink reference evaporation. No source was found for the Makkink/PM ratio in Dutch summers; course measurements and local validation are required.
+
+## Phase 4 pipeline assumptions
+
+- The lean pipeline uses nearest-station assignment for pc4 centroids and requires at least 95% April–October completeness for both precipitation and Makkink reference evaporation.
+- Staringreeks B-block values are provisional pipeline templates until every row is checked against Table 3. O-block data is retained only in the source CSV.
+- Test-course soil assignments and groundwater classes require manual course-level entries from the team; no GIS or BOFEK map interpretation is performed in this phase.
+- Days with a missing `P_mm` or `ETref_mm` are dropped from the daily water balance rather than filled. This slightly underestimates seasonal demand; years with less than 95% complete season data are excluded entirely.
