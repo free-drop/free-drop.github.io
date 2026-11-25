@@ -1,0 +1,2 @@
+@media print{.bar,.rfoot,.chips{display:none!important}body::after{display:none}}
+@media print{.tabs{display:none}}

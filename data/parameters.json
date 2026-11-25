@@ -1,0 +1,522 @@
+{
+  "_meta": {
+    "version": "0.1.0",
+    "built": "2026-11-25",
+    "sources": [],
+    "notes": "Physical parameters entered from literature on 2026-11-25; see each parameter's source and note. useBands and seepageMmPerDay remain placeholders. Values marked assumption must be checked against course measurements."
+  },
+  "surfaces": {
+    "greens": {
+      "Kc": {
+        "value": 0.8,
+        "unit": "fraction",
+        "low": 0.75,
+        "high": 1.0,
+        "source": "Aamlid, T.S., Knox, J.W., Riley, H., Kvalbein, A. & Pettersen, T. (2016). Crop coefficients, growth rates and quality of cool-season turfgrasses. Journal of Agronomy and Crop Science 202(1), 69-80, Table 4",
+        "status": "sourced",
+        "note": "Measured Kc on greens cut at 3-5 mm: 0.76-0.87, mean 0.81, for days after irrigation (Norway, mini-lysimeters, 2009-2010). Caveat: measured against FAO Penman-Monteith ETo, while Free Drop uses KNMI Makkink; no source found for the Makkink/PM ratio in Dutch summers. High end 1.00 = Feddes (1987) grass factor against Makkink."
+      },
+      "Zr": {
+        "value": 0.1,
+        "unit": "m",
+        "low": 0.075,
+        "high": 0.15,
+        "source": "Poro, J., Ebdon, J. & DaCosta, M. (2012). Efficient irrigation for recreational turf in the cool-humid Northeast: II. Summer rooting. ASA-CSSA-SSSA Annual Meeting, poster 366-20",
+        "status": "assumption",
+        "note": "Informed by Poro et al.: 85.3% of root mass in 0-10 cm and 96.6% in 0-25 cm for golf turf incl. bentgrass as green and fairway. FAO-56 Table 22 (0.5-1.0 m for turf) does not apply to mown greens. To be replaced by a soil-probe measurement at a course visit."
+      },
+      "p": {
+        "value": 0.4,
+        "unit": "fraction",
+        "low": 0.3,
+        "high": 0.5,
+        "source": "Allen, R.G., Pereira, L.S., Raes, D. & Smith, M. (1998). Crop evapotranspiration. FAO Irrigation and Drainage Paper 56, Table 22 (turf grass, cool season)",
+        "status": "sourced",
+        "note": "p = 0.40 at ETc of about 5 mm/day. FAO-56 allows the adjustment p = 0.40 + 0.04(5 - ETc), limited to 0.1-0.8; not applied here (constant p)."
+      },
+      "MAD": {
+        "value": 0.4,
+        "unit": "fraction",
+        "low": 0.3,
+        "high": 0.5,
+        "source": "Allen et al. (1998), FAO-56, Table 22",
+        "status": "assumption",
+        "note": "Irrigation is triggered at p, so greens never enter water stress, matching greenkeeping practice that greens always get enough water (Twentsche Golfclub interview, Phase 1 report Appendix A.2)."
+      },
+      "refillTarget": {
+        "value": 1.0,
+        "unit": "fraction",
+        "low": 0.8,
+        "high": 1.0,
+        "source": "New York State Golf BMPs, section 4.5 Irrigation management decisions; Aamlid et al. (2016)",
+        "status": "assumption",
+        "note": "Baseline refills to field capacity (NY Golf BMPs: 'replenish the root zone to field capacity'). Low end 0.80 represents deficit irrigation; Aamlid et al. (2016) found irrigating to field capacity causes excessive water use. Model requires MAD >= 1 - refillTarget."
+      },
+      "DU": {
+        "value": 0.7,
+        "unit": "fraction",
+        "low": 0.55,
+        "high": 0.8,
+        "source": "Irrigation Association, Certified Golf Irrigation Auditor manual, via Vogt, M.D. (2024), How irrigation audits can help you save, GCM; Walters, R. (2011), Stewardship coefficient, Irrigation Association technical paper",
+        "status": "sourced",
+        "note": "Lower-quarter DU: 80% or more excellent, 70% good/expected, 55% or less poor (IA via Vogt 2024); properly designed systems average DUlq 0.55-0.75 (Walters 2011). Replace with the course's own audit value where available."
+      },
+      "soil": "sandRootzone"
+    },
+    "tees": {
+      "Kc": {
+        "value": 0.85,
+        "unit": "fraction",
+        "low": 0.75,
+        "high": 1.0,
+        "source": "Interpolated between greens and fairways values from Aamlid et al. (2016), Table 4",
+        "status": "assumption",
+        "note": "No measured Kc for tees found; set between greens (0.81) and fairway (0.91). Same Makkink/PM caveat as greens."
+      },
+      "Zr": {
+        "value": 0.15,
+        "unit": "m",
+        "low": 0.1,
+        "high": 0.2,
+        "source": "Poro, Ebdon & DaCosta (2012), poster 366-20",
+        "status": "assumption",
+        "note": "Between greens and fairways; most root mass sits in the top 10-25 cm (Poro et al. 2012). To be measured."
+      },
+      "p": {
+        "value": 0.4,
+        "unit": "fraction",
+        "low": 0.3,
+        "high": 0.5,
+        "source": "Allen et al. (1998), FAO-56, Table 22 (turf grass, cool season)",
+        "status": "sourced",
+        "note": "Same as greens; FAO-56 gives one p for cool-season turf."
+      },
+      "MAD": {
+        "value": 0.45,
+        "unit": "fraction",
+        "low": 0.35,
+        "high": 0.55,
+        "source": "Allen et al. (1998), FAO-56, Table 22; Murphy, J.A. (2002), Best management practices for irrigating golf course turf, Rutgers Cooperative Extension Bulletin E278",
+        "status": "assumption",
+        "note": "Between the greens trigger (at p, no stress) and the fairway trigger (50% depletion); tees are cut back after fairways in drought (Twentsche interview)."
+      },
+      "refillTarget": {
+        "value": 1.0,
+        "unit": "fraction",
+        "low": 0.8,
+        "high": 1.0,
+        "source": "New York State Golf BMPs, section 4.5; Aamlid et al. (2016)",
+        "status": "assumption",
+        "note": "As greens."
+      },
+      "DU": {
+        "value": 0.7,
+        "unit": "fraction",
+        "low": 0.55,
+        "high": 0.8,
+        "source": "Irrigation Association golf auditor manual via Vogt (2024); Walters (2011)",
+        "status": "sourced",
+        "note": "As greens."
+      },
+      "soil": "site"
+    },
+    "fairways": {
+      "Kc": {
+        "value": 0.9,
+        "unit": "fraction",
+        "low": 0.84,
+        "high": 1.0,
+        "source": "Aamlid et al. (2016), Journal of Agronomy and Crop Science 202(1), 69-80, Table 4",
+        "status": "sourced",
+        "note": "Measured Kc on fairway cut at 15 mm: 0.84-0.99, mean 0.91, for days after irrigation. Same Makkink/PM caveat as greens."
+      },
+      "Zr": {
+        "value": 0.2,
+        "unit": "m",
+        "low": 0.15,
+        "high": 0.3,
+        "source": "Poro, Ebdon & DaCosta (2012), poster 366-20",
+        "status": "assumption",
+        "note": "96.6% of root mass in 0-25 cm for golf turf (Poro et al. 2012). To be measured."
+      },
+      "p": {
+        "value": 0.4,
+        "unit": "fraction",
+        "low": 0.3,
+        "high": 0.5,
+        "source": "Allen et al. (1998), FAO-56, Table 22 (turf grass, cool season)",
+        "status": "sourced",
+        "note": "As greens."
+      },
+      "MAD": {
+        "value": 0.5,
+        "unit": "fraction",
+        "low": 0.4,
+        "high": 0.6,
+        "source": "Murphy, J.A. (2002), Rutgers Cooperative Extension Bulletin E278",
+        "status": "assumption",
+        "note": "Rutgers E278: letting the soil dry to 50% of plant-available water between irrigations promotes deep rooting. Above p, so some stress is accepted, matching practice of under-watering fairways in drought (Twentsche interview)."
+      },
+      "refillTarget": {
+        "value": 1.0,
+        "unit": "fraction",
+        "low": 0.8,
+        "high": 1.0,
+        "source": "New York State Golf BMPs, section 4.5; Aamlid et al. (2016)",
+        "status": "assumption",
+        "note": "As greens."
+      },
+      "DU": {
+        "value": 0.7,
+        "unit": "fraction",
+        "low": 0.55,
+        "high": 0.8,
+        "source": "Irrigation Association golf auditor manual via Vogt (2024); Walters (2011)",
+        "status": "sourced",
+        "note": "As greens."
+      },
+      "soil": "site"
+    },
+    "other": {
+      "Kc": {
+        "value": 1.0,
+        "unit": "fraction",
+        "low": 0.9,
+        "high": 1.1,
+        "source": "Feddes, R.A. (1987). Crop factors in relation to Makkink reference-crop evapotranspiration. In Hooghart, J.C. (ed.), Evaporation and weather, TNO Proceedings and Information No. 39, Table 3",
+        "status": "sourced",
+        "note": "'Other' is treated as rough. Feddes grass factor against Makkink: 1.0 at 5-15 cm height (April-July), 1.1 at 15-25 cm. Table 3 was read from a scanned copy; check the original."
+      },
+      "Zr": {
+        "value": 0.3,
+        "unit": "m",
+        "low": 0.2,
+        "high": 0.5,
+        "source": "Poro, Ebdon & DaCosta (2012); Allen et al. (1998), FAO-56, Table 22",
+        "status": "assumption",
+        "note": "Longer-cut rough roots deeper than fairways; FAO-56 gives 0.5-1.0 m for turf in general, used only as the upper bound. To be measured."
+      },
+      "p": {
+        "value": 0.4,
+        "unit": "fraction",
+        "low": 0.3,
+        "high": 0.5,
+        "source": "Allen et al. (1998), FAO-56, Table 22 (turf grass, cool season)",
+        "status": "sourced",
+        "note": "As greens."
+      },
+      "MAD": {
+        "value": 0.5,
+        "unit": "fraction",
+        "low": 0.4,
+        "high": 0.6,
+        "source": "Murphy, J.A. (2002), Rutgers Cooperative Extension Bulletin E278",
+        "status": "assumption",
+        "note": "As fairways."
+      },
+      "refillTarget": {
+        "value": 1.0,
+        "unit": "fraction",
+        "low": 0.8,
+        "high": 1.0,
+        "source": "New York State Golf BMPs, section 4.5; Aamlid et al. (2016)",
+        "status": "assumption",
+        "note": "As greens."
+      },
+      "DU": {
+        "value": 0.7,
+        "unit": "fraction",
+        "low": 0.55,
+        "high": 0.8,
+        "source": "Irrigation Association golf auditor manual via Vogt (2024); Walters (2011)",
+        "status": "sourced",
+        "note": "As greens."
+      },
+      "soil": "site"
+    }
+  },
+  "sandRootzone": {
+    "thetaFC": {
+      "value": 0.2,
+      "unit": "m³/m³",
+      "low": 0.15,
+      "high": 0.25,
+      "source": "USGA (2018). Recommendations for a Method of Putting Green Construction, Table 4, p. 11",
+      "status": "sourced",
+      "note": "Capillary porosity of a USGA rootzone mix: 15-25%. Caveat: measured with the ASTM F1815 lab test, not at pF 2.0; the USGA document does not state the tension."
+    },
+    "thetaWP": {
+      "value": 0.02,
+      "unit": "m³/m³",
+      "low": 0.01,
+      "high": 0.05,
+      "source": "Computed from Heinen, M., Bakker, G. & Wösten, J.H.M. (2020). Staringreeks update 2018, WENR Rapport 2978, Tabel 3, p. 20 (Mualem-van Genuchten parameters)",
+      "status": "assumption",
+      "note": "Water content at pF 4.2 for B05 coarse sand = 0.012 and B01 loam-poor fine sand = 0.026, computed with m = 1 - 1/n. USGA gives no wilting point."
+    }
+  },
+  "season": {
+    "resetDate": "04-01",
+    "startDate": "04-01",
+    "endDate": "10-31",
+    "droughtStartDate": "04-01",
+    "droughtEndDate": "09-30",
+    "initialDepletionMm": {
+      "value": 0.0,
+      "unit": "mm",
+      "low": 0.0,
+      "high": 0.0,
+      "source": null,
+      "status": "assumption",
+      "note": "Phase 3 user decision: reset root-zone depletion to zero on 1 April."
+    },
+    "irrigationMonths": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "cropFactorTemporalResolution": "constant",
+    "percentileMethod": "linear interpolation"
+  },
+  "soilWaterReference": {
+    "fieldCapacityPF": {
+      "value": 2.0,
+      "unit": "pF",
+      "low": 2.0,
+      "high": 2.0,
+      "source": null,
+      "status": "assumption",
+      "note": "Phase 3 user decision: field capacity is defined at pF 2.0."
+    },
+    "wiltingPointPF": {
+      "value": 4.2,
+      "unit": "pF",
+      "low": 4.2,
+      "high": 4.2,
+      "source": null,
+      "status": "assumption",
+      "note": "Phase 3 user decision: wilting point is defined at pF 4.2."
+    }
+  },
+  "capillaryRiseMmPerDay": {
+    "value": 0.0,
+    "unit": "mm per day",
+    "low": 0.0,
+    "high": 0.0,
+    "source": null,
+    "status": "assumption",
+    "note": "Phase 3 model assumption from the brief: capillary rise is zero until a sourced method is added."
+  },
+  "openWaterFactor": {
+    "value": 1.25,
+    "unit": "fraction",
+    "low": 1.17,
+    "high": 1.31,
+    "source": "Feddes, R.A. (1987), TNO Proceedings and Information No. 39, Table 2 (ratio Eo/Er per 10-day period, De Bilt, Eelde and Beek, 1965-1985)",
+    "status": "sourced",
+    "note": "Ratio of Penman open-water evaporation to Makkink: about 1.30 in April-June, falling to about 1.17 in September; 1.25 is roughly the season mean. Caveat to check in the text: Penman Eo is said to overestimate real open-water evaporation by 10-15%."
+  },
+  "runoffCoefficientDefault": {
+    "value": 0.8,
+    "unit": "fraction",
+    "low": 0.7,
+    "high": 0.95,
+    "source": "Bertelkamp, C., Hofman-Caris, R., Roelandse, A., van der Aa, R. & van der Hoek, J.P. (2017). Regenwater als bron voor drinkwater in Nederland: een haalbare kaart? H2O-Online, p. 2",
+    "status": "sourced",
+    "note": "Roof runoff coefficients typically 0.7-0.95; 0.8 used. Valid for roofs and paving (clubhouse, car park), NOT for turf catchments; no source found for turf."
+  },
+  "shallowGroundwaterClasses": [
+    "I",
+    "II",
+    "III"
+  ],
+  "droughtThresholdMm": {
+    "value": 234,
+    "unit": "mm",
+    "low": 234,
+    "high": 309,
+    "source": "KNMI (2018). De droogte van 2018, Table 4.1, p. 27",
+    "status": "sourced",
+    "note": "Maximum national precipitation deficit (P13 stations, April-September, floored at zero): 2003 = 234 mm, about a 10-year return period; 2018 = 309 mm, about 30 years; 1976 = 361 mm, about 90 years. Threshold = 1-in-10-year dry year. KNMI values are a 13-station mean; single stations scatter more."
+  },
+  "useBands": {
+    "onTargetMax": {
+      "value": 0.0,
+      "unit": "fraction",
+      "low": 0.0,
+      "high": 0.0,
+      "source": null,
+      "status": "placeholder",
+      "note": "TODO(team): source needed"
+    },
+    "aboveMax": {
+      "value": 0.0,
+      "unit": "fraction",
+      "low": 0.0,
+      "high": 0.0,
+      "source": null,
+      "status": "placeholder",
+      "note": "TODO(team): source needed"
+    }
+  },
+  "typicalAreasPerHoleM2": {
+    "greens": {
+      "value": 742,
+      "unit": "m² per hole",
+      "low": 742,
+      "high": 742,
+      "source": "Shaddox, T.W., Unruh, J.B., Johnson, M.E., Brown, C.D. & Stacey, G. (2023). Land-use and energy practices on U.S. golf courses. HortTechnology 33(3), 296-304 (figures via GCM)",
+      "status": "sourced",
+      "note": "US median 18-hole facility, 2021: 3.3 acres of greens = 3.3 x 4046.9 m² / 18. Dutch comparison (Lumbricus, Greenkeeper 3/2020): greens + tees + surrounds together 1,389 m² per hole, similar to the US 742 + 697. Replace with PDOK measurements of 3-5 Dutch courses."
+    },
+    "tees": {
+      "value": 697,
+      "unit": "m² per hole",
+      "low": 697,
+      "high": 697,
+      "source": "Shaddox et al. (2023), HortTechnology 33(3), 296-304 (figures via GCM)",
+      "status": "sourced",
+      "note": "US median 18-hole facility, 2021: 3.1 acres of tees. See greens note for the Dutch comparison."
+    },
+    "fairways": {
+      "value": 6093,
+      "unit": "m² per hole",
+      "low": 6093,
+      "high": 8611,
+      "source": "Shaddox et al. (2023), HortTechnology 33(3), 296-304; De Boer, B. (2020), Maak de borst maar nat, Greenkeeper 3/2020, pp. 32-37 (table by Lumbricus)",
+      "status": "sourced",
+      "note": "US median 2021: 27.1 acres of fairways = 6,093 m² per hole. Dutch estimate: 15.5 ha for an 18-hole course = 8,611 m² per hole, used as the high value."
+    }
+  },
+  "legacyReferences": {
+    "usage": {
+      "ref": {
+        "value": 200,
+        "unit": "mm per year",
+        "low": 200,
+        "high": 200,
+        "source": null,
+        "status": "assumption",
+        "note": "prototype value, unsourced, to be removed in Phase 5"
+      }
+    },
+    "sprayersPerHectare": {
+      "ref": {
+        "value": 60,
+        "unit": "sprayers per hectare",
+        "low": 60,
+        "high": 60,
+        "source": null,
+        "status": "assumption",
+        "note": "prototype value, unsourced, to be removed in Phase 5"
+      }
+    },
+    "sprayingDays": {
+      "ref": {
+        "value": 75,
+        "unit": "days per year",
+        "low": 75,
+        "high": 75,
+        "source": null,
+        "status": "assumption",
+        "note": "prototype value, unsourced, to be removed in Phase 5"
+      },
+      "tolerance": {
+        "value": 20,
+        "unit": "days",
+        "low": 20,
+        "high": 20,
+        "source": null,
+        "status": "assumption",
+        "note": "prototype value, unsourced, to be removed in Phase 5"
+      }
+    },
+    "systemAge": {
+      "ref": {
+        "value": 20,
+        "unit": "years",
+        "low": 20,
+        "high": 20,
+        "source": null,
+        "status": "assumption",
+        "note": "prototype value, unsourced, to be removed in Phase 5"
+      }
+    },
+    "distributionMmPerYear": {
+      "Greens": {
+        "value": 1040,
+        "unit": "mm per year",
+        "low": 1040,
+        "high": 1040,
+        "source": null,
+        "status": "assumption",
+        "note": "prototype value, unsourced, to be removed in Phase 5"
+      },
+      "Tees": {
+        "value": 428,
+        "unit": "mm per year",
+        "low": 428,
+        "high": 428,
+        "source": null,
+        "status": "assumption",
+        "note": "prototype value, unsourced, to be removed in Phase 5"
+      },
+      "Fairways": {
+        "value": 65,
+        "unit": "mm per year",
+        "low": 65,
+        "high": 65,
+        "source": null,
+        "status": "assumption",
+        "note": "prototype value, unsourced, to be removed in Phase 5"
+      },
+      "Other": {
+        "value": 126,
+        "unit": "mm per year",
+        "low": 126,
+        "high": 126,
+        "source": null,
+        "status": "assumption",
+        "note": "prototype value, unsourced, to be removed in Phase 5"
+      }
+    },
+    "bufferFactor": {
+      "value": 1.1,
+      "unit": "fraction",
+      "low": 1.1,
+      "high": 1.1,
+      "source": null,
+      "status": "assumption",
+      "note": "prototype value, unsourced, to be removed in Phase 5"
+    },
+    "sandReferenceFactor": {
+      "value": 1.4545454545454546,
+      "unit": "fraction",
+      "low": 1.4545454545454546,
+      "high": 1.4545454545454546,
+      "source": null,
+      "status": "assumption",
+      "note": "prototype value, unsourced, to be removed in Phase 5"
+    },
+    "sourceRank": [
+      "Treated effluent",
+      "Groundwater",
+      "Surface water",
+      "Drinking water"
+    ],
+    "notes": "prototype value, unsourced, to be removed in Phase 5"
+  },
+  "seepageMmPerDay": {
+    "value": 0.0,
+    "unit": "mm per day",
+    "low": 0.0,
+    "high": 0.0,
+    "source": null,
+    "status": "placeholder",
+    "note": "TODO(team): no generic value found. Measure per pond: level drop on a dry, calm week minus open-water evaporation (Makkink x openWaterFactor). One week of greenkeeper readings is enough."
+  }
+}

@@ -1,0 +1,32 @@
+# Changelog
+
+## 2026-11-25 — Entered sourced physical parameters (v0.1.0)
+
+- Replaced the physical parameter placeholders with the sourced, assumption and placeholder values from the literature-entering task.
+- Preserved `season`, `soilWaterReference`, `capillaryRiseMmPerDay`, `shallowGroundwaterClasses`, `useBands`, and `legacyReferences`.
+- Added `seepageMmPerDay` and updated the storage model to read it as a parameter object.
+- Documented the entered sources and parameter assumptions.
+
+## 2026-11-23 — Phase 1 foundations
+
+- Built the single-document app shell from the prototype, removed its doubled HTML/body wrapper, and renamed the wordmark and page title to Free Drop while preserving the original flow and wording.
+- Moved the prototype styles into `css/base.css`, `css/components.css`, and `css/print.css` without intentional visual changes.
+- Extracted the prototype behaviour into a temporary UI page module and added the shared router plus versioned localStorage save, load, clear, JSON export, and JSON import.
+- Restored postcode selection and questionnaire answers after refresh so an in-progress session remains usable.
+- Evidence: Phase 1 of `COPILOT-BRIEF.md`; automated checks cover module syntax, document structure, and state round-tripping.
+
+## 2026-11-23 — Phase 2 data files and loader
+
+- Moved the prototype's postcode centroids, water-board regions/boundaries/drought labels, coastline shapes, questions, solutions, source order, legacy report thresholds, and suggestion configuration into structured JSON; preserved the old UI behavior through data-backed lookups.
+- Added placeholder physical parameters, empty soil/station datasets, placeholder MCDA source scores, a source registry, and a loader that fetches all datasets, validates their shapes/source keys, and exposes every placeholder parameter.
+- Added an accessible reusable warning banner to legacy reports so results explicitly identify the unsourced prototype assumptions they use; physical model placeholders are called out as not used by those results.
+- Documented the current data provenance gaps and assumptions. No physical values or source citations were invented.
+- Evidence: all 11 JSON files parse and the browser loader validates 11 datasets (4,073 postcodes, 21 water boards, 16 questions, 23 solutions, 39 placeholders); the app reaches the report and suggestions, shows the provisional-assumptions banner, and restores the postcode after refresh. The literal-only numeric audit is not clean: legacy map/rendering and UI calculations still contain numeric literals. Node checks could not run because Node.js is unavailable in this environment.
+
+## 2026-11-23 — Phase 3 soil-water model and tests
+
+- Added pure ES-module unit conversions, rounding and percentile helpers; an FAO-56 daily surface balance; annual course demand and area-weighted summaries; one-at-a-time sensitivity ranges; April–September drought-frequency calculation; and daily storage/self-sufficiency functions.
+- Recorded the selected 1 April–31 October simulation window, zero initial depletion, April–October irrigation months, pF 2.0 field capacity, pF 4.2 wilting point, constant seasonal Kc and linear-interpolation percentiles in `parameters.json`.
+- Added parameter provenance paths to model results, including the shallow-groundwater warning flag; expanded methods, assumptions and data-source documentation for the equations, conventions and current data limitations.
+- Added hand-worked 10-day cases, per-day mass-balance and depletion-limit checks, irrigation-month and wetter-climate checks, course/sensitivity/storage/drought tests, plus a CSV/JSON Excel-reference loader. The reference comparison has a clear skip while `tests/cases/` has no CSV files.
+- Evidence: all 12 non-reference test cases passed in a browser-executed harness; the synthetic Excel CSV and sidecar path also passed, and the empty-case skip path was verified. JSON conventions and the browser data loader passed. `node --test tests/` could not run because Node.js is not installed in this environment.

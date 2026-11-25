@@ -1,0 +1,76 @@
+/**
+ * Create the prototype-compatible page router.
+ * @param {object} appState Shared application state
+ * @returns {object} Router with register, go, next and renderNav methods
+ */
+export function createRouter(appState) {
+  return {
+    state: appState,
+    steps: [],
+    current: null,
+
+    register(definition) {
+      let element = document.querySelector(`[data-step="${definition.id}"]`);
+      if (!element) {
+        element = document.createElement('section');
+        element.className = 'step';
+        element.dataset.step = definition.id;
+        element.dataset.label = definition.label;
+        element.hidden = true;
+        element.innerHTML = definition.html ||
+          `<div class="wrap placeholder"><h2>${definition.label}</h2></div>`;
+        document.getElementById('app').appendChild(element);
+      }
+
+      this.steps.push({
+        id: definition.id,
+        label: definition.label,
+        el: element,
+        onEnter: definition.onEnter,
+        intro: Boolean(definition.intro)
+      });
+      this.renderNav();
+    },
+
+    go(id) {
+      this.steps.forEach(step => {
+        step.el.hidden = step.id !== id;
+      });
+      this.current = id;
+      this.renderNav();
+      window.scrollTo({ top: 0 });
+
+      const step = this.steps.find(item => item.id === id);
+      if (step?.onEnter) step.onEnter(this.state);
+    },
+
+    next() {
+      const index = this.steps.findIndex(step => step.id === this.current);
+      return this.steps[index + 1];
+    },
+
+    renderNav() {
+      const dots = document.getElementById('dots');
+      dots.replaceChildren();
+      this.steps.forEach((step, index) => {
+        const item = document.createElement('li');
+        const button = document.createElement('button');
+        button.setAttribute('aria-label', `Step ${index + 1}: ${step.label}`);
+        if (step.id === this.current) button.setAttribute('aria-current', 'step');
+        button.addEventListener('click', () => {
+          if (this.state.region || index === 0) this.go(step.id);
+        });
+        item.appendChild(button);
+        dots.appendChild(item);
+      });
+
+      const current = this.steps.find(step => step.id === this.current);
+      const counted = this.steps.filter(step => !step.intro);
+      document.getElementById('stepLabel').textContent = !current
+        ? ''
+        : current.intro
+          ? current.label
+          : `Step ${counted.indexOf(current) + 1} of ${counted.length}`;
+    }
+  };
+}

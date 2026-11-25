@@ -1,0 +1,441 @@
+{
+  "_meta": {
+    "version": "0.0.0",
+    "built": null,
+    "sources": [],
+    "notes": "Prototype datasets are carried forward pending source verification."
+  },
+  "solutions": [
+    {
+      "id": "u2",
+      "stream": "use",
+      "title": "Replace non-playing areas with artificial decoration",
+      "benefit": "Reduce upkeep fees & water usage",
+      "challenge": "Negative contribution to nature & ecodiversity",
+      "cost": "Low",
+      "ex": [],
+      "ngf": [
+        4
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "u3",
+      "stream": "use",
+      "title": "Replace playing areas with artificial solutions",
+      "benefit": "Reduce upkeep fees & water usage",
+      "challenge": "Maintaining the quality of the playing field and experience.",
+      "cost": "High-investment, low upkeep",
+      "ex": [
+        [
+          "Golf course in Bonaire",
+          []
+        ]
+      ],
+      "ngf": [
+        4
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "u4",
+      "stream": "use",
+      "title": "Adapt greenkeeping techniques to lower water usage",
+      "benefit": "Reduce upkeep fees & water usage",
+      "challenge": "Managing golfers' expectations",
+      "cost": "Dependent on technique, but generally low",
+      "ex": [
+        [
+          "Longer grass on fairways",
+          []
+        ],
+        [
+          "Changing watering depending on seasons",
+          []
+        ],
+        [
+          "Change type of grass to require less water- e.g. De Hooge Rotterdamsche golf course uses specialist advice (from Maurice Evers) to have specific turf decisions.",
+          [
+            "https://sustainable.golf/assets/media/files/Certified%20PDFs/GEO_Certified_Report_De_Hooge_Rotterdamsche2026_RF.pdf"
+          ]
+        ],
+        [
+          "Change time of watering to counteract evaporation",
+          []
+        ]
+      ],
+      "ngf": [
+        4,
+        3
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "u5",
+      "stream": "use",
+      "title": "Change course design to require less water",
+      "benefit": "No behaviour or management changes necessary",
+      "challenge": "Complicated procedure",
+      "cost": "Very high",
+      "ex": [
+        [
+          "Incorporate more shade",
+          []
+        ],
+        [
+          "Narrower courses",
+          []
+        ],
+        [
+          "Golfbaan Het Rijk van Nijmegen, looks for the soil moisture before the irrigation system starts watering",
+          [
+            "https://sustainable.golf/leaderboard/golfbaan-het-rijk-van-nijmegen"
+          ]
+        ],
+        [
+          "Golfbaan Het Rijk van Nijmegen has optimized its irrigation system to spend as little water as possible, it has sprinkler that connect with each other and pumps with frequency controls",
+          [
+            "https://www.golfenophetrijk.nl/hetrijkgolfbanen/innovaties.html",
+            "https://sustainable.golf/assets/media/files/Certified%20PDFs/GEO_Certified_Report_GC_Nijmeen_2025.pdf"
+          ]
+        ]
+      ],
+      "ngf": [
+        4,
+        2
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "u6",
+      "stream": "use",
+      "title": "Install water-saving facilities in clubhouse",
+      "benefit": "Does not affect the golf-playing in any way",
+      "challenge": "Complicated procedure",
+      "cost": "Medium",
+      "ex": [
+        [
+          "Water saving toilets & showers",
+          [
+            "https://sustainable.golf/highlights/solar-and-wind-powered-compost-toilet-provides-a-sustainable-solution?"
+          ]
+        ],
+        [
+          "Sprinkler head adjustment: flushes water only when it is necessary (e.g. Golf Club Liemeer)",
+          [
+            "https://sustainable.golf/assets/media/files/Certified%20PDFs/GEO_Certified_Report_Liemeer_2025.pdf"
+          ]
+        ],
+        [
+          "Amsterdam Old Course- multiple acts about monitoring the energy consumption (e.g. Installing automatic light turnoff, replacing old fridges)",
+          [
+            "https://sustainable.golf/assets/media/files/Certified%20PDFs/GEO_Cert_Report_Amsterdam_Old_Course_2025.pdf"
+          ]
+        ]
+      ],
+      "ngf": [
+        4,
+        3
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "s1",
+      "stream": "source",
+      "title": "Installing a rain water harvesting system",
+      "benefit": "Rain water is free and readily available.",
+      "challenge": "Installing system in a non-invasive and affordable way.",
+      "cost": "Medium to High (depends mainly on size)",
+      "ex": [
+        [
+          "Bernardus Golf Club, uses a drainage system that absorbs the rainwater, as well as having an underground storage that keeps the rainwater all year",
+          [
+            "https://bernardusgolf.com/sustainability/"
+          ]
+        ],
+        [
+          "In Golfbaan Het Woold the rainwater doesn't go through the sewer but instead is collected, which significantly decreases the extracted water for irrigation",
+          [
+            "https://sustainable.golf/assets/media/files/Certified%20PDFs/GEO_Certified_Report_GB_het_Woold_2025.pdf"
+          ]
+        ]
+      ],
+      "ngf": [
+        5
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "s2",
+      "stream": "source",
+      "title": "Connecting with local industries' \"waste\" water",
+      "benefit": "Net negative water usage: reusing waste",
+      "challenge": "Finding availability and transport",
+      "cost": "High",
+      "ex": [
+        [
+          "Waterbank Method",
+          []
+        ]
+      ],
+      "ngf": [
+        5
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "s3",
+      "stream": "source",
+      "title": "Store excess water in wet months, to be used in dry months",
+      "benefit": "Lower sensitivity to droughts",
+      "challenge": "Finding space for the system.",
+      "cost": "Medium to High",
+      "ex": [
+        [
+          "Golf and Country Club Lauswolt has a new irrigation system built with Wetterskip Fryslân, that aims to store water from spring as long as they can to lower irrigation",
+          [
+            "https://sustainable.golf/assets/media/files/Certified%20PDFs/GEO_Cert_Report_GC_Lauswolt_2025.pdf"
+          ]
+        ],
+        [
+          "Golfbaan Bentwoud uses its wastewater for spray water after filtering, and aside from the wastewater it uses surface water",
+          [
+            "https://www.golfbaanbentwoud.nl/site/duurzaamheid"
+          ]
+        ]
+      ],
+      "ngf": [
+        5
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "s4",
+      "stream": "source",
+      "title": "Reuse clubhouse waste water",
+      "benefit": "Simple, in-house solution",
+      "challenge": "Filtering, seamless installation of system",
+      "cost": "Medium (depends on how much infrastructural change is required)",
+      "ex": [],
+      "ngf": [
+        5
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "s5",
+      "stream": "source",
+      "title": "Include drains & runoff in course design",
+      "benefit": "",
+      "challenge": "",
+      "cost": "Medium to High",
+      "ex": [
+        [
+          "Domburgsche Golfclub uses the \"Toro\" irrigation system, which has drains and energy efficient pumps",
+          [
+            "https://sustainable.golf/leaderboard/domburgsche-golfclub"
+          ]
+        ],
+        [
+          "Golfbaan Dirkshorn uses \"Toro\" irrigation system",
+          [
+            "https://sustainable.golf/assets/media/files/Certified%20PDFs/GEO_Certification_Report_Dirkshorn_2023.pdf"
+          ]
+        ]
+      ],
+      "ngf": [
+        5,
+        2
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "s6",
+      "stream": "source",
+      "title": "Make use of nearby excess surface water",
+      "benefit": "",
+      "challenge": "Location-dependent and requires cooperation of waterschap",
+      "cost": "Medium to High (location-dependent)",
+      "ex": [
+        [
+          "Golfclub 'T Zelle uses damming for collecting water, in collaboration with the water board, it also uses rainwater from the buildings and car park (contributed to the groundwater).",
+          [
+            "https://sustainable.golf/assets/media/files/Certified%20PDFs/GEO_Certification_Report_Golbaan_TZelle_2023.pdf"
+          ]
+        ],
+        [
+          "Golfclub Kleiburg uses a water system that combines excess surface water and some fresh water (limited).",
+          [
+            "https://sustainable.golf/assets/media/files/Certified%20PDFs/GEO_Certified_Report_GC_Kleiburg_2025.pdf"
+          ]
+        ]
+      ],
+      "ngf": [
+        5
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "u7",
+      "stream": "use",
+      "title": "Soil moisture sensors with zone-by-zone irrigation",
+      "benefit": "Water goes only where and when the soil needs it, cutting overwatering and turf stress",
+      "challenge": "Sensors need calibrating and maintaining, and staff must trust and use the readings",
+      "cost": "Medium. Hardware and installation, with a quick payback if usage is high",
+      "ex": [],
+      "ngf": [
+        4,
+        3
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "u8",
+      "stream": "use",
+      "title": "Switch to drought-tolerant turf species and cultivars",
+      "benefit": "Deeper roots and a lower water demand per m², mainly on fairways and roughs",
+      "challenge": "The transition takes a season or more, and playing quality changes during it",
+      "cost": "Medium to high, from overseeding or renovation",
+      "ex": [],
+      "ngf": [
+        4
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "u9",
+      "stream": "use",
+      "title": "Reduce the irrigated area (let roughs and outer fairways go natural)",
+      "benefit": "Removes irrigation from low-impact areas, with extra biodiversity as a bonus",
+      "challenge": "Members may dislike the change in appearance, and the course layout needs a plan",
+      "cost": "Low, with ongoing maintenance savings",
+      "ex": [],
+      "ngf": [
+        2,
+        4
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "s7",
+      "stream": "source",
+      "title": "Use treated effluent from a nearby wastewater plant",
+      "benefit": "A steady supply that is neither drinking water nor groundwater, and the best-ranked source",
+      "challenge": "Needs a pipeline, a permit, and quality checks for salt and nutrients",
+      "cost": "High up front, low running costs",
+      "ex": [],
+      "ngf": [
+        5,
+        2
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "s8",
+      "stream": "source",
+      "title": "Deepen or enlarge existing ponds and ditches as storage",
+      "benefit": "More buffer for dry spells, using water features you already have",
+      "challenge": "Needs excavation and a permit, and the soil must hold water",
+      "cost": "Medium",
+      "ex": [],
+      "ngf": [
+        5
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "s9",
+      "stream": "source",
+      "title": "Share a water supply with neighbouring farms or courses",
+      "benefit": "Spreads the cost of treatment and storage and makes supply more reliable",
+      "challenge": "Needs agreements on rights and quality, and neighbours’ demand peaks at the same time in a drought",
+      "cost": "Medium, depending on pipeline length",
+      "ex": [],
+      "ngf": [
+        2,
+        5
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "u10",
+      "stream": "use",
+      "title": "Apply wetting agents and soil conditioners on greens and tees",
+      "benefit": "Water soaks in and stays in the root zone instead of running off or forming dry patches, so less irrigation is needed",
+      "challenge": "Needs regular application and testing, and some products have environmental limits",
+      "cost": "Low to medium, as a recurring product cost",
+      "ex": [],
+      "ngf": [
+        4
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "u11",
+      "stream": "use",
+      "title": "Irrigate at night and in the early morning",
+      "benefit": "Less evaporation and wind drift, so more water reaches the turf, and the course stays free for play",
+      "challenge": "Needs a controllable system, and staff must manage the disease risk from long leaf wetness",
+      "cost": "Low, mostly a settings change",
+      "ex": [],
+      "ngf": [
+        4
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "u12",
+      "stream": "use",
+      "title": "Leak detection and flow metering on the main irrigation network",
+      "benefit": "Finds pipe and valve losses early and shows exactly where the water goes",
+      "challenge": "Older systems may need several meters, and fixing leaks can mean digging up the course",
+      "cost": "Medium. Meters, plus repairs when found",
+      "ex": [],
+      "ngf": [
+        3,
+        2
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "s10",
+      "stream": "source",
+      "title": "Aquifer storage and recovery (inject excess water in winter, extract in summer)",
+      "benefit": "Stores large volumes underground with no evaporation loss and supplies water in dry periods",
+      "challenge": "Needs a hydrogeological survey, a permit from the waterschap or province, and the right ground conditions",
+      "cost": "High, and best suited to shared projects",
+      "ex": [],
+      "ngf": [
+        5,
+        2
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "s11",
+      "stream": "source",
+      "title": "Collect runoff from roofs and hard surfaces (clubhouse, car park, sheds)",
+      "benefit": "Uses rain that is otherwise lost to the sewer and feeds the same storage as rainwater harvesting",
+      "challenge": "Car park runoff needs filtering for oil and debris, and the flow is irregular",
+      "cost": "Low to medium, from collection pipes, a filter and a tank",
+      "ex": [],
+      "ngf": [
+        5
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "s12",
+      "stream": "source",
+      "title": "Reuse drainage water (collect field drain outflow and pump it back to storage)",
+      "benefit": "Recycles water that would otherwise leave the course and reduces how much needs to be drawn in",
+      "challenge": "Salt content must be monitored, and drains need to be mapped and connected",
+      "cost": "Medium",
+      "ex": [],
+      "ngf": [
+        5
+      ],
+      "status": "complete"
+    }
+  ]
+}

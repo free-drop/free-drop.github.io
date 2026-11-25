@@ -1,0 +1,191 @@
+{
+  "_meta": {
+    "version": "0.0.0",
+    "built": null,
+    "sources": [],
+    "notes": "Prototype datasets are carried forward pending source verification."
+  },
+  "questions": [
+    {
+      "id": "consumption",
+      "chapter": "Your water",
+      "text": "What is your total estimated water consumption per year?",
+      "hint": "",
+      "type": "num",
+      "unit": "m³ per year",
+      "options": [],
+      "required": false
+    },
+    {
+      "id": "sources",
+      "chapter": "Your water",
+      "text": "What source(s) are used at your course?",
+      "hint": "Select every source you use, then divide 100% between them.",
+      "type": "split",
+      "unit": "",
+      "options": [
+        "Drinking water",
+        "Surface water",
+        "Groundwater",
+        "Treated effluent"
+      ],
+      "required": false,
+      "gate": true
+    },
+    {
+      "id": "areas",
+      "chapter": "Your water",
+      "text": "What is the surface area of each of the playing surfaces?",
+      "hint": "Give the area of each in square metres. Tees, fairways and greens are needed to compare water use per square metre. Leave “Other” empty if you have none.",
+      "type": "areas",
+      "unit": "",
+      "options": [
+        "Tees",
+        "Fairways",
+        "Greens",
+        "Other"
+      ],
+      "required": false
+    },
+    {
+      "id": "distribution",
+      "chapter": "Your water",
+      "text": "How is water usage distributed across your course?",
+      "hint": "Divide 100% across the four areas.",
+      "type": "split",
+      "unit": "",
+      "options": [
+        "Tees",
+        "Fairways",
+        "Greens",
+        "Other"
+      ],
+      "required": false
+    },
+    {
+      "id": "buffers",
+      "chapter": "Storage and spraying",
+      "text": "Does your course make use of water storage buffers?",
+      "hint": "Ponds, tanks and the like.",
+      "type": "yn",
+      "unit": "",
+      "options": [],
+      "required": false,
+      "suboptions": [
+        "Pond or ditch with attached pump and pipes",
+        "Storage tanks"
+      ]
+    },
+    {
+      "id": "dayspray",
+      "chapter": "Storage and spraying",
+      "text": "Does your course require spraying during the day?",
+      "hint": "",
+      "type": "yn",
+      "unit": "",
+      "options": [],
+      "required": false
+    },
+    {
+      "id": "allowed",
+      "chapter": "The system",
+      "text": "How much water are you currently allowed to extract?",
+      "hint": "Enter a number, or tick unlimited.",
+      "type": "num",
+      "unit": "m³ per year",
+      "options": [],
+      "required": false,
+      "unlimitedOption": true
+    },
+    {
+      "id": "age",
+      "chapter": "The system",
+      "text": "How many years old is the current system of pumps and pipes?",
+      "hint": "",
+      "type": "num",
+      "unit": "years",
+      "options": [],
+      "required": false
+    },
+    {
+      "id": "sprayDays",
+      "chapter": "The system",
+      "text": "How many days and nights last year were sprayers active?",
+      "hint": "",
+      "type": "num",
+      "unit": "days and nights",
+      "options": [],
+      "required": false
+    },
+    {
+      "id": "holes",
+      "chapter": "The system",
+      "text": "How many holes does your course have?",
+      "hint": "",
+      "type": "num",
+      "unit": "holes",
+      "options": [],
+      "required": false
+    },
+    {
+      "id": "sprayers",
+      "chapter": "The system",
+      "text": "How many sprayers are installed?",
+      "hint": "",
+      "type": "num",
+      "unit": "sprayers",
+      "options": [],
+      "required": false
+    },
+    {
+      "id": "smart",
+      "chapter": "The system",
+      "text": "Does your course make use of smart, data-driven systems for deciding sprinkler usage?",
+      "hint": "",
+      "type": "yn",
+      "unit": "",
+      "options": [],
+      "required": false
+    },
+    {
+      "id": "tracking",
+      "chapter": "In your own words",
+      "text": "What system do you currently use to keep track of your water usage and management?",
+      "hint": "",
+      "type": "text",
+      "unit": "",
+      "options": [],
+      "required": false
+    },
+    {
+      "id": "reduced",
+      "chapter": "In your own words",
+      "text": "What steps have you already taken to reduce water usage?",
+      "hint": "",
+      "type": "text",
+      "unit": "",
+      "options": [],
+      "required": false
+    },
+    {
+      "id": "irrigation",
+      "chapter": "In your own words",
+      "text": "What type of irrigation or sprinkler setup is currently installed?",
+      "hint": "",
+      "type": "text",
+      "unit": "",
+      "options": [],
+      "required": false
+    },
+    {
+      "id": "alt",
+      "chapter": "In your own words",
+      "text": "Would your current infrastructure be able to accept alternative water sources?",
+      "hint": "",
+      "type": "text",
+      "unit": "",
+      "options": [],
+      "required": false
+    }
+  ]
+}

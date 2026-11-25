@@ -1,0 +1,220 @@
+{
+  "_meta": {
+    "version": "0.0.0",
+    "built": null,
+    "sources": [],
+    "notes": "All source-assessment scores are placeholders pending agreement with WaterBank and the NGF."
+  },
+  "sources": {
+    "groundwater": {
+      "label": "Groundwater",
+      "scores": {
+        "availabilityPeakMonths": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "waterQualityFit": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "permitComplexity": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "costPerM3": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "environmentalAlignment": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        }
+      }
+    },
+    "surfaceWater": {
+      "label": "Surface water",
+      "scores": {
+        "availabilityPeakMonths": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "waterQualityFit": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "permitComplexity": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "costPerM3": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "environmentalAlignment": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        }
+      }
+    },
+    "drinkingWater": {
+      "label": "Drinking water",
+      "scores": {
+        "availabilityPeakMonths": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "waterQualityFit": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "permitComplexity": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "costPerM3": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "environmentalAlignment": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        }
+      }
+    },
+    "treatedEffluent": {
+      "label": "Treated effluent",
+      "scores": {
+        "availabilityPeakMonths": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "waterQualityFit": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "permitComplexity": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "costPerM3": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "environmentalAlignment": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        }
+      }
+    },
+    "industrialResidualWater": {
+      "label": "Industrial residual water",
+      "scores": {
+        "availabilityPeakMonths": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "waterQualityFit": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "permitComplexity": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "costPerM3": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "environmentalAlignment": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        }
+      }
+    },
+    "rainwaterRunoff": {
+      "label": "Rainwater and runoff harvesting",
+      "scores": {
+        "availabilityPeakMonths": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "waterQualityFit": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "permitComplexity": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "costPerM3": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "environmentalAlignment": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        }
+      }
+    },
+    "storedWater": {
+      "label": "Stored water",
+      "scores": {
+        "availabilityPeakMonths": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "waterQualityFit": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "permitComplexity": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "costPerM3": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        },
+        "environmentalAlignment": {
+          "value": 0,
+          "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
+          "status": "placeholder"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+# Data sources
+
+## Phase 2 inventory
+
+The postcode centroids, simplified waterschap boundaries, coastline/map shapes, drought labels, questions, solutions, and prototype scores were moved from the legacy app to JSON without adding new source claims. Their original attribution comments are not sufficient to establish version, licence, date, or source URLs; the source registry therefore remains empty pending team verification.
+
+`soils.json` and KNMI station results are empty until the offline pipeline is run. `sources.json`, MCDA criteria, and future model parameters contain explicitly labelled placeholders and are not represented as sourced evidence.
+
+## Phase 3 model conventions
+
+The pF 2.0 field-capacity reference, pF 4.2 wilting-point reference, April–October season, constant seasonal Kc, and linear-interpolation percentiles are team-selected modeling conventions recorded in `parameters.json`; they are not external source claims. No soil measurements or Excel reference cases have been added in this phase.
+
+## Physical parameters (entered 2026-11-25)
+
+| Author(s) | Year | Title | Location in source |
+|---|---:|---|---|
+| Aamlid, T.S., Knox, J.W., Riley, H., Kvalbein, A. & Pettersen, T. | 2016 | Crop coefficients, growth rates and quality of cool-season turfgrasses | Journal of Agronomy and Crop Science 202(1), pp. 69-80, Table 4 |
+| Poro, J., Ebdon, J. & DaCosta, M. | 2012 | Efficient irrigation for recreational turf in the cool-humid Northeast: II. Summer rooting | ASA-CSSA-SSSA Annual Meeting, poster 366-20 |
+| Allen, R.G., Pereira, L.S., Raes, D. & Smith, L. | 1998 | Crop evapotranspiration | FAO Irrigation and Drainage Paper 56, Table 22 |
+| Irrigation Association; Walters, R. | 2024/2011 | Certified Golf Irrigation Auditor manual / Stewardship coefficient; golf audit guidance | Vogt, M.D. (2024), GCM article; Walters (2011), technical paper |
+| Feddes, R.A. | 1987 | Crop factors in relation to Makkink reference-crop evapotranspiration | TNO Proceedings and Information No. 39, Tables 2-3 |
+| Murphy, J.A. | 2002 | Best management practices for irrigating golf course turf | Rutgers Cooperative Extension Bulletin E278 |
+| New York State Golf Course Environmental Program | — | New York State Golf BMPs | Section 4.5, Irrigation management decisions |
+| USGA | 2018 | Recommendations for a Method of Putting Green Construction | Table 4, p. 11 |
+| Heinen, M., Bakker, G. & Wösten, J.H.M. | 2020 | Staringreeks update 2018 | WENR Rapport 2978, Tabel 3, p. 20 |
+| Bertelkamp, C., Hofman-Caris, R., Roelandse, A., van der Aa, R. & van der Hoek, J.P. | 2017 | Regenwater als bron voor drinkwater in Nederland: een haalbare kaart? | H2O-Online, p. 2 |
+| KNMI | 2018 | De droogte van 2018 | Table 4.1, p. 27 |
+| Shaddox, T.W., Unruh, J.B., Johnson, M.E., Brown, C.D. & Stacey, G. | 2023 | Land-use and energy practices on U.S. golf courses | HortTechnology 33(3), pp. 296-304 |
+| De Boer, B. | 2020 | Maak de borst maar nat | Greenkeeper 3/2020, pp. 32-37 |

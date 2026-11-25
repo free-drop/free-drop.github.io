@@ -1,0 +1,783 @@
+{
+  "_meta": {
+    "version": "0.0.0",
+    "built": null,
+    "sources": [],
+    "notes": "MCDA scores and suggestion weights are placeholders pending agreement with WaterBank and the NGF."
+  },
+  "mcda": {
+    "criteria": {
+      "availabilityPeakMonths": {
+        "label": "Availability in peak months",
+        "weight": {
+          "value": 0.0,
+          "unit": "fraction",
+          "low": 0.0,
+          "high": 0.0,
+          "source": null,
+          "status": "placeholder",
+          "note": "TODO(team): source needed"
+        }
+      },
+      "waterQualityFit": {
+        "label": "Water quality fit",
+        "weight": {
+          "value": 0.0,
+          "unit": "fraction",
+          "low": 0.0,
+          "high": 0.0,
+          "source": null,
+          "status": "placeholder",
+          "note": "TODO(team): source needed"
+        }
+      },
+      "permitComplexity": {
+        "label": "Permit complexity",
+        "weight": {
+          "value": 0.0,
+          "unit": "fraction",
+          "low": 0.0,
+          "high": 0.0,
+          "source": null,
+          "status": "placeholder",
+          "note": "TODO(team): source needed"
+        }
+      },
+      "costPerM3": {
+        "label": "Cost per m³",
+        "weight": {
+          "value": 0.0,
+          "unit": "fraction",
+          "low": 0.0,
+          "high": 0.0,
+          "source": null,
+          "status": "placeholder",
+          "note": "TODO(team): source needed"
+        }
+      },
+      "environmentalAlignment": {
+        "label": "Environmental effect and alignment",
+        "weight": {
+          "value": 0.0,
+          "unit": "fraction",
+          "low": 0.0,
+          "high": 0.0,
+          "source": null,
+          "status": "placeholder",
+          "note": "TODO(team): source needed"
+        }
+      }
+    }
+  },
+  "suggestions": {
+    "u2": {
+      "distO": {
+        "weight": 3,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "usage": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "over": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      }
+    },
+    "u3": {
+      "usage": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "spray": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "distF": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "distG": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "distT": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "over": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      }
+    },
+    "u4": {
+      "usage": {
+        "weight": 3,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "spray": {
+        "weight": 3,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "distF": {
+        "weight": 3,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "distG": {
+        "weight": 3,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "distT": {
+        "weight": 3,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "distO": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "day": {
+        "weight": 3,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "over": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      }
+    },
+    "u5": {
+      "smart": {
+        "weight": 3,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "age": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "spph": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "usage": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "spray": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "over": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      }
+    },
+    "u6": {
+      "distO": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "usage": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "spph": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "over": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      }
+    },
+    "s1": {
+      "srcD": {
+        "weight": 3,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "srcS": {
+        "weight": 3,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "noBuf": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "over": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "altNo": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      }
+    },
+    "s2": {
+      "srcD": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "srcS": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "over": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      }
+    },
+    "s3": {
+      "srcD": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "srcS": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "noBuf": {
+        "weight": 3,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "over": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "altNo": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      }
+    },
+    "s4": {
+      "srcD": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "srcS": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "over": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "altNo": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      }
+    },
+    "s5": {
+      "srcD": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "srcS": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "noBuf": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "altNo": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      }
+    },
+    "s6": {
+      "srcD": {
+        "weight": 3,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "over": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      }
+    },
+    "u7": {
+      "smart": {
+        "weight": 3,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "usage": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "spray": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "distF": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "distG": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "distT": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "distO": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "day": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      }
+    },
+    "u8": {
+      "usage": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "distF": {
+        "weight": 3,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "distG": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "distT": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "spray": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "over": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      }
+    },
+    "u9": {
+      "usage": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "distF": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "distO": {
+        "weight": 3,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "spph": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "over": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      }
+    },
+    "s7": {
+      "srcD": {
+        "weight": 3,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "srcS": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "over": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      }
+    },
+    "s8": {
+      "noBuf": {
+        "weight": 3,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "srcD": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "srcS": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "over": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "altNo": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      }
+    },
+    "s9": {
+      "srcD": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "srcS": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "over": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      }
+    },
+    "u10": {
+      "distG": {
+        "weight": 3,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "distT": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "usage": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "spray": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      }
+    },
+    "u11": {
+      "usage": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "spray": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "day": {
+        "weight": 3,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "distF": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "distG": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "distT": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      }
+    },
+    "u12": {
+      "usage": {
+        "weight": 3,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "spph": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "age": {
+        "weight": 3,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "over": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "spray": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      }
+    },
+    "s10": {
+      "srcD": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "srcS": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "noBuf": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "over": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      }
+    },
+    "s11": {
+      "srcD": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "srcS": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "noBuf": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "altNo": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "over": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      }
+    },
+    "s12": {
+      "srcD": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "srcS": {
+        "weight": 2,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "noBuf": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "altNo": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "over": {
+        "weight": 1,
+        "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      }
+    }
+  },
+  "legacySuggestions": {
+    "u2": {
+      "distO": 3,
+      "usage": 1,
+      "over": 1
+    },
+    "u3": {
+      "usage": 1,
+      "spray": 1,
+      "distF": 1,
+      "distG": 1,
+      "distT": 1,
+      "over": 1
+    },
+    "u4": {
+      "usage": 3,
+      "spray": 3,
+      "distF": 3,
+      "distG": 3,
+      "distT": 3,
+      "distO": 1,
+      "day": 3,
+      "over": 2
+    },
+    "u5": {
+      "smart": 3,
+      "age": 2,
+      "spph": 2,
+      "usage": 1,
+      "spray": 1,
+      "over": 1
+    },
+    "u6": {
+      "distO": 2,
+      "usage": 1,
+      "spph": 1,
+      "over": 1
+    },
+    "s1": {
+      "srcD": 3,
+      "srcS": 3,
+      "noBuf": 2,
+      "over": 2,
+      "altNo": 1
+    },
+    "s2": {
+      "srcD": 1,
+      "srcS": 1,
+      "over": 1
+    },
+    "s3": {
+      "srcD": 2,
+      "srcS": 2,
+      "noBuf": 3,
+      "over": 2,
+      "altNo": 1
+    },
+    "s4": {
+      "srcD": 2,
+      "srcS": 2,
+      "over": 1,
+      "altNo": 1
+    },
+    "s5": {
+      "srcD": 1,
+      "srcS": 1,
+      "noBuf": 1,
+      "altNo": 1
+    },
+    "s6": {
+      "srcD": 3,
+      "over": 1
+    },
+    "u7": {
+      "smart": 3,
+      "usage": 2,
+      "spray": 2,
+      "distF": 2,
+      "distG": 2,
+      "distT": 2,
+      "distO": 1,
+      "day": 1
+    },
+    "u8": {
+      "usage": 2,
+      "distF": 3,
+      "distG": 1,
+      "distT": 2,
+      "spray": 1,
+      "over": 2
+    },
+    "u9": {
+      "usage": 2,
+      "distF": 2,
+      "distO": 3,
+      "spph": 1,
+      "over": 2
+    },
+    "s7": {
+      "srcD": 3,
+      "srcS": 2,
+      "over": 2
+    },
+    "s8": {
+      "noBuf": 3,
+      "srcD": 1,
+      "srcS": 1,
+      "over": 2,
+      "altNo": 1
+    },
+    "s9": {
+      "srcD": 2,
+      "srcS": 2,
+      "over": 2
+    },
+    "u10": {
+      "distG": 3,
+      "distT": 2,
+      "usage": 1,
+      "spray": 1
+    },
+    "u11": {
+      "usage": 2,
+      "spray": 2,
+      "day": 3,
+      "distF": 1,
+      "distG": 1,
+      "distT": 1
+    },
+    "u12": {
+      "usage": 3,
+      "spph": 1,
+      "age": 99,
+      "over": 2,
+      "spray": 1
+    },
+    "s10": {
+      "srcD": 2,
+      "srcS": 2,
+      "noBuf": 2,
+      "over": 2
+    },
+    "s11": {
+      "srcD": 2,
+      "srcS": 2,
+      "noBuf": 2,
+      "altNo": 1,
+      "over": 1
+    },
+    "s12": {
+      "srcD": 2,
+      "srcS": 2,
+      "noBuf": 1,
+      "altNo": 1,
+      "over": 1
+    }
+  },
+  "suggestionChapters": {
+    "2": {
+      "en": "Management & development",
+      "nl": "Beheer en ontwikkeling",
+      "sub": "Board, role allocation and the company water plan",
+      "flags": [
+        "age",
+        "spph",
+        "srcD",
+        "srcS",
+        "over"
+      ]
+    },
+    "3": {
+      "en": "Data-driven insights & awareness",
+      "nl": "Inzicht en bewustzijn",
+      "sub": "To measure is to know",
+      "flags": [
+        "smart",
+        "usage",
+        "spray",
+        "noTrack"
+      ]
+    },
+    "4": {
+      "en": "Economical water usage",
+      "nl": "Zuinig watergebruik",
+      "sub": "Saving water through data-driven irrigation",
+      "flags": [
+        "usage",
+        "spph",
+        "spray",
+        "distF",
+        "distG",
+        "distT",
+        "distO",
+        "smart",
+        "day"
+      ]
+    },
+    "5": {
+      "en": "Increasing water availability",
+      "nl": "Vergroten waterbeschikbaarheid",
+      "sub": "Capturing and storing water",
+      "flags": [
+        "srcD",
+        "srcS",
+        "noBuf"
+      ]
+    }
+  },
+  "suggestionFlagLabels": {
+    "usage": "water use per m² above the reference",
+    "spph": "too many sprayers per hectare",
+    "spray": "a high amount of spraying",
+    "age": "ageing pumps and pipes",
+    "distF": "fairways sprayed too much",
+    "distG": "greens sprayed too much",
+    "distT": "tees sprayed too much",
+    "noBuf": "no water storage buffers on the course",
+    "day": "spraying during the day, when more water evaporates",
+    "over": "consumption above the amount you are allowed to extract",
+    "altNo": "infrastructure that can’t take alternative water sources",
+    "noTrack": "no system for tracking water usage",
+    "distO": "water used for miscellaneous purposes",
+    "smart": "no data-driven irrigation",
+    "srcD": "drinking water in use",
+    "srcS": "surface water in use"
+  },
+  "ngfGuideUrl": "https://www.ngf.nl/caddie/duurzaam-beheer/water-golfbanen-opvang-en-besparing/publicatie-duurzaam-waterbeheer-een-handreiking"
+}
