@@ -192,6 +192,10 @@ function combineRuns(standardRuns, selectedRuns, selectedYear, siteSoils, answer
       low: Math.min(...selectedRuns.map(run => run.totalRange.low)),
       high: Math.max(...selectedRuns.map(run => run.totalRange.high))
     },
+    annualResults: standardRuns.map((run, index) => ({
+      soilUnit: siteSoils.soilUnits[index],
+      years: run.run.years
+    })),
     basis: selectedYear ? `y${selectedYear}` : 'P90',
     selectedYear,
     estimatedSoil: siteIsEstimated,
@@ -238,14 +242,21 @@ function totalUseCheck(answers, areaInfo, model, parameters, failure, yearInfo, 
     ?? (totalAreaM2 <= 0 ? 'Surface areas are missing; enter areas or the number of holes to estimate them.' : null)
     ?? (!model ? 'Model climate is unavailable.' : null);
   if (reason) return check('totalUse', 'Total use', 'notAssessed', {
-    estimated: areaInfo.estimated, basis: 'P90', reason, explanation: reason
+    estimated: areaInfo.estimated,
+    basis: model?.basis ?? 'P90',
+    reason,
+    explanation: reason,
+    demandBySurface: model?.surfaces ?? null,
+    annualResults: model?.annualResults ?? []
   });
   if (model.totalSelectedM3 <= 0) {
     return check('totalUse', 'Total use', 'notAssessed', {
       estimated: areaInfo.estimated || model.estimatedSoil,
       basis: model.basis,
       reason: 'The modelled need is zero, so a use-to-need ratio cannot be calculated.',
-      explanation: 'No ratio can be calculated against a zero modelled reference.'
+      explanation: 'No ratio can be calculated against a zero modelled reference.',
+      demandBySurface: model.surfaces,
+      annualResults: model.annualResults
     });
   }
   const consumptionMm = consumption * 1000 / totalAreaM2;
@@ -284,6 +295,8 @@ function totalUseCheck(answers, areaInfo, model, parameters, failure, yearInfo, 
     estimated,
     flags: status === 'ok' ? [] : ['usage'],
     placeholdersUsed: model.placeholdersUsed,
+    demandBySurface: model.surfaces,
+    annualResults: model.annualResults,
     reason: yearReason,
     explanation: `Annual use is ${consumption.toFixed(0)} m³ (${consumptionMm.toFixed(0)} mm over ${totalAreaM2.toFixed(0)} m²); modelled need is ${model.totalSelectedM3.toFixed(0)} m³ (${model.basis}), with P50 ${model.totalP50M3.toFixed(0)} m³ and P90 ${model.totalP90M3.toFixed(0)} m³. Gap: ${(consumption - model.totalSelectedM3).toFixed(0)} m³; ratio: ${ratio.toFixed(2)} against on-target ≤ ${onTargetMax} and above ≤ ${aboveMax}.${methodText ? ` Figure source: ${methodText}.` : ''}${yearReason ? ` ${yearReason}` : ''}${areaInfo.estimated ? ' Areas were estimated from the number of holes and typical areas per hole.' : ''}${model.estimatedSoil ? ` ${model.soilExplanation}` : ''}${answer(answers.greensRootzone) === 'no' ? ' Greens use the selected site soil because they are not built on a sand root zone.' : ' Greens use the sand root zone.'}${answer(answers.fairwayPractice) === 'none' ? ' Fairways are not irrigated and are excluded from modelled need.' : ''}${answer(answers.fairwayPractice) === 'survival' ? ' Fairway full-care need is an upper bound; survival irrigation needs less.' : ''}`
   });

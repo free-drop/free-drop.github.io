@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,6 +39,9 @@ test('Phase 4 dry-run model outputs have valid station and climate shapes', asyn
   try {
     await runPythonScript('pipeline/01_download_knmi.py', ['--dry-run', '--output-dir', temp]);
     await runPythonScript('pipeline/02_build_soils.py', ['--dry-run', '--output-dir', temp]);
+    const parameters = JSON.parse(await readFile(join(ROOT, 'data/parameters.json'), 'utf8'));
+    parameters.stationMinSeasons.value = 2;
+    await writeFile(join(temp, 'parameters.json'), JSON.stringify(parameters));
     await runNodeScript('pipeline/04_run_model.mjs', ['--dry-run', '--output-dir', temp, '--stations', '290']);
     const stations = JSON.parse(await readFile(join(temp, 'stations.json'), 'utf8'));
     const climate = JSON.parse(await readFile(join(temp, 'climate/290.json'), 'utf8'));
@@ -59,6 +62,35 @@ test('Phase 4 dry-run model outputs have valid station and climate shapes', asyn
     });
     assert.equal(expanded.days.length, 428);
     assert.deepEqual([...new Set(expanded.days.map(day => day.date.slice(0, 4)))], ['2018', '2019']);
+
+    const unrelatedClimate = join(temp, 'climate/260.json');
+    const staleClimate = join(temp, 'climate/9999.json');
+    await writeFile(unrelatedClimate, '{}');
+    await writeFile(staleClimate, '{}');
+    await runNodeScript('pipeline/04_run_model.mjs', ['--dry-run', '--output-dir', temp, '--stations', '290']);
+    assert.equal(await readFile(unrelatedClimate, 'utf8'), '{}');
+    assert.equal(await readFile(staleClimate, 'utf8'), '{}');
+    await runNodeScript('pipeline/04_run_model.mjs', ['--dry-run', '--output-dir', temp, '--stations', 'all']);
+    await assert.rejects(readFile(staleClimate));
+
+    const dailyPath = join(temp, 'pipeline/raw/knmi/daily_290.csv');
+    const dailyRows = (await readFile(dailyPath, 'utf8'))
+      .split(/\r?\n/)
+      .filter((line, index) => index === 0 || !line.startsWith('290,2018-'));
+    await writeFile(dailyPath, `${dailyRows.join('\n')}\n`);
+    parameters.stationMinSeasons.value = 1;
+    await writeFile(join(temp, 'parameters.json'), JSON.stringify(parameters));
+    await runNodeScript('pipeline/04_run_model.mjs', ['--dry-run', '--output-dir', temp, '--stations', '290']);
+    const stationWithout2018 = JSON.parse(await readFile(join(temp, 'stations.json'), 'utf8'));
+    assert.deepEqual(stationWithout2018.stations['290'].years, [2019]);
+    assert.equal(stationWithout2018.stations['290'].results.B01.greens.y2018, null);
+    parameters.stationMinSeasons.value = 2;
+    await writeFile(join(temp, 'parameters.json'), JSON.stringify(parameters));
+    await assert.rejects(
+      runNodeScript('pipeline/04_run_model.mjs', ['--dry-run', '--output-dir', temp, '--stations', '290']),
+      /No stations meet/
+    );
+    await assert.rejects(readFile(join(temp, 'climate/290.json')));
   } finally {
     await rm(temp, { recursive: true, force: true });
   }

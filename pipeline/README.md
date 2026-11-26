@@ -24,17 +24,17 @@ python3 -m unittest pipeline/test_pipeline.py
 node --test
 ```
 
-For every KNMI station returned with RH and EV24, script 01 writes unchanged raw text and a request sidecar in `pipeline/raw/knmi/`, plus tidy daily CSV files and `stations_meta.csv`. It reports each station's completeness by April–October season. A season is complete when at least 95% of expected days contain both RH and EV24; stations with no qualifying season are dropped. Scripts 03 and 04 independently enforce the same rule before assigning or modelling a station, and 04 excludes incomplete seasons from results.
+For every KNMI station returned with RH and EV24, script 01 writes unchanged raw text and a request sidecar in `pipeline/raw/knmi/`, plus tidy daily CSV files and `stations_meta.csv`. A season is complete when at least 95% of expected days contain both RH and EV24. The shared `js/data/stationEligibility.js` function then requires at least `stationMinSeasons` complete seasons and a latest complete season no more than `stationMaxGapSeasons` years behind the latest season in the dataset. Scripts 03 and 04 print kept/dropped status and rejection reasons; script 04 also excludes each incomplete season from results. The Python postcode builder calls the shared JavaScript eligibility function through Node, so Node.js must be available for that step too.
 
 KNMI states that this script-download method stops at the end of 2026; future updates need the KNMI Data Platform (KDP) and an API key.
 
 Script 02 creates `data/soils.json` from `pipeline/raw/soils/staring2018_tabel3.csv`. Only top-layer B codes are included. Check every Staringreeks row against Table 3 before use.
 
-Script 03 assigns each pc4 to the nearest eligible station by haversine distance and reports the eligible/ineligible station lists, assignment counts, and maximum postcode-to-station distance. It merges test-course soil assignments from `pipeline/raw/soils/test_courses.csv`. The header-only template is created automatically.
+Script 03 assigns each pc4 to the nearest eligible station by haversine distance and reports the eligible/ineligible station lists with reasons, assignment counts, and maximum postcode-to-station distance. It merges test-course soil assignments from `pipeline/raw/soils/test_courses.csv`. The header-only template is created automatically.
 
 Script 04 imports `runCourse`, `summarise`, and `droughtFrequency` from JavaScript. It writes `data/stations.json` and compact `data/climate/<station>.json` files. Each climate file stores `_meta`, `station`, the first season's `start` date, and per-year `P_mm` and `ETref_mm` arrays in date order (1 April–31 October). Missing values are `null`; values are rounded to the source resolution of 0.1 mm. This stores the same daily information as the legacy `days` objects with substantially less JSON overhead. The browser loader expands the arrays for model use and continues to accept legacy files.
 
-The two checked-in 1991–2026 climate snapshots are about 53 KB each in compact form, down from about 622 KB each in the legacy format (roughly 91% smaller). At that size, 30 comparable station snapshots would be about 1.6 MB rather than about 18.7 MB, before the station summary file.
+A 1991–2026 climate snapshot is about 53 KB in compact form, down from about 622 KB in the legacy format (roughly 91% smaller). This keeps the browser data footprint practical as eligible station coverage expands.
 
 To add the latest available season, request through 31 October even though the calendar year has not ended:
 
@@ -51,6 +51,7 @@ Offline synthetic checks:
 ```bash
 python3 pipeline/01_download_knmi.py --dry-run --output-dir /tmp/free-drop-phase7
 python3 pipeline/02_build_soils.py --dry-run --output-dir /tmp/free-drop-phase7
+python3 -c 'import json; p=json.load(open("data/parameters.json")); p["stationMinSeasons"]["value"]=2; json.dump(p,open("/tmp/free-drop-phase7/parameters.json","w"))'
 python3 pipeline/03_build_postcodes.py --dry-run --output-dir /tmp/free-drop-phase7
 node pipeline/04_run_model.mjs --dry-run --output-dir /tmp/free-drop-phase7
 python3 -m unittest pipeline/test_pipeline.py

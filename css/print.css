@@ -1,2 +1,37 @@
-@media print{.bar,.rfoot,.chips{display:none!important}body::after{display:none}}
-@media print{.tabs{display:none}}
+@page{size:A4;margin:14mm}
+@media print{
+  :root{color-scheme:light}
+  body{background:#fff!important;color:#17231d!important;font-size:9pt}
+  body::after{display:none!important}
+  .wrap{width:auto;max-width:none;padding:0}
+  .bar,.prog,.rfoot,.report-actions,.chips,.tabs,.dbi,.sug,.quiz,.review,.stage,.hero{display:none!important}
+  .step[hidden]{display:none!important}
+  .rep{display:block!important;padding:0}
+  .rhead{display:flex;justify-content:space-between;align-items:end;padding:0 0 8mm;border-bottom:1px solid #758078}
+  .rhead h2{font-size:30pt;line-height:.95}
+  .rhead h2 em{padding-left:0}
+  .rmeta{font-size:8pt;text-align:right}
+  .rmeta strong{font-size:13pt}
+  .report-headline,.dry-year-chart,.storage-summary{padding:5mm 0;border-top:0;border-bottom:1px solid #c5ccc7}
+  .report-headline h3,.dry-year-chart h3,.storage-summary h3,.print-suggestions h3,.report-print-assumptions h3{font-size:17pt;margin:0 0 3mm}
+  .report-headline p,.storage-summary>p:first-of-type{font-size:13pt;line-height:1.2}
+  .report-headline strong,.storage-summary strong{color:#245b47}
+  .dry-year-chart>.fine,.chart-legend{font-size:7pt;margin:1mm 0}
+  .dry-year-svg{max-height:82mm}
+  .dry-year-svg text{fill:#17231d}
+  .dry-year-svg .chart-grid{stroke:#d1d7d2}
+  .dry-year-svg .chart-tick,.dry-year-svg .chart-axis-label,.dry-year-svg .chart-na{fill:#46534a}
+  .dry-year-svg .bar-p50{fill:#78867d}
+  .dry-year-svg .bar-p90{fill:#a83d32}
+  .dry-year-svg .bar-2018{fill:#17231d}
+  .dry-year-svg .chart-actual{stroke:#17231d}
+  .chart-table{display:none}
+  .print-suggestions{display:block;padding:4mm 0;border-bottom:1px solid #c5ccc7}
+  .print-suggestions h4{font-size:10pt;margin:2mm 0}
+  .print-suggestions ul{font-size:8pt;margin:1mm 0 2mm}
+  .report-detailed,.report-data{display:none!important}
+  .report-print-assumptions{display:block;padding:4mm 0;font-size:8pt}
+  .report-print-assumptions h3{font-size:13pt;margin-bottom:2mm}
+  .report-print-assumptions p{margin:0}
+  .print-suggestions,.report-print-assumptions,.storage-summary{break-inside:avoid}
+}

@@ -5,7 +5,7 @@
 - Physical parameters have sourced, assumption, and placeholder statuses. Placeholder values remain provisional and must not be interpreted as measured data; the model reports the placeholder paths used in its output.
 - Prototype reference thresholds, the comparison buffer, the sand multiplier, and source ranking were removed when the Phase 5 model-based checks replaced the prototype report.
 - The postcode soil letters and water-board drought labels are not used as model inputs. Unknown site soils use the Phase 5 soil envelope, and drought context is calculated from stored station seasonal deficits.
-- MCDA scores and criteria weights are placeholders pending agreement with WaterBank and the NGF. Existing suggestion weights remain; the retired `spph` and `spray` scoring signals are no longer supplied.
+- MCDA scores and criteria weights are placeholders pending agreement with WaterBank and the NGF; the app does not show a placeholder-based ranking. The retired `spph` and `spray` scoring signals are no longer supplied.
 
 ## Phase 3 model conventions
 
@@ -38,7 +38,7 @@ The greens and fairways Kc values are based on measurements against FAO Penman-M
 
 ## Phase 4 pipeline assumptions
 
-- The pipeline uses nearest-station assignment for pc4 centroids and requires at least 95% April–October completeness for both precipitation and Makkink reference evaporation in each season used. A station must have at least one qualifying season to be eligible.
+- The pipeline uses nearest-station assignment for pc4 centroids and requires at least 95% April–October completeness for both precipitation and Makkink reference evaporation in each season used. Station eligibility additionally requires 20 complete seasons and a latest complete season no more than 2 seasons before the latest season in the dataset; both thresholds are team design choices in `parameters.json`.
 - Staringreeks B-block values are provisional pipeline templates until every row is checked against Table 3. O-block data is retained only in the source CSV.
 - Test-course soil assignments and groundwater classes require manual course-level entries from the team; no GIS or BOFEK map interpretation is performed in this phase.
 - Days with a missing `P_mm` or `ETref_mm` are dropped from the daily water balance rather than filled. This slightly underestimates seasonal demand; years with less than 95% complete season data are excluded entirely.
@@ -47,7 +47,8 @@ The greens and fairways Kc values are based on measurements against FAO Penman-M
 
 - KNMI states that this script-download method stops at the end of 2026; future updates need the KNMI Data Platform (KDP) and an API key.
 - `stationDistanceWarningKm` is 25 km, a team design choice rather than a sourced meteorological threshold. Rainfall can vary locally beyond this distance; station-based model checks are therefore marked estimated when a matched station is farther away.
-- Eligible stations are those with at least one configured season containing at least 95% valid RH and EV24 observations. Ineligible stations are excluded from postcode assignment and station summaries; incomplete individual seasons are excluded from model results.
+- Eligible stations must have at least 20 configured seasons containing at least 95% valid RH and EV24 observations, and their latest complete season must be no more than 2 seasons before the latest season in the dataset. These are team design choices to avoid unstable dry-year percentiles and closed stations. The rules are applied through one shared function for postcode assignment, station modelling, and address-based station selection; incomplete individual seasons are excluded from model results.
+- `stationMinSeasons` (20) and `stationMaxGapSeasons` (2) are provisional eligibility assumptions. The team should review them if station availability or KNMI record lengths change.
 - Climate snapshots round to the source resolution of 0.1 mm. Compact arrays preserve the daily values and missing-day nulls while avoiding repeated date and field names.
 - PDOK address lookup is optional and network-dependent. Errors, timeouts, and empty results retain the postcode route; the offline postcode flow does not depend on PDOK. Address text is not saved.
 - No GIS or BOFEK soil-map lookup is performed in Phase 7. Soil and groundwater facts are shown only for manually checked test courses; other locations rely on the questionnaire soil answer or an explicit unknown.
@@ -66,6 +67,12 @@ The greens and fairways Kc values are based on measurements against FAO Penman-M
 - Fairway practice `survival` is represented by the model's full-care need as an upper bound. `fairwaySurvival.MAD` and `fairwaySurvival.refillTarget` remain placeholders and do not alter the balance equations. `none` excludes fairways from course need and surface comparisons.
 - Storage simulations start each season full. They include rain on the pond and runoff from the connected hard-surface catchment, but not captured turf drainage. Seepage is set to the existing zero-valued placeholder, so the self-sufficiency result is optimistic. If catchment area is skipped, it is treated as zero and the result is estimated.
 - `selfSufficiencyLowThreshold` of 0.5 is a team design choice, not a regulatory or sourced threshold.
+
+## Phase 8 open team decisions
+
+- Suggestion weights remain the prototype's unverified weights and must not be treated as agreed scores. `lowSelfSufficiency` and `noTrack` have `weight: null`; these flags are shown as open decisions and ignored in ranking until WaterBank and the NGF set weights.
+- Suggested relationships for team discussion only: `lowSelfSufficiency` may relate to s3 (seasonal storage), s8 (pond/ditch storage), s10 (aquifer storage), s11 (hard-surface runoff collection), and s12 (drainage-water reuse). `noTrack` may relate to u7 (soil-moisture sensors) and u12 (leak detection and flow metering). These are not scored recommendations.
+- The source ranking stays hidden until every MCDA criterion weight and every source score is agreed. The criteria and source list remain visible so the outstanding decisions are explicit.
 
 ## Factors named by users but not modelled
 

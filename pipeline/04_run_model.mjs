@@ -1,8 +1,10 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { mkdir, readFile, readdir, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runCourse, summarise, droughtFrequency } from '../js/model/demand.js';
 import { percentile } from '../js/model/units.js';
+import { evaluateStationEligibility } from '../js/data/stationEligibility.js';
 import { normaliseBenchmark } from './validation_helpers.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -77,7 +79,11 @@ function roundClimateMm(value) {
 }
 
 const readJson = async path => JSON.parse(await readFile(path, 'utf8'));
-const params = await readJson(join(ROOT, 'data/parameters.json'));
+const dryRunParamsPath = join(outputDir, 'parameters.json');
+const paramsPath = dryRun && existsSync(dryRunParamsPath)
+  ? dryRunParamsPath
+  : join(ROOT, 'data/parameters.json');
+const params = await readJson(paramsPath);
 const soils = await readJson(dryRun ? join(outputDir, 'soils.json') : join(ROOT, 'data/soils.json'));
 const stationMetaPath = join(inputDir, 'stations_meta.csv');
 let stationMetaRows;
@@ -96,6 +102,7 @@ const seasonStart = params.season.startDate;
 const seasonEnd = params.season.endDate;
 const stationResults = {};
 const stationStatuses = [];
+const stationInputs = new Map();
 const climateRoot = dryRun ? join(outputDir, 'climate') : join(outputDir, 'data/climate');
 await mkdir(climateRoot, { recursive: true });
 
@@ -132,39 +139,63 @@ for (const stationId of stationIds) {
     groupedByYear.get(year).push(row);
   }
 
-  const keptYears = [];
-  const droppedYears = [];
-  const climate = [];
   const seasonRecords = new Map();
   for (const [year, yearRows] of [...groupedByYear.entries()].sort(([a], [b]) => a - b)) {
     const expectedDates = seasonDates(year, seasonStart, seasonEnd);
     const completeByDate = new Map(yearRows.filter(usableClimateRow).map(row => [row.date, row]));
     const completeness = completeByDate.size / expectedDates.length;
     seasonRecords.set(year, { expectedDates, completeByDate, completeness });
-    if (completeness >= 0.95) {
-      keptYears.push(year);
-      climate.push(...expectedDates.flatMap(date => completeByDate.has(date) ? [completeByDate.get(date)] : []));
-    } else {
-      droppedYears.push(year);
-    }
   }
+  stationInputs.set(stationId, { stationMeta, lat, lon, seasonRecords });
+}
+
+const latestDataSeason = Math.max(
+  ...[...stationInputs.values()].flatMap(({ seasonRecords }) => [...seasonRecords.keys()])
+);
+
+for (const stationId of stationIds) {
+  const { stationMeta, lat, lon, seasonRecords } = stationInputs.get(stationId);
+  const seasonsForEligibility = Object.fromEntries(
+    [...seasonRecords].map(([year, record]) => [
+      String(year),
+      { complete: record.completeness >= 0.95 }
+    ])
+  );
+  const eligibility = evaluateStationEligibility(
+    seasonsForEligibility,
+    latestDataSeason,
+    params.stationMinSeasons.value,
+    params.stationMaxGapSeasons.value
+  );
+  const keptYears = [...seasonRecords]
+    .filter(([, record]) => record.completeness >= 0.95)
+    .map(([year]) => year);
+  const droppedYears = [...seasonRecords]
+    .filter(([, record]) => record.completeness < 0.95)
+    .map(([year]) => year);
+  const climate = keptYears.flatMap(year => {
+    const { expectedDates, completeByDate } = seasonRecords.get(year);
+    return expectedDates.flatMap(date => completeByDate.has(date) ? [completeByDate.get(date)] : []);
+  });
   const meanCompleteness = seasonRecords.size
     ? [...seasonRecords.values()].reduce((total, record) => total + record.completeness, 0) / seasonRecords.size * 100
     : 0;
-  const status = keptYears.length ? 'kept' : 'dropped';
+  const status = eligibility.eligible ? 'kept' : 'dropped';
   console.log(
-    `Station ${stationId}: ${status}; ${keptYears.length}/${seasonRecords.size} seasons meet 95% `
-      + `(mean completeness ${meanCompleteness.toFixed(1)}%; kept years [${keptYears.join(', ')}]; `
-      + `dropped years [${droppedYears.join(', ')}])`
+    `Station ${stationId}: ${status}; ${eligibility.completeSeasons}/${seasonRecords.size} seasons meet 95% `
+      + `(mean completeness ${meanCompleteness.toFixed(1)}%; latest complete ${eligibility.latestCompleteSeason}; `
+      + `reasons: ${eligibility.reasons.join(', ') || 'none'}; kept years [${keptYears.join(', ')}]; `
+      + `incomplete years [${droppedYears.join(', ')}])`
   );
   stationStatuses.push({
     stationId,
     status,
-    completeSeasons: keptYears.length,
+    reasons: eligibility.reasons,
+    completeSeasons: eligibility.completeSeasons,
     totalSeasons: seasonRecords.size,
     meanCompleteness
   });
-  if (keptYears.length === 0) continue;
+  if (!eligibility.eligible) continue;
 
   const areasPerHole = params.typicalAreasPerHoleM2;
   const areas = {
@@ -208,7 +239,7 @@ for (const stationId of stationIds) {
       version: '0.1.0',
       built: runDate,
       sources: ['knmi'],
-      notes: 'April-October KNMI climate at 0.1 mm resolution; seasons with at least 95% valid RH and EV24 are included.',
+      notes: `Stations require at least ${params.stationMinSeasons.value} seasons with 95% valid RH and EV24 and a latest complete season within ${params.stationMaxGapSeasons.value} seasons of the latest data season; incomplete seasons are excluded.`,
       stationName: stationMeta.name,
       seasonStart,
       seasonEnd
@@ -222,13 +253,32 @@ for (const stationId of stationIds) {
 const keptStations = stationStatuses.filter(item => item.status === 'kept')
   .map(item => `${item.stationId} (${item.completeSeasons}/${item.totalSeasons} seasons; ${item.meanCompleteness.toFixed(1)}% mean)`);
 const droppedStations = stationStatuses.filter(item => item.status === 'dropped')
-  .map(item => `${item.stationId} (${item.completeSeasons}/${item.totalSeasons} seasons; ${item.meanCompleteness.toFixed(1)}% mean)`);
+  .map(item => `${item.stationId} (${item.reasons.join(', ')}; ${item.completeSeasons}/${item.totalSeasons} seasons)`);
 console.log(`Stations kept: ${keptStations.join(', ') || 'none'}`);
 console.log(`Stations dropped: ${droppedStations.join(', ') || 'none'}`);
-if (keptStations.length === 0) throw new Error('No stations meet 95% season completeness.');
+const eligibleStationIds = new Set(stationStatuses
+  .filter(item => item.status === 'kept')
+  .map(item => item.stationId));
+const climateFiles = await readdir(climateRoot);
+for (const filename of climateFiles) {
+  const stationId = /^(\d+)\.json$/.exec(filename)?.[1];
+  if (!stationId) continue;
+  const wasSelected = stationIds.includes(stationId);
+  const shouldRemove = requested === 'all'
+    ? !eligibleStationIds.has(stationId)
+    : wasSelected && !eligibleStationIds.has(stationId);
+  if (shouldRemove) await unlink(join(climateRoot, filename));
+}
+if (keptStations.length === 0) throw new Error('No stations meet the completeness, minimum-record, and recency requirements.');
 
 const stationsOutput = {
-  _meta: { version: '0.1.0', built: runDate, sources: ['knmi'], notes: 'Lean Phase 4 station summaries.' },
+  _meta: {
+    version: '0.1.0',
+    built: runDate,
+    sources: ['knmi'],
+    latestDataSeason,
+    notes: `Eligible stations have at least ${params.stationMinSeasons.value} complete seasons, with the latest complete season no more than ${params.stationMaxGapSeasons.value} seasons behind the latest data season.`
+  },
   stations: stationResults,
 };
 const stationsPath = dryRun ? join(outputDir, 'stations.json') : join(outputDir, 'data/stations.json');

@@ -2,6 +2,7 @@ import argparse
 import csv
 import json
 import math
+import subprocess
 from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
@@ -61,6 +62,29 @@ def seasonal_completeness(daily_path, season_start="04-01", season_end="10-31"):
     return report
 
 
+def evaluate_station_eligibility(seasons_by_station, latest_data_season, parameters):
+    """Run the shared JavaScript station rules for each station's complete seasons."""
+    request = {
+        "stations": seasons_by_station,
+        "latestDataSeason": latest_data_season,
+        "minimumSeasons": parameters["stationMinSeasons"]["value"],
+        "maximumGapSeasons": parameters["stationMaxGapSeasons"]["value"],
+    }
+    try:
+        result = subprocess.run(
+            ["node", str(ROOT / "pipeline/station_eligibility.mjs")],
+            input=json.dumps(request),
+            capture_output=True,
+            check=True,
+            text=True,
+        )
+    except FileNotFoundError as error:
+        raise RuntimeError("Node.js is required to apply the shared station-eligibility rules.") from error
+    except subprocess.CalledProcessError as error:
+        raise RuntimeError(f"Shared station-eligibility check failed: {error.stderr.strip()}") from error
+    return json.loads(result.stdout)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--stations", default="290,260")
@@ -91,10 +115,12 @@ def main():
     missing_stations = station_ids - set(available)
     if missing_stations:
         raise RuntimeError(f"Stations missing from {meta_path}: {', '.join(sorted(missing_stations))}")
-    parameters = json.loads((ROOT / "data/parameters.json").read_text(encoding="utf-8"))
+    parameters_path = output_root / "parameters.json" if args.dry_run else ROOT / "data/parameters.json"
+    if not parameters_path.exists():
+        parameters_path = ROOT / "data/parameters.json"
+    parameters = json.loads(parameters_path.read_text(encoding="utf-8"))
     season_start = parameters["season"]["startDate"]
     season_end = parameters["season"]["endDate"]
-    eligible = []
     station_completeness = {}
     for station_id in sorted(station_ids):
         station = available[station_id]
@@ -103,32 +129,49 @@ def main():
             raise RuntimeError(f"Missing daily data for station {station_id}: {daily_path}")
         seasons = seasonal_completeness(daily_path, season_start, season_end)
         station_completeness[station_id] = seasons
-        complete_seasons = sum(season["complete"] for season in seasons.values())
+    latest_data_season = max(
+        (int(year) for seasons in station_completeness.values() for year in seasons),
+        default=None,
+    )
+    eligibility = evaluate_station_eligibility(
+        station_completeness,
+        latest_data_season,
+        parameters,
+    )
+    eligible = []
+    station_statuses = {}
+    for station_id in sorted(station_ids):
+        station = available[station_id]
+        seasons = station_completeness[station_id]
+        decision = eligibility[station_id]
         mean_completeness = (
             sum(season["percent"] for season in seasons.values()) / len(seasons)
             if seasons else 0
         )
-        status = "kept" if complete_seasons else "dropped"
+        status = "kept" if decision["eligible"] else "dropped"
+        station_statuses[station_id] = decision
         print(
-            f"Station {station_id}: {status}; {complete_seasons}/{len(seasons)} seasons "
-            f"meet 95% (mean completeness {mean_completeness:.1f}%)."
+            f"Station {station_id}: {status}; {decision['completeSeasons']}/{len(seasons)} seasons "
+            f"meet 95% (mean completeness {mean_completeness:.1f}%; "
+            f"latest complete {decision['latestCompleteSeason']}; "
+            f"reasons: {', '.join(decision['reasons']) or 'none'})."
         )
-        if complete_seasons:
+        if decision["eligible"]:
             eligible.append(station)
     if not eligible:
-        raise RuntimeError("No stations meet the 95% April-October completeness requirement.")
+        raise RuntimeError("No stations meet the completeness, minimum-record, and recency requirements.")
     kept = [
-        f"{station['station']} ({sum(value['complete'] for value in station_completeness[station['station']].values())}/"
-        f"{len(station_completeness[station['station']])} seasons)"
+        f"{station['station']} ({eligibility[station['station']]['completeSeasons']} complete seasons)"
         for station in eligible
     ]
     dropped = []
     for station_id, seasons in station_completeness.items():
-        if not any(value["complete"] for value in seasons.values()):
-            label = "no seasonal data" if not seasons else (
-                f"{sum(value['complete'] for value in seasons.values())}/{len(seasons)} seasons"
+        decision = station_statuses[station_id]
+        if not decision["eligible"]:
+            dropped.append(
+                f"{station_id} ({', '.join(decision['reasons'])}; "
+                f"{decision['completeSeasons']}/{len(seasons)} complete seasons)"
             )
-            dropped.append(f"{station_id} ({label})")
     print("Eligible stations:", ", ".join(kept))
     print("Ineligible stations:", ", ".join(dropped) if dropped else "none")
 
@@ -167,7 +210,11 @@ def main():
 
     postcodes["_meta"].update({
         "version":"0.1.0","built":date.today().isoformat(),"sources":[],
-        "notes":"Nearest-station assignments use stations with at least 95% April-October completeness.",
+        "notes":(
+            "Nearest-station assignments use stations with at least "
+            f"{parameters['stationMinSeasons']['value']} complete seasons and a latest complete season within "
+            f"{parameters['stationMaxGapSeasons']['value']} seasons of the latest data season."
+        ),
         "soilEstimate":False,
     })
     output_path = output_root / "data/postcodes.json"

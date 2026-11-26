@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-26 — Phase 8, report and exports
+
+- Added a decision-first report headline, per-surface P50/P90/2018 SVG and table, a plain-language storage summary, and detailed data/assumption provenance. The report links to missing questionnaire inputs when total use is not assessed.
+- Added the review step before the report, including chapter-grouped answers and question-level editing that returns to review. Added BOM-prefixed `inputs.csv`, `results_by_year.csv`, and `parameters.csv` downloads and a board-summary print layout.
+- Suggestions now score configured flag weights, show up to three solutions per category with their matched flags, and label the no-flag state as general practice. Null weights are not scored; `lowSelfSufficiency` and `noTrack` are recorded as open WaterBank/NGF decisions. Source ranking is withheld while its criteria weights or scores remain placeholders; synthetic tests cover ranking and ±25% sensitivity.
+- `04_run_model.mjs` now removes stale numeric climate snapshots for rejected stations without deleting unrelated snapshots during a partial station run.
+
+## 2026-11-26 — Station eligibility fix
+
+- Added the team-assumption minimum of 20 complete seasons and maximum two-season recency gap, alongside the existing 95% per-season completeness rule. One shared JavaScript eligibility function is used by the Python postcode builder through its Node bridge, the station model pipeline, and browser address matching.
+- Pipeline summaries now explain station rejections as incomplete, too few seasons, or closed. Stations without a complete 2018 season retain `y2018: null`; the location page explicitly reports that 2018 is not available for that station.
+- Added synthetic eligibility and pipeline regression coverage. The confirmed rebuild contains 31 eligible stations, each with at least 25 complete seasons and a 2018 season; maximum postcode-to-station distance is 39.9 km. The user's rebuild reported 42 tests passing before Phase 8.
+
 ## 2026-11-25 — Phase 7, location upgrade
 
 - Expanded the KNMI pipeline to all returned stations with RH and EV24, applying the 95% threshold per April–October season before postcode matching or station modelling. The pipeline reports per-season completeness, kept/dropped stations, postcode distribution, and maximum station distance.

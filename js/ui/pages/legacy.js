@@ -1,9 +1,14 @@
 import { createRouter } from '../../app/router.js';
-import { renderWarningBanner } from '../components/warning.js';
 import { save, state } from '../../app/state.js';
 import { loadClimate } from '../../data/loadData.js';
 import { nearestStation, searchAddressesOrKeepPostcode } from '../../data/location.js';
 import { droughtCheck, runChecks } from '../../model/checks.js';
+import { droughtFrequency } from '../../model/demand.js';
+import { buildSuggestionPlan } from '../../model/suggestions.js';
+import { rankSources } from '../../model/sources.js';
+import { buildInputsCsv, buildParametersCsv, buildResultsByYearCsv, buildResultsRows, parameterRecords } from '../csvExport.js';
+import { renderReview } from '../review.js';
+import { renderDryYearChart, renderReportHeadline, renderStorageSummary } from '../reportSections.js';
 
 export function bootLegacyApp(data){
 
@@ -99,7 +104,10 @@ function appendLocationFact(table, labelText, valueText, sourceText, warningText
 function droughtSummary(check){
   if(check.status!=='info'||!check.value) return check.reason||check.explanation;
   const value=check.value;
-  return `Median year ${value.medianYear}: ${formatNumber(value.medianDeficitMm)} mm; 2018: ${formatNumber(value.deficit2018Mm)} mm; latest season ${value.mostRecentYear}: ${formatNumber(value.mostRecentDeficitMm)} mm; ≥ ${formatNumber(value.thresholdMm)} mm: ${value.yearsAtOrAboveThreshold} of ${value.yearsAssessed} years.`;
+  const deficit2018=Number.isFinite(value.deficit2018Mm)
+    ? `${formatNumber(value.deficit2018Mm)} mm`
+    : 'not available for this station';
+  return `Median year ${value.medianYear}: ${formatNumber(value.medianDeficitMm)} mm; 2018: ${deficit2018}; latest season ${value.mostRecentYear}: ${formatNumber(value.mostRecentDeficitMm)} mm; ≥ ${formatNumber(value.thresholdMm)} mm: ${value.yearsAtOrAboveThreshold} of ${value.yearsAssessed} years.`;
 }
 
 async function renderLocationFacts(region){
@@ -184,7 +192,7 @@ $('addressForm').addEventListener('submit',async e=>{
   result.suggestions.forEach(item=>{
     const option=document.createElement('button'); option.type='button'; option.className='btn ghost'; option.setAttribute('role','option'); option.textContent=item.label;
     option.addEventListener('click',()=>{
-      const postcode=findPostcode(item.postcode), nearest=nearestStation(item.lat,item.lon,data.stations.stations);
+      const postcode=findPostcode(item.postcode), nearest=nearestStation(item.lat,item.lon,data.stations,data.parameters);
       if(postcode.err||!nearest){
         status.textContent='This address cannot be matched to a postcode and eligible station; use the postcode search instead.';
         suggestions.hidden=true; return;
@@ -219,6 +227,7 @@ if(WW.state.region && PC[WW.state.region.pc4]){
 WW.register({ id:'home', label:'Introduction', intro:true });
 WW.register({ id:'location', label:'Location' });
 WW.register({ id:'quiz', label:'Your course', onEnter:quizEnter });
+WW.register({ id:'review', label:'Review your answers', onEnter:renderReviewPage });
 WW.register({ id:'report', label:'Situation report', onEnter:renderReport });
 WW.register({ id:'suggest', label:'Suggestions', onEnter:renderSuggestions });
 WW.go('home');
@@ -330,12 +339,33 @@ function restoreAnswers(answers){
 function quizEnter(st){ restoreAnswers(st.answers||{}); const station=data.stations.stations[String(st.region?.station)]; $('qRegion').innerHTML = st.region ? `${st.region.name}<small style="display:block;margin-top:4px;font:400 .85rem var(--sans);color:var(--muted)">Postcode ${st.region.postcode}<br>${station?.name||'No KNMI station'}${Number.isFinite(st.region.stationDistanceKm)?`, ${st.region.stationDistanceKm} km away`:''}</small>` : ''; quizSync(); }
 $('qform').addEventListener('input',quizSync); $('qform').addEventListener('change',quizSync);
 $('qform').addEventListener('click',e=>{ const b=e.target.closest('.clr'); if(!b) return; const q=b.closest('.q'); q.querySelectorAll('input').forEach(i=>{ if(i.type==='checkbox'||i.type==='radio') i.checked=false; else i.value=''; }); q.querySelectorAll('select').forEach(x=>x.selectedIndex=0); quizSync(); });
-$('qBack').addEventListener('click',()=>WW.go('location'));
+let returnToReview = false;
+$('qBack').addEventListener('click',()=>{ returnToReview=false; WW.go('location'); });
 $('qNext').addEventListener('click',()=>{
   quizSync(); const bad=QS.find(q=>!QR[q.id].ok), note=$('qNote');
   if(bad){ const el=$('qform').querySelector(`[data-id="${bad.id}"]`); el.classList.add('bad'); el.scrollIntoView({behavior:'smooth',block:'center'}); note.textContent=bad.type==='split'?'The percentages in this question need to add up to 100. Fix them, or clear the question to skip it.':'Please enter a valid number, or clear the question to skip it.'; return; }
+  if(returnToReview){ returnToReview=false; WW.go('review'); return; }
   const n=WW.next(); if(n) WW.go(n.id); else note.textContent='Thank you. Your answers are saved; the next step is still being drawn.';
 });
+
+function renderReviewPage(st) {
+  $('reviewBody').innerHTML = renderReview(questions, st.answers || {});
+  $('reviewBody').querySelectorAll('[data-review-edit]').forEach(button => {
+    button.addEventListener('click', () => {
+      returnToReview = true;
+      WW.go('quiz');
+      $('qform').querySelector(`[data-id="${button.dataset.reviewEdit}"]`)?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+      });
+    });
+  });
+  $('reviewBack').onclick = () => {
+    returnToReview = true;
+    WW.go('quiz');
+  };
+  $('reviewContinue').onclick = () => WW.go('report');
+}
 
 
 /* ---------- Step 4 · Situation report ---------- */
@@ -400,6 +430,91 @@ function generalReport(checks, region, climate) {
   return `<div class="gen"><div><h3>Model summary</h3><p class="lead">${escapeHtml(intro)}${notAssessed ? ` ${notAssessed} check${notAssessed === 1 ? ' is' : 's are'} not assessed; each gives its reason below.` : ''}</p></div><div class="gtxt"><div class="gb"><h5>Location basis</h5><span class="tag">${stationName ? escapeHtml(stationName) : 'No station assigned'}</span><p>${Number.isFinite(region?.stationDistanceKm) ? `${formatNumber(region.stationDistanceKm)} km from the course.` : 'Station distance is not available.'} ${soilText}</p>${distanceWarning?`<span class="tag bad">${escapeHtml(distanceWarning)}</span>`:''}</div><div class="gb"><h5>Assessment basis</h5><span class="tag">${escapeHtml(basis)}</span><p>The model uses a matching consumption year when available; otherwise it compares with P90 and shows P50 alongside. No model equation or parameter is adjusted to change the result.</p></div></div></div>`;
 }
 
+function parameterRecordForPath(records, path) {
+  return records.find(record => record.path === path);
+}
+
+function renderReportData(checks, region, totalUse, answers) {
+  const records = parameterRecords(parameters, data.meta.sources);
+  const placeholderPaths = [...new Set(checks.flatMap(item => item.placeholdersUsed ?? []))].sort();
+  const placeholders = placeholderPaths.map(path => {
+    const record = parameterRecordForPath(records, path);
+    return `<li><code>${escapeHtml(path)}</code>${record ? ` — ${formatNumber(record.value)} ${escapeHtml(record.unit)}. ${escapeHtml(record.note)}` : ''}</li>`;
+  }).join('') || '<li>None reported for this run.</li>';
+  const assumptions = records
+    .filter(record => record.status === 'assumption' && !record.source)
+    .map(record => `<li><code>${escapeHtml(record.path)}</code> — ${formatNumber(record.value)} ${escapeHtml(record.unit)}. ${escapeHtml(record.note)}</li>`)
+    .join('') || '<li>None.</li>';
+  const station = data.stations.stations[String(region.station)];
+  const stationName = station?.name ?? (region.station ? `KNMI station ${region.station}` : 'Not assigned');
+  const questionnaireSoil = answers.soil?.answer ?? answers.soil ?? null;
+  const mappedSoil = data.soils.questionnaireMap[questionnaireSoil] ?? null;
+  const modelledSoils = totalUse?.value?.soilUnits ?? [];
+  const soilUnit = region.soilUnit ?? mappedSoil;
+  const soilDescription = soilUnit ? data.soils.units[soilUnit]?.name ?? '' : '';
+  const soilSource = region.soilSource
+    ? data.meta.sources[region.soilSource]?.title ?? region.soilSource
+    : region.soilUnit ? 'Checked test-course record'
+      : mappedSoil ? 'Questionnaire mapping in data/soils.json'
+        : questionnaireSoil === 'clay' || questionnaireSoil === 'peat'
+          ? 'Questionnaire answer; this soil type is not represented'
+          : modelledSoils.length
+            ? 'Site soil not known; model uses the available sandy soil units'
+            : 'Site soil not known; no soil-based run is available';
+  const soilValue = soilUnit
+    ? `${escapeHtml(soilUnit)}${soilDescription ? ` — ${escapeHtml(soilDescription)}` : ''}`
+    : questionnaireSoil === 'clay' || questionnaireSoil === 'peat'
+      ? `${escapeHtml(questionnaireSoil)} (not modelled; ${modelledSoils.length ? 'sandy-soil envelope used' : 'no soil-based result available'})`
+      : `Not known${modelledSoils.length ? `; modelled soils: ${modelledSoils.map(escapeHtml).join(', ')}` : ''}`;
+  const groundwaterSource = data.meta.sources['bro-soil-map']?.title ?? 'bro-soil-map';
+  const distance = Number.isFinite(region.stationDistanceKm)
+    ? `${formatNumber(region.stationDistanceKm)} km`
+    : 'not available';
+  const recordHtml = `
+    <dl class="provenance">
+      <div><dt>KNMI station</dt><dd>${escapeHtml(stationName)} (${escapeHtml(String(region.station ?? ''))}); ${distance}. Source: KNMI station metadata.${region.addressBased ? ' Based on your address.' : ''}</dd></div>
+      <div><dt>Soil</dt><dd>${soilValue}; ${escapeHtml(soilSource)}${region.soilCheckedOn ? `, checked ${escapeHtml(region.soilCheckedOn)}` : ''}.</dd></div>
+      <div><dt>Groundwater class</dt><dd>${escapeHtml(region.gt || 'Not known')}${region.gt ? `; source: ${escapeHtml(groundwaterSource)}.` : '.'}</dd></div>
+      <div><dt>Parameter version</dt><dd>${escapeHtml(parameters._meta.version)}.</dd></div>
+    </dl>
+    <h4>Placeholder parameters used</h4><ul>${placeholders}</ul>
+    <h4>Team-choice assumptions (status “assumption”, no source)</h4><ul>${assumptions}</ul>`;
+  const warning = Number.isFinite(region.stationDistanceKm) && region.stationDistanceKm > stationDistanceWarningKm
+    ? `<p class="distance-warning">Station-distance warning: ${formatNumber(region.stationDistanceKm)} km exceeds ${formatNumber(stationDistanceWarningKm)} km; local rainfall may differ, so model-based checks are estimated.</p>`
+    : '';
+  return `<section class="report-data" aria-labelledby="report-data-title"><h3 id="report-data-title">Data and assumptions</h3>${warning}${recordHtml}</section>
+    <section class="report-print-assumptions" aria-hidden="true"><h3>Data and assumptions</h3><p>${escapeHtml(stationName)}; ${distance}; soil ${soilValue} (${escapeHtml(soilSource)}); parameter version ${escapeHtml(parameters._meta.version)}. ${placeholderPaths.length} placeholder parameter path(s) used. See full report for notes.</p></section>`;
+}
+
+function printSuggestionSummary(plan) {
+  const grouped = ['use', 'source'].map(stream => {
+    const items = plan.fallback
+      ? plan.generalPractices.filter(solution => solution.stream === stream).map(solution => ({ solution, addresses: [] }))
+      : plan.categories[stream];
+    return `<h4>${stream === 'use' ? 'Reduce water use' : 'Change water source'}</h4><ul>${items.map(item => {
+      const solution = item.solution;
+      const addresses = item.addresses.length
+        ? ` — addresses: ${item.addresses.map(address => address.label).join(', ')}`
+        : ' — general good practice';
+      return `<li>${escapeHtml(solution.title)}${escapeHtml(addresses)}</li>`;
+    }).join('')}</ul>`;
+  }).join('');
+  return `<section class="print-suggestions"><h3>Top suggestions</h3>${grouped}</section>`;
+}
+
+function downloadCsv(filename, contents) {
+  const blob = new Blob([contents], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.hidden = true;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 async function renderReport(st) {
   const answers = st.answers || {};
   const region = st.region || {};
@@ -419,43 +534,54 @@ async function renderReport(st) {
     }
   }
   const checks = runChecks(answers, region, data, climate);
-  const usedPlaceholders = [...new Set(checks.flatMap(item => item.placeholdersUsed))].sort();
-  const assumptions = [
-    ...usedPlaceholders.map(path => `${path}: placeholder parameter`),
-    checks.some(item => item.estimated) ? 'One or more inputs were estimated; see the relevant check.' : null,
-    Number.isFinite(region.stationDistanceKm) && region.stationDistanceKm > stationDistanceWarningKm
-      ? `Station is beyond the ${stationDistanceWarningKm} km warning distance; model-based checks are estimated.`
-      : null,
-    'useBands are a team design choice to confirm with WaterBank and the NGF.'
-  ].filter(Boolean);
-  body.replaceChildren();
-  body.appendChild(renderWarningBanner({
-    title: 'Model assumptions and placeholders',
-    message: 'The report compares course use with modelled demand; listed assumptions and placeholders affect how results should be interpreted.',
-    items: assumptions
-  }));
-  if (climateError) {
-    const errorNote = document.createElement('p');
-    errorNote.className = 'say na';
-    errorNote.setAttribute('role', 'alert');
-    errorNote.textContent = `Climate data could not be loaded: ${climateError.message}`;
-    body.appendChild(errorNote);
-  }
+  const totalUse = checks.find(item => item.id === 'totalUse');
+  const surfaceUse = checks.find(item => item.id === 'surfaceUse');
+  const storage = checks.find(item => item.id === 'storage');
   const flaggedChecks = checks.filter(flagged);
   const assessed = checks.filter(item => item.status !== 'notAssessed');
   const station = data.stations.stations[String(region.station)];
   const stationName = station?.name ?? climate?._meta?.stationName ?? (region.station ? `KNMI station ${region.station}` : null);
+  const activeFlags = new Set(checks.flatMap(item => item.flags));
+  const suggestionPlan = buildSuggestionPlan(activeFlags, solutions, weights.suggestions, weights.suggestionFlagLabels);
   const jumpLinks = flaggedChecks.map(item => `<button data-go="f-${escapeHtml(item.id)}">${escapeHtml(item.title)}</button>`).join('');
-  body.insertAdjacentHTML('beforeend', `
-    <div class="rhead"><h2>Situation <em>report</em></h2><div class="rmeta">Course in<strong>${escapeHtml(region.name)}</strong>${stationName ? `${escapeHtml(stationName)}${Number.isFinite(region.stationDistanceKm) ? `, ${formatNumber(region.stationDistanceKm)} km away` : ''}<br>` : 'No KNMI station assigned<br>'}${new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' })}</div></div>
-    <div class="rsum"><div><b>${assessed.length}</b><span>checks assessed</span></div><div class="hot"><b>${flaggedChecks.length}</b><span>above the selected-need bands</span></div><div><b>${checks.length - assessed.length}</b><span>not assessed, with reasons</span></div>${jumpLinks ? `<div><span>Jump to</span><div class="chips">${jumpLinks}</div></div>` : ''}</div>
-    ${generalReport(checks, region, climate)}
-    ${checks.map((item, index) => `<article class="f ${flagged(item) ? 'flag' : ''}" id="f-${escapeHtml(item.id)}"><span class="fnum">${String(index + 1).padStart(2, '0')}</span><div class="fl"><h4>${escapeHtml(item.title)}</h4><p class="rule">${escapeHtml(item.explanation)}</p></div><div class="fr"><span class="tag ${flagged(item) ? 'bad' : ''}">${item.status === 'notAssessed' ? 'Not assessed' : item.status === 'info' ? 'Context' : item.status === 'wellAbove' ? 'Well above' : item.status === 'above' ? 'Above' : 'On target'}</span>${checkDetails(item)}</div></article>`).join('')}
-    <div class="rfoot"><button class="btn ghost" id="rEdit">Edit your answers</button><button class="btn ghost" id="rPrint">Print or save as PDF</button><button class="btn" id="rNext">See suggestions</button></div>`);
+  const validClimateDays = climate?.days?.filter(day => Number.isFinite(day.P_mm) && Number.isFinite(day.ETref_mm)) ?? [];
+  const latestYear = validClimateDays.length
+    ? Math.max(...validClimateDays.map(day => Number(day.date.slice(0, 4))))
+    : null;
+  const deficits = latestYear === null
+    ? []
+    : droughtFrequency(validClimateDays, parameters.droughtThresholdMm, latestYear, parameters.season).years;
+  const resultRows = buildResultsRows(
+    totalUse?.annualResults ?? [],
+    deficits,
+    answers.fairwayPractice?.answer ?? answers.fairwayPractice
+  );
+  body.innerHTML = `
+    <div class="rhead"><h2>Situation <em>report</em></h2><div class="rmeta">Course in<strong>${escapeHtml(region.name)}</strong>Postcode ${escapeHtml(region.postcode || region.pc4 || 'not available')}<br>${stationName ? `${escapeHtml(stationName)}${Number.isFinite(region.stationDistanceKm) ? `, ${formatNumber(region.stationDistanceKm)} km away` : ''}<br>` : 'No KNMI station assigned<br>'}${new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' })}<br>Parameter version ${escapeHtml(parameters._meta.version)}</div></div>
+    ${renderReportHeadline(totalUse)}
+    ${renderDryYearChart(totalUse, surfaceUse)}
+    ${renderStorageSummary(storage)}
+    ${printSuggestionSummary(suggestionPlan)}
+    ${climateError ? `<p class="say na" role="alert">Climate data could not be loaded: ${escapeHtml(climateError.message)}</p>` : ''}
+    <section class="report-detailed" aria-labelledby="report-checks-title">
+      <div class="rsum"><div><b>${assessed.length}</b><span>checks assessed</span></div><div class="hot"><b>${flaggedChecks.length}</b><span>above the selected-need bands</span></div><div><b>${checks.length - assessed.length}</b><span>not assessed, with reasons</span></div>${jumpLinks ? `<div><span>Jump to</span><div class="chips">${jumpLinks}</div></div>` : ''}</div>
+      ${generalReport(checks, region, climate)}
+      <h3 id="report-checks-title" class="report-checks-title">Detailed checks</h3>
+      ${checks.map((item, index) => `<article class="f ${flagged(item) ? 'flag' : ''}" id="f-${escapeHtml(item.id)}"><span class="fnum">${String(index + 1).padStart(2, '0')}</span><div class="fl"><h4>${escapeHtml(item.title)}</h4><p class="rule">${escapeHtml(item.explanation)}</p></div><div class="fr"><span class="tag ${flagged(item) ? 'bad' : ''}">${item.status === 'notAssessed' ? 'Not assessed' : item.status === 'info' ? 'Context' : item.status === 'wellAbove' ? 'Well above' : item.status === 'above' ? 'Above' : 'On target'}</span>${checkDetails(item)}</div></article>`).join('')}
+    </section>
+    ${renderReportData(checks, region, totalUse, answers)}
+    <div class="report-actions"><button class="btn ghost" id="rEdit">Edit your answers</button><button class="btn ghost" id="rPrint">Print or save as PDF</button><button class="btn ghost" id="exportInputs">Export inputs.csv</button><button class="btn ghost" id="exportResults">Export results_by_year.csv</button><button class="btn ghost" id="exportParameters">Export parameters.csv</button><button class="btn" id="rNext">See suggestions</button></div>`;
   $('rEdit').onclick = () => WW.go('quiz');
   $('rPrint').onclick = () => window.print();
   $('rNext').onclick = () => { const next = WW.next(); if (next) WW.go(next.id); };
+  $('exportInputs').onclick = () => downloadCsv('inputs.csv', buildInputsCsv(questions, answers));
+  $('exportResults').onclick = () => downloadCsv('results_by_year.csv', buildResultsByYearCsv(resultRows));
+  $('exportParameters').onclick = () => downloadCsv('parameters.csv', buildParametersCsv(parameters, data.meta.sources));
   document.querySelectorAll('[data-go]').forEach(button => button.onclick = () => $(button.dataset.go).scrollIntoView({ behavior:'smooth', block:'start' }));
+  document.querySelectorAll('[data-go-question]').forEach(button => button.onclick = () => {
+    WW.go('quiz');
+    $('qform').querySelector(`[data-id="${button.dataset.goQuestion}"]`)?.scrollIntoView({ behavior:'smooth', block:'center' });
+  });
 }
 
 const SOL = solutions;
@@ -464,9 +590,6 @@ const SOL = solutions;
 const NGF = weights.ngfGuideUrl;
 const CH = weights.suggestionChapters;
 const FLAGTXT = weights.suggestionFlagLabels;
-// How strongly each solution addresses each flag (0 = not at all, 3 = directly)
-// Age is contextual only; the model does not raise an age signal.
-const WGT = weights.legacySuggestions;
 const host = u => { try { return new URL(u).hostname.replace(/^www\./,''); } catch(e){ return 'link'; } };
 const ngfLink = n => `<a href="${NGF}/${n}" target="_blank" rel="noopener">chapter ${n}, ${CH[n].en}</a>`;
 function solBody(x){
@@ -486,39 +609,57 @@ async function renderSuggestions(st){
   }
   const checks=runChecks(answers,region,data,climate);
   const activeFlags=new Set(checks.flatMap(item=>item.flags));
-  const on={
-    usage:activeFlags.has('usage'),
-    distG:activeFlags.has('distG'),distT:activeFlags.has('distT'),distF:activeFlags.has('distF'),distO:activeFlags.has('distO'),
-    srcD:activeFlags.has('srcD'),srcS:activeFlags.has('srcS'),noBuf:activeFlags.has('noBuf'),
-    day:activeFlags.has('day'),smart:activeFlags.has('smart'),age:activeFlags.has('age'),over:activeFlags.has('over'),
-    noTrack:activeFlags.has('noTrack'),altNo:activeFlags.has('altNo')
-  };
-  const SRCK=['srcD','srcS','noBuf'], MODK=['altNo','noTrack'];
-  const nAns=['noBuf','day','over','noTrack'].filter(key=>on[key]).length;
-  const active=Object.keys(on).filter(key=>on[key]);
+  const plan=buildSuggestionPlan(activeFlags,SOL,weights.suggestions,FLAGTXT);
   const nFlag=activeFlags.size;
-  const ignoredFlags=new Set(['spph','spray']);
-  const score=solution=>Object.entries(WGT[solution.id]).filter(([key])=>!ignoredFlags.has(key)).reduce((sum,[key,weight])=>sum+(on[key]?weight:0),0);
-  const why=solution=>Object.keys(WGT[solution.id]).filter(key=>!ignoredFlags.has(key)&&on[key]).map(key=>FLAGTXT[key]);
-  const pick=stream=>SOL.filter(solution=>solution.stream===stream).map(solution=>({x:solution,sc:score(solution)})).filter(item=>item.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,1);
-  let useP=active.some(key=>![...SRCK,...MODK].includes(key))?pick('use'):[];
-  let srcP=(on.srcD||on.srcS||on.noBuf||on.over)?pick('source'):[];
-  const nothing=!useP.length&&!srcP.length;
-  if(nothing){ useP=[{x:SOL.find(solution=>solution.id==='u4'),sc:0,fb:1}]; srcP=[{x:SOL.find(solution=>solution.id==='s4'),sc:0,fb:1}]; }
-  const recIds=new Set([...useP,...srcP].map(item=>item.x.id));
-  const order=[4,2,5,3], chap=order.map((n,i)=>({n,i,hit:CH[n].flags.filter(key=>on[key])})).sort((a,b)=>b.hit.length-a.hit.length||a.i-b.i);
-  const card=item=>`<article class="sc"><span class="stag">${streamName(item.x)}</span><h4>${item.x.title}</h4><p class="why">${item.fb?'A simple, low-cost way to keep improving.':'Addresses: '+why(item.x).join(', ')+'.'}</p>${solBody(item.x)}</article>`;
-  const group=(title,note,items,empty)=>`<div class="grp"><h4>${title}</h4>`+(items.length?`<p class="fine">${note}</p><div class="cards">${items.map(card).join('')}</div>`:`<p class="fine">${empty}</p>`)+`</div>`;
+  const unassessed=checks.filter(item=>item.status==='notAssessed').length;
+  const categoryItems=stream=>plan.fallback
+    ? plan.generalPractices.filter(solution=>solution.stream===stream).map(solution=>({solution,general:true,addresses:[]}))
+    : plan.categories[stream];
+  const recIds=new Set([
+    ...plan.categories.use.map(item=>item.solution.id),
+    ...plan.categories.source.map(item=>item.solution.id),
+    ...plan.generalPractices.map(solution=>solution.id)
+  ]);
+  const order=[4,2,5,3], chap=order.map((n,i)=>({
+    n,i,hit:CH[n].flags.filter(key=>activeFlags.has(key))
+  })).sort((a,b)=>b.hit.length-a.hit.length||a.i-b.i);
+  const card=item=>{
+    const solution=item.solution;
+    const why=item.general
+      ? 'General good practice; not a recommendation.'
+      : `Flag-match score: ${item.score}. Addresses: ${item.addresses.map(address=>`${address.label}${address.weight===null?' (weight pending)':''}`).join(', ')}.`;
+    return `<article class="sc"><span class="stag">${streamName(solution)}</span><h4>${escapeHtml(solution.title)}</h4><p class="why">${escapeHtml(why)}</p>${solBody(solution)}</article>`;
+  };
+  const group=(title,stream,note)=>`<div class="grp"><h4>${title}</h4>`+(categoryItems(stream).length
+    ? `<p class="fine">${note}</p><div class="cards">${categoryItems(stream).map(card).join('')}</div>`
+    : '<p class="fine">No weighted suggestion for this category yet.</p>')+`</div>`;
+  const openWeights=plan.openWeightDecisions.length
+    ? `<section class="open-weight-decisions"><h4>Open suggestion-weight decisions</h4><ul>${plan.openWeightDecisions.map(decision=>`<li>${escapeHtml(decision.label)}: weight to be agreed. Plausibly related solutions: ${decision.solutions.map(solution=>escapeHtml(solution.title)).join(', ')}.</li>`).join('')}</ul></section>`
+    : '';
+  const sourceAssessment=rankSources(data.sources,weights);
+  const sourceAssessmentMarkup=sourceAssessment.available
+    ? `<p class="say">Ranking uses agreed values. Under ±25% changes to one criterion weight at a time, ${sourceAssessment.sensitivity.topSourceMayChange?'the top source can change':'the top source remains stable'}.</p><ol class="source-ranking">${sourceAssessment.ranking.map(item=>`<li><strong>${escapeHtml(item.label)}</strong><span>${item.score.toFixed(3)}</span></li>`).join('')}</ol>`
+    : `<p class="say">${escapeHtml(sourceAssessment.reason)}</p>`;
+  const sourceCriteria=`<ul>${sourceAssessment.criteria.map(criterion=>`<li>${escapeHtml(criterion.label)}</li>`).join('')}</ul>`;
+  const sourceList=`<ul>${sourceAssessment.sources.map(source=>`<li>${escapeHtml(source.label)}</li>`).join('')}</ul>`;
+  const intro=plan.fallback
+    ? `${escapeHtml(plan.fallbackLabel)}${unassessed?` ${unassessed} check${unassessed===1?' was':'s were'} not assessed, so these do not rule out other issues`:''}.`
+    : `Your checks and questionnaire answers raise <strong>${nFlag} relevant signal${nFlag===1?'':'s'}</strong>.`;
+  const recommendationNote=plan.fallback
+    ? 'General starting points only; these are not recommendations.'
+    : 'Top weighted matches for active flags.';
   const station=data.stations.stations[String(region.station)];
   $('sugBody').innerHTML=`
    <div class="rhead"><h2>Suggested <em>next moves</em></h2><div class="rmeta">For a course in<strong>${escapeHtml(region.name)}</strong>${station?`${escapeHtml(station.name)}${Number.isFinite(region.stationDistanceKm)?`, ${formatNumber(region.stationDistanceKm)} km away`:''}<br>`:''}${nFlag} relevant signal${nFlag===1?'':'s'}</div></div>
    ${climateError?`<p class="say na" role="alert">Climate data could not be loaded: ${escapeHtml(climateError.message)}. Model-based flags are not assessed.</p>`:''}
-   <p class="sintro">${nothing?'No recommendation flags were raised, so these are ways to keep improving.':`Your checks and questionnaire answers raise <strong>${nFlag} relevant signal${nFlag===1?'':'s'}</strong>${nAns?`, including <strong>${nAns} additional context signal${nAns===1?'':'s'}</strong>`:''}.`} Every suggestion below points back to the NGF guide <a class="lnk" style="color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px" href="${NGF}" target="_blank" rel="noopener"><em>Duurzaam waterbeheer, een handreiking</em></a>, followed by solutions from the database that match what was flagged.</p>
+   <p class="sintro">${intro} Suggestions also point back to the NGF guide <a class="lnk" style="color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px" href="${NGF}" target="_blank" rel="noopener"><em>Duurzaam waterbeheer, een handreiking</em></a>.</p>
    <div class="sh"><h3>Where to read in the NGF guide</h3><p>Four parts of the guide, with the ones that match your flags first.</p></div>`
-   +chap.map(chapter=>{const meta=CH[chapter.n]; return `<div class="ch5 ${chapter.hit.length?'on':''}"><span class="cn">${chapter.n}</span><div><h4>${meta.en}</h4><p class="nl">${meta.nl}</p><p class="fine">${meta.sub}</p></div><div>${chapter.hit.length?`<span class="tag bad">Start here</span><p>Relevant because of: ${chapter.hit.map(key=>FLAGTXT[key]).join(', ')}.</p>`:'<span class="tag">Nothing flagged here</span><p class="fine">Still worth reading for context.</p>'}<a class="lnk" href="${NGF}/${chapter.n}" target="_blank" rel="noopener">Read chapter ${chapter.n} of the guide</a></div></div>`}).join('')
-   +`<div class="sh"><h3>Recommended solutions</h3><p>The single most applicable solution from each category of the database below, matched to what was flagged in the report and to your questionnaire answers, such as having no water storage buffers.</p></div>`
-   +group('Reduce water usage','For the modelled use points in your report.',useP,'Nothing in your report calls for a reduction in usage right now.')
-   +group('Change water source','For the water-source points in your report.',srcP,'Your water sources are not flagged for a change. All options remain in the database below.')
+   +chap.map(chapter=>{const meta=CH[chapter.n]; return `<div class="ch5 ${chapter.hit.length?'on':''}"><span class="cn">${chapter.n}</span><div><h4>${escapeHtml(meta.en)}</h4><p class="nl">${escapeHtml(meta.nl)}</p><p class="fine">${escapeHtml(meta.sub)}</p></div><div>${chapter.hit.length?`<span class="tag bad">Start here</span><p>Relevant because of: ${chapter.hit.map(key=>escapeHtml(FLAGTXT[key]??key)).join(', ')}.</p>`:'<span class="tag">Nothing flagged here</span><p class="fine">Still worth reading for context.</p>'}<a class="lnk" href="${NGF}/${chapter.n}" target="_blank" rel="noopener">Read chapter ${chapter.n} of the guide</a></div></div>`}).join('')
+   +`<div class="sh"><h3>Suggested solutions</h3><p>Up to the top three per category, ranked by configured weights for active flags.</p></div>`
+   +group('Reduce water usage','use',recommendationNote)
+   +group('Change water source','source',recommendationNote)
+   +openWeights
+   +`<section class="source-assessment"><div class="sh"><h3>Water-source ranking</h3><p>Multi-criteria assessment (MCDA)</p></div>${sourceAssessmentMarkup}<div class="source-reference-lists"><div><h4>Criteria</h4>${sourceCriteria}</div><div><h4>Water sources</h4>${sourceList}</div></div></section>`
    +`<div class="sh"><h3>Solution database</h3><p>The full list, in two categories. Open any one for benefits, challenges, costs and examples.</p></div>
      <button class="btn ghost" id="dbToggle" aria-expanded="false" aria-controls="dbWrap" style="margin-top:22px">Show the full solution database</button>
      <div id="dbWrap" hidden><div class="tabs" role="group" aria-label="Filter solutions"><button class="on" data-f="all">All ${SOL.length}</button><button data-f="use">Reduce water usage</button><button data-f="source">Change water source</button></div>

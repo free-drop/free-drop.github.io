@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { nearestStation, searchAddresses, searchAddressesOrKeepPostcode } from '../js/data/location.js';
+import { evaluateStationEligibility } from '../js/data/stationEligibility.js';
 
 test('PDOK address search returns at most five address suggestions with postcode coordinates', async () => {
   let requestUrl;
@@ -58,11 +59,39 @@ test('address-search timeouts preserve the resolved postcode fallback', async ()
 });
 
 test('nearest station uses eligible station summaries and haversine distance', () => {
+  const years = Array.from({ length: 20 }, (_, index) => 2007 + index);
+  const parameters = {
+    stationMinSeasons: { value: 20 },
+    stationMaxGapSeasons: { value: 2 }
+  };
   const match = nearestStation(53.217, 6.57, {
-    260: { name: 'De Bilt', lat: 52.1, lon: 5.18 },
-    290: { name: 'Twenthe Airport', lat: 52.274, lon: 6.891 },
-    999: { name: 'Groningen Synthetic', lat: 53.22, lon: 6.57 }
-  });
+    _meta: { latestDataSeason: 2026 },
+    stations: {
+      260: { name: 'De Bilt', lat: 52.1, lon: 5.18, years },
+      290: { name: 'Twenthe Airport', lat: 52.274, lon: 6.891, years },
+      998: { name: 'Closed nearby station', lat: 53.216, lon: 6.57, years: Array.from({ length: 20 }, (_, index) => 2004 + index) },
+      999: { name: 'Groningen Synthetic', lat: 53.22, lon: 6.57, years }
+    }
+  }, parameters);
   assert.equal(match.station, '999');
   assert.ok(match.distanceKm < 1);
+});
+
+test('shared station eligibility identifies incomplete, short, closed, and eligible records', () => {
+  const completeSeasons = (start, count) => Object.fromEntries(
+    Array.from({ length: count }, (_, index) => [String(start + index), { complete: true }])
+  );
+  const incompleteSeasons = Object.fromEntries(
+    [2025, 2026].map(year => [String(year), { complete: false }])
+  );
+  const results = {
+    incomplete: evaluateStationEligibility(incompleteSeasons, 2026, 20, 2),
+    tooFew: evaluateStationEligibility(completeSeasons(2024, 3), 2026, 20, 2),
+    closed: evaluateStationEligibility(completeSeasons(2004, 20), 2026, 20, 2),
+    eligible: evaluateStationEligibility(completeSeasons(2007, 20), 2026, 20, 2)
+  };
+  assert.ok(results.incomplete.reasons.includes('incomplete'));
+  assert.deepEqual(results.tooFew.reasons, ['too few seasons']);
+  assert.deepEqual(results.closed.reasons, ['closed']);
+  assert.deepEqual(results.eligible.reasons, []);
 });

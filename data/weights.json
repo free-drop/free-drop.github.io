@@ -244,6 +244,10 @@
       "altNo": {
         "weight": 1,
         "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "lowSelfSufficiency": {
+        "weight": null,
+        "rationale": "TODO(team): weight to be set with WaterBank and the NGF"
       }
     },
     "s4": {
@@ -324,6 +328,10 @@
       "day": {
         "weight": 1,
         "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "noTrack": {
+        "weight": null,
+        "rationale": "TODO(team): weight to be set with WaterBank and the NGF"
       }
     },
     "u8": {
@@ -408,6 +416,10 @@
       "altNo": {
         "weight": 1,
         "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "lowSelfSufficiency": {
+        "weight": null,
+        "rationale": "TODO(team): weight to be set with WaterBank and the NGF"
       }
     },
     "s9": {
@@ -488,6 +500,10 @@
       "spray": {
         "weight": 1,
         "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "noTrack": {
+        "weight": null,
+        "rationale": "TODO(team): weight to be set with WaterBank and the NGF"
       }
     },
     "s10": {
@@ -506,6 +522,10 @@
       "over": {
         "weight": 2,
         "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "lowSelfSufficiency": {
+        "weight": null,
+        "rationale": "TODO(team): weight to be set with WaterBank and the NGF"
       }
     },
     "s11": {
@@ -528,6 +548,10 @@
       "over": {
         "weight": 1,
         "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "lowSelfSufficiency": {
+        "weight": null,
+        "rationale": "TODO(team): weight to be set with WaterBank and the NGF"
       }
     },
     "s12": {
@@ -550,6 +574,10 @@
       "over": {
         "weight": 1,
         "rationale": "TODO(team): confirm legacy prototype score and rationale"
+      },
+      "lowSelfSufficiency": {
+        "weight": null,
+        "rationale": "TODO(team): weight to be set with WaterBank and the NGF"
       }
     }
   },
@@ -757,7 +785,8 @@
       "flags": [
         "srcD",
         "srcS",
-        "noBuf"
+        "noBuf",
+        "lowSelfSufficiency"
       ]
     }
   },
@@ -774,6 +803,7 @@
     "over": "consumption above the amount you are allowed to extract",
     "altNo": "infrastructure that can’t take alternative water sources",
     "noTrack": "no system for tracking water usage",
+    "lowSelfSufficiency": "low pond self-sufficiency in a 1-in-10 dry year",
     "distO": "water used for miscellaneous purposes",
     "smart": "no data-driven irrigation",
     "srcD": "drinking water in use",

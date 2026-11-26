@@ -352,6 +352,24 @@
     "status": "assumption",
     "note": "Team design choice: beyond this distance the nearest KNMI station may not represent local rainfall well. Single-day rainfall varies strongly over tens of km; seasonal totals less so."
   },
+  "stationMinSeasons": {
+    "value": 20,
+    "unit": "complete seasons",
+    "low": 20,
+    "high": 20,
+    "source": null,
+    "status": "assumption",
+    "note": "Team design choice: a 1-in-10 dry year (P90) needs a long record; 20 complete seasons is the minimum. Climate normals use 30 years (WMO); 20 keeps stations opened in the 2000s."
+  },
+  "stationMaxGapSeasons": {
+    "value": 2,
+    "unit": "seasons",
+    "low": 2,
+    "high": 2,
+    "source": null,
+    "status": "assumption",
+    "note": "Team design choice: the station's latest complete season must be no more than 2 seasons before the latest season in the data, so closed stations are not used."
+  },
   "useBands": {
     "onTargetMax": {
       "value": 1.0,

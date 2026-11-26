@@ -3,7 +3,7 @@
     "version": "0.1.0",
     "built": "2026-11-26",
     "sources": [],
-    "notes": "Nearest-station assignments use stations with at least 95% April-October completeness.",
+    "notes": "Nearest-station assignments use stations with at least 20 complete seasons and a latest complete season within 2 seasons of the latest data season.",
     "soilEstimate": false
   },
   "pc4": {
@@ -1151,111 +1151,111 @@
       "lat": 52.224,
       "lon": 5.175,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 12.44
+      "stationDistanceKm": 13.79
     },
     "1212": {
       "lat": 52.217,
       "lon": 5.196,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 11.04
+      "stationDistanceKm": 13.06
     },
     "1213": {
       "lat": 52.212,
       "lon": 5.18,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 11.15
+      "stationDistanceKm": 12.45
     },
     "1214": {
       "lat": 52.214,
       "lon": 5.169,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 11.77
+      "stationDistanceKm": 12.7
     },
     "1215": {
       "lat": 52.214,
       "lon": 5.157,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 12.28
+      "stationDistanceKm": 12.77
     },
     "1216": {
       "lat": 52.218,
       "lon": 5.142,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 13.3
+      "stationDistanceKm": 13.37
     },
     "1217": {
       "lat": 52.23,
       "lon": 5.163,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 13.45
+      "stationDistanceKm": 14.5
     },
     "1218": {
       "lat": 52.271,
       "lon": 5.137,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 18.25
+      "stationDistanceKm": 19.24
     },
     "1221": {
       "lat": 52.228,
       "lon": 5.187,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 12.41
+      "stationDistanceKm": 14.24
     },
     "1222": {
       "lat": 52.239,
       "lon": 5.182,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 13.65
+      "stationDistanceKm": 15.46
     },
     "1223": {
       "lat": 52.228,
       "lon": 5.198,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 12.07
+      "stationDistanceKm": 14.29
     },
     "1231": {
       "lat": 52.2,
@@ -1281,131 +1281,131 @@
       "lat": 52.24,
       "lon": 5.123,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 15.99
+      "stationDistanceKm": 16.05
     },
     "1244": {
       "lat": 52.261,
       "lon": 5.106,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 18.53
+      "stationDistanceKm": 18.6
     },
     "1251": {
       "lat": 52.254,
       "lon": 5.228,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 14.14
+      "stationDistanceKm": 17.43
     },
     "1252": {
       "lat": 52.246,
       "lon": 5.235,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 13.17
+      "stationDistanceKm": 16.66
     },
     "1261": {
       "lat": 52.281,
       "lon": 5.259,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 16.82
+      "stationDistanceKm": 20.83
     },
     "1262": {
       "lat": 52.294,
       "lon": 5.284,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 18.25
+      "stationDistanceKm": 22.71
     },
     "1271": {
       "lat": 52.3,
       "lon": 5.238,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 19.06
+      "stationDistanceKm": 22.59
     },
     "1272": {
       "lat": 52.292,
       "lon": 5.222,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 18.36
+      "stationDistanceKm": 21.54
     },
     "1273": {
       "lat": 52.301,
       "lon": 5.258,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 19.05
+      "stationDistanceKm": 22.97
     },
     "1274": {
       "lat": 52.299,
       "lon": 5.27,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 18.79
+      "stationDistanceKm": 22.96
     },
     "1275": {
       "lat": 52.291,
       "lon": 5.263,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 17.92
+      "stationDistanceKm": 21.98
     },
     "1276": {
       "lat": 52.293,
       "lon": 5.25,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 18.2
+      "stationDistanceKm": 21.98
     },
     "1277": {
       "lat": 52.297,
       "lon": 5.28,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 18.57
+      "stationDistanceKm": 22.94
     },
     "1309": {
       "lat": 52.399,
@@ -1521,11 +1521,11 @@
       "lat": 52.348,
       "lon": 5.181,
       "waterschap": 5,
-      "station": "265",
+      "station": "269",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 25.05
+      "stationDistanceKm": 26.05
     },
     "1323": {
       "lat": 52.366,
@@ -1721,31 +1721,31 @@
       "lat": 52.344,
       "lon": 5.214,
       "waterschap": 5,
-      "station": "265",
+      "station": "269",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 24.14
+      "stationDistanceKm": 24.32
     },
     "1353": {
       "lat": 52.337,
       "lon": 5.209,
       "waterschap": 5,
-      "station": "265",
+      "station": "269",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 23.44
+      "stationDistanceKm": 25.03
     },
     "1354": {
       "lat": 52.338,
       "lon": 5.219,
       "waterschap": 5,
-      "station": "265",
+      "station": "269",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 23.43
+      "stationDistanceKm": 24.39
     },
     "1355": {
       "lat": 52.344,
@@ -1771,11 +1771,11 @@
       "lat": 52.334,
       "lon": 5.23,
       "waterschap": 5,
-      "station": "265",
+      "station": "269",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 22.88
+      "stationDistanceKm": 24.03
     },
     "1358": {
       "lat": 52.333,
@@ -1791,11 +1791,11 @@
       "lat": 52.341,
       "lon": 5.196,
       "waterschap": 5,
-      "station": "265",
+      "station": "269",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 24.06
+      "stationDistanceKm": 25.54
     },
     "1361": {
       "lat": 52.342,
@@ -1941,81 +1941,81 @@
       "lat": 52.278,
       "lon": 5.17,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 17.92
+      "stationDistanceKm": 19.8
     },
     "1402": {
       "lat": 52.272,
       "lon": 5.174,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 17.2
+      "stationDistanceKm": 19.13
     },
     "1403": {
       "lat": 52.267,
       "lon": 5.18,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 16.53
+      "stationDistanceKm": 18.57
     },
     "1404": {
       "lat": 52.276,
       "lon": 5.162,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 17.94
+      "stationDistanceKm": 19.61
     },
     "1405": {
       "lat": 52.277,
       "lon": 5.152,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 18.34
+      "stationDistanceKm": 19.77
     },
     "1406": {
       "lat": 52.27,
       "lon": 5.155,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 17.55
+      "stationDistanceKm": 18.98
     },
     "1411": {
       "lat": 52.297,
       "lon": 5.158,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 20.18
+      "stationDistanceKm": 21.96
     },
     "1412": {
       "lat": 52.285,
       "lon": 5.156,
       "waterschap": 7,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 19.02
+      "stationDistanceKm": 20.64
     },
     "1421": {
       "lat": 52.239,
@@ -5191,91 +5191,91 @@
       "lat": 52.233,
       "lon": 4.593,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 13.07
+      "stationDistanceKm": 16.4
     },
     "2158": {
       "lat": 52.221,
       "lon": 4.56,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 10.46
+      "stationDistanceKm": 19.01
     },
     "2159": {
       "lat": 52.213,
       "lon": 4.561,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 10.08
+      "stationDistanceKm": 19.47
     },
     "2161": {
       "lat": 52.257,
       "lon": 4.556,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 12.85
+      "stationDistanceKm": 17.3
     },
     "2162": {
       "lat": 52.246,
       "lon": 4.559,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 12.12
+      "stationDistanceKm": 17.64
     },
     "2163": {
       "lat": 52.266,
       "lon": 4.561,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 13.83
+      "stationDistanceKm": 16.61
     },
     "2165": {
       "lat": 52.256,
       "lon": 4.574,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 13.62
+      "stationDistanceKm": 16.23
     },
     "2171": {
       "lat": 52.224,
       "lon": 4.517,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 8.36
+      "stationDistanceKm": 21.31
     },
     "2172": {
       "lat": 52.223,
       "lon": 4.527,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 8.78
+      "stationDistanceKm": 20.78
     },
     "2181": {
       "lat": 52.295,
@@ -5301,411 +5301,411 @@
       "lat": 52.302,
       "lon": 4.544,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 16.51
+      "stationDistanceKm": 16.82
     },
     "2201": {
       "lat": 52.232,
       "lon": 4.444,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 6.85
+      "stationDistanceKm": 25.41
     },
     "2202": {
       "lat": 52.245,
       "lon": 4.435,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 8.24
+      "stationDistanceKm": 25.48
     },
     "2203": {
       "lat": 52.241,
       "lon": 4.452,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 7.93
+      "stationDistanceKm": 24.54
     },
     "2204": {
       "lat": 52.272,
       "lon": 4.475,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 11.64
+      "stationDistanceKm": 22.02
     },
     "2211": {
       "lat": 52.261,
       "lon": 4.495,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 10.94
+      "stationDistanceKm": 21.04
     },
     "2212": {
       "lat": 52.269,
       "lon": 4.49,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 11.64
+      "stationDistanceKm": 21.12
     },
     "2215": {
       "lat": 52.225,
       "lon": 4.489,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 7.23
+      "stationDistanceKm": 22.94
     },
     "2216": {
       "lat": 52.23,
       "lon": 4.49,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 7.73
+      "stationDistanceKm": 22.64
     },
     "2221": {
       "lat": 52.209,
       "lon": 4.42,
       "waterschap": 8,
-      "station": "210",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 4.28
+      "stationDistanceKm": 27.53
     },
     "2222": {
       "lat": 52.202,
       "lon": 4.433,
       "waterschap": 8,
-      "station": "210",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 3.45
+      "stationDistanceKm": 26.7
     },
     "2223": {
       "lat": 52.191,
       "lon": 4.423,
       "waterschap": 8,
-      "station": "210",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 2.27
+      "stationDistanceKm": 25.52
     },
     "2224": {
       "lat": 52.198,
       "lon": 4.414,
       "waterschap": 8,
-      "station": "210",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 3.19
+      "stationDistanceKm": 26.34
     },
     "2225": {
       "lat": 52.203,
       "lon": 4.399,
       "waterschap": 8,
-      "station": "210",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 4.14
+      "stationDistanceKm": 27.0
     },
     "2231": {
       "lat": 52.191,
       "lon": 4.441,
       "waterschap": 8,
-      "station": "210",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 2.35
+      "stationDistanceKm": 25.47
     },
     "2232": {
       "lat": 52.194,
       "lon": 4.451,
       "waterschap": 8,
-      "station": "210",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 2.93
+      "stationDistanceKm": 25.8
     },
     "2235": {
       "lat": 52.178,
       "lon": 4.437,
       "waterschap": 8,
-      "station": "210",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 0.91
+      "stationDistanceKm": 24.03
     },
     "2236": {
       "lat": 52.173,
       "lon": 4.415,
       "waterschap": 8,
-      "station": "210",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 1.05
+      "stationDistanceKm": 23.56
     },
     "2241": {
       "lat": 52.148,
       "lon": 4.409,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 2.06
+      "stationDistanceKm": 20.84
     },
     "2242": {
       "lat": 52.145,
       "lon": 4.395,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 2.9
+      "stationDistanceKm": 20.66
     },
     "2243": {
       "lat": 52.126,
       "lon": 4.373,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 4.68
+      "stationDistanceKm": 18.93
     },
     "2244": {
       "lat": 52.112,
       "lon": 4.354,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 6.52
+      "stationDistanceKm": 17.85
     },
     "2245": {
       "lat": 52.116,
       "lon": 4.379,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 4.84
+      "stationDistanceKm": 17.74
     },
     "2251": {
       "lat": 52.124,
       "lon": 4.452,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 2.15
+      "stationDistanceKm": 18.02
     },
     "2252": {
       "lat": 52.125,
       "lon": 4.439,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 1.78
+      "stationDistanceKm": 18.13
     },
     "2253": {
       "lat": 52.14,
       "lon": 4.458,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 1.44
+      "stationDistanceKm": 19.81
     },
     "2254": {
       "lat": 52.129,
       "lon": 4.436,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 1.34
+      "stationDistanceKm": 18.58
     },
     "2261": {
       "lat": 52.097,
       "lon": 4.389,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 5.89
+      "stationDistanceKm": 15.53
     },
     "2262": {
       "lat": 52.091,
       "lon": 4.388,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 6.49
+      "stationDistanceKm": 14.9
     },
     "2263": {
       "lat": 52.097,
       "lon": 4.4,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 5.51
+      "stationDistanceKm": 15.35
     },
     "2264": {
       "lat": 52.089,
       "lon": 4.397,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 6.39
+      "stationDistanceKm": 14.53
     },
     "2265": {
       "lat": 52.084,
       "lon": 4.399,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 6.85
+      "stationDistanceKm": 13.96
     },
     "2266": {
       "lat": 52.084,
       "lon": 4.42,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 6.44
+      "stationDistanceKm": 13.69
     },
     "2267": {
       "lat": 52.059,
       "lon": 4.357,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 10.63
+      "stationDistanceKm": 12.42
     },
     "2271": {
       "lat": 52.072,
       "lon": 4.369,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 8.97
+      "stationDistanceKm": 13.35
     },
     "2272": {
       "lat": 52.085,
       "lon": 4.375,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 7.53
+      "stationDistanceKm": 14.54
     },
     "2273": {
       "lat": 52.079,
       "lon": 4.359,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 8.71
+      "stationDistanceKm": 14.34
     },
     "2274": {
       "lat": 52.074,
       "lon": 4.35,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 9.53
+      "stationDistanceKm": 14.11
     },
     "2275": {
       "lat": 52.063,
       "lon": 4.351,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 10.48
+      "stationDistanceKm": 13.01
     },
     "2281": {
       "lat": 52.058,
       "lon": 4.341,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 11.32
+      "stationDistanceKm": 12.91
     },
     "2282": {
       "lat": 52.052,
       "lon": 4.335,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 12.1
+      "stationDistanceKm": 12.61
     },
     "2283": {
       "lat": 52.043,
@@ -5811,441 +5811,441 @@
       "lat": 52.156,
       "lon": 4.49,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 3.98
+      "stationDistanceKm": 21.77
     },
     "2312": {
       "lat": 52.161,
       "lon": 4.493,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 4.42
+      "stationDistanceKm": 22.35
     },
     "2313": {
       "lat": 52.151,
       "lon": 4.499,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 4.37
+      "stationDistanceKm": 21.31
     },
     "2314": {
       "lat": 52.151,
       "lon": 4.516,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 5.5
+      "stationDistanceKm": 21.54
     },
     "2315": {
       "lat": 52.163,
       "lon": 4.51,
       "waterschap": 8,
-      "station": "210",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 5.53
+      "stationDistanceKm": 22.76
     },
     "2316": {
       "lat": 52.167,
       "lon": 4.496,
       "waterschap": 8,
-      "station": "210",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 4.52
+      "stationDistanceKm": 23.04
     },
     "2317": {
       "lat": 52.176,
       "lon": 4.509,
       "waterschap": 8,
-      "station": "210",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 5.42
+      "stationDistanceKm": 24.17
     },
     "2318": {
       "lat": 52.181,
       "lon": 4.503,
       "waterschap": 8,
-      "station": "210",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 5.1
+      "stationDistanceKm": 24.65
     },
     "2321": {
       "lat": 52.148,
       "lon": 4.484,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 3.3
+      "stationDistanceKm": 20.84
     },
     "2322": {
       "lat": 52.135,
       "lon": 4.493,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 3.88
+      "stationDistanceKm": 19.49
     },
     "2323": {
       "lat": 52.135,
       "lon": 4.48,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 3.01
+      "stationDistanceKm": 19.37
     },
     "2324": {
       "lat": 52.145,
       "lon": 4.472,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 2.43
+      "stationDistanceKm": 20.42
     },
     "2331": {
       "lat": 52.151,
       "lon": 4.451,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 1.47
+      "stationDistanceKm": 21.02
     },
     "2332": {
       "lat": 52.159,
       "lon": 4.464,
       "waterschap": 8,
-      "station": "210",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 2.68
+      "stationDistanceKm": 21.94
     },
     "2333": {
       "lat": 52.168,
       "lon": 4.471,
       "waterschap": 8,
-      "station": "210",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 2.82
+      "stationDistanceKm": 22.96
     },
     "2334": {
       "lat": 52.172,
       "lon": 4.482,
       "waterschap": 8,
-      "station": "210",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 3.55
+      "stationDistanceKm": 23.47
     },
     "2341": {
       "lat": 52.181,
       "lon": 4.475,
       "waterschap": 8,
-      "station": "210",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 3.26
+      "stationDistanceKm": 24.43
     },
     "2342": {
       "lat": 52.177,
       "lon": 4.454,
       "waterschap": 8,
-      "station": "210",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 1.77
+      "stationDistanceKm": 23.91
     },
     "2343": {
       "lat": 52.191,
       "lon": 4.476,
       "waterschap": 8,
-      "station": "210",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 3.84
+      "stationDistanceKm": 25.54
     },
     "2351": {
       "lat": 52.147,
       "lon": 4.531,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 6.45
+      "stationDistanceKm": 21.36
     },
     "2352": {
       "lat": 52.161,
       "lon": 4.524,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 6.34
+      "stationDistanceKm": 22.75
     },
     "2353": {
       "lat": 52.166,
       "lon": 4.534,
       "waterschap": 8,
-      "station": "210",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 7.11
+      "stationDistanceKm": 23.45
     },
     "2355": {
       "lat": 52.17,
       "lon": 4.581,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 10.3
+      "stationDistanceKm": 21.76
     },
     "2361": {
       "lat": 52.197,
       "lon": 4.502,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 5.7
+      "stationDistanceKm": 23.78
     },
     "2362": {
       "lat": 52.192,
       "lon": 4.543,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 8.05
+      "stationDistanceKm": 21.89
     },
     "2371": {
       "lat": 52.201,
       "lon": 4.63,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 14.04
+      "stationDistanceKm": 16.97
     },
     "2374": {
       "lat": 52.185,
       "lon": 4.558,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 8.87
+      "stationDistanceKm": 21.64
     },
     "2375": {
       "lat": 52.193,
       "lon": 4.584,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 10.78
+      "stationDistanceKm": 19.74
     },
     "2376": {
       "lat": 52.208,
       "lon": 4.618,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 13.46
+      "stationDistanceKm": 16.93
     },
     "2377": {
       "lat": 52.212,
       "lon": 4.643,
       "waterschap": 8,
-      "station": "210",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 15.22
+      "stationDistanceKm": 15.46
     },
     "2381": {
       "lat": 52.119,
       "lon": 4.498,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 4.83
+      "stationDistanceKm": 17.8
     },
     "2382": {
       "lat": 52.142,
       "lon": 4.526,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 6.07
+      "stationDistanceKm": 20.73
     },
     "2391": {
       "lat": 52.094,
       "lon": 4.593,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 11.86
+      "stationDistanceKm": 17.75
     },
     "2394": {
       "lat": 52.128,
       "lon": 4.588,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 10.41
+      "stationDistanceKm": 20.83
     },
     "2396": {
       "lat": 52.133,
       "lon": 4.602,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 11.3
+      "stationDistanceKm": 21.77
     },
     "2401": {
       "lat": 52.151,
       "lon": 4.653,
       "waterschap": 8,
-      "station": "215",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 14.78
+      "stationDistanceKm": 20.78
     },
     "2402": {
       "lat": 52.147,
       "lon": 4.668,
       "waterschap": 8,
-      "station": "215",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 15.78
+      "stationDistanceKm": 20.75
     },
     "2403": {
       "lat": 52.146,
       "lon": 4.681,
       "waterschap": 8,
-      "station": "215",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 16.66
+      "stationDistanceKm": 20.52
     },
     "2404": {
       "lat": 52.135,
       "lon": 4.649,
       "waterschap": 8,
-      "station": "215",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 14.48
+      "stationDistanceKm": 22.5
     },
     "2405": {
       "lat": 52.13,
       "lon": 4.661,
       "waterschap": 8,
-      "station": "215",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 15.34
+      "stationDistanceKm": 22.68
     },
     "2406": {
       "lat": 52.13,
       "lon": 4.667,
       "waterschap": 8,
-      "station": "215",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 15.75
+      "stationDistanceKm": 22.52
     },
     "2407": {
       "lat": 52.115,
       "lon": 4.691,
       "waterschap": 8,
-      "station": "215",
+      "station": "348",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 17.58
+      "stationDistanceKm": 22.77
     },
     "2408": {
       "lat": 52.121,
       "lon": 4.65,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 14.71
+      "stationDistanceKm": 22.48
     },
     "2409": {
       "lat": 52.105,
       "lon": 4.646,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 14.82
+      "stationDistanceKm": 20.93
     },
     "2411": {
       "lat": 52.082,
@@ -6331,11 +6331,11 @@
       "lat": 52.141,
       "lon": 4.727,
       "waterschap": 8,
-      "station": "215",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 19.79
+      "stationDistanceKm": 20.14
     },
     "2451": {
       "lat": 52.222,
@@ -6371,61 +6371,61 @@
       "lat": 52.106,
       "lon": 4.727,
       "waterschap": 8,
-      "station": "215",
+      "station": "348",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 20.18
+      "stationDistanceKm": 20.35
     },
     "2481": {
       "lat": 52.17,
       "lon": 4.635,
       "waterschap": 8,
-      "station": "215",
+      "station": "240",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 13.89
+      "stationDistanceKm": 19.55
     },
     "2491": {
       "lat": 52.069,
       "lon": 4.389,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 8.65
+      "stationDistanceKm": 12.54
     },
     "2492": {
       "lat": 52.066,
       "lon": 4.41,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 8.54
+      "stationDistanceKm": 11.84
     },
     "2493": {
       "lat": 52.061,
       "lon": 4.398,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 9.29
+      "stationDistanceKm": 11.51
     },
     "2495": {
       "lat": 52.061,
       "lon": 4.365,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 10.16
+      "stationDistanceKm": 12.36
     },
     "2496": {
       "lat": 52.048,
@@ -6461,151 +6461,151 @@
       "lat": 52.078,
       "lon": 4.318,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 10.73
+      "stationDistanceKm": 15.63
     },
     "2512": {
       "lat": 52.074,
       "lon": 4.306,
       "waterschap": 12,
-      "station": "215",
+      "station": "330",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 11.64
+      "stationDistanceKm": 15.54
     },
     "2513": {
       "lat": 52.079,
       "lon": 4.301,
       "waterschap": 12,
-      "station": "215",
+      "station": "330",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 11.57
+      "stationDistanceKm": 15.6
     },
     "2514": {
       "lat": 52.085,
       "lon": 4.31,
       "waterschap": 12,
-      "station": "215",
+      "station": "330",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 10.68
+      "stationDistanceKm": 16.5
     },
     "2515": {
       "lat": 52.072,
       "lon": 4.321,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 11.03
+      "stationDistanceKm": 14.97
     },
     "2516": {
       "lat": 52.066,
       "lon": 4.335,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 10.87
+      "stationDistanceKm": 13.87
     },
     "2517": {
       "lat": 52.084,
       "lon": 4.283,
       "waterschap": 12,
-      "station": "215",
+      "station": "330",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 12.28
+      "stationDistanceKm": 15.03
     },
     "2518": {
       "lat": 52.081,
       "lon": 4.294,
       "waterschap": 12,
-      "station": "215",
+      "station": "330",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 11.83
+      "stationDistanceKm": 15.37
     },
     "2521": {
       "lat": 52.064,
       "lon": 4.319,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 11.76
+      "stationDistanceKm": 14.33
     },
     "2522": {
       "lat": 52.06,
       "lon": 4.327,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 11.73
+      "stationDistanceKm": 13.65
     },
     "2523": {
       "lat": 52.057,
       "lon": 4.319,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 12.34
+      "stationDistanceKm": 13.72
     },
     "2524": {
       "lat": 52.053,
       "lon": 4.314,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 12.9
+      "stationDistanceKm": 13.61
     },
     "2525": {
       "lat": 52.064,
       "lon": 4.302,
       "waterschap": 12,
-      "station": "215",
+      "station": "330",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 12.58
+      "stationDistanceKm": 14.69
     },
     "2526": {
       "lat": 52.068,
       "lon": 4.308,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 11.98
+      "stationDistanceKm": 15.15
     },
     "2531": {
       "lat": 52.053,
       "lon": 4.302,
       "waterschap": 12,
-      "station": "215",
+      "station": "330",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 13.45
+      "stationDistanceKm": 14.06
     },
     "2532": {
       "lat": 52.048,
@@ -6761,21 +6761,21 @@
       "lat": 52.076,
       "lon": 4.276,
       "waterschap": 12,
-      "station": "215",
+      "station": "330",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 13.16
+      "stationDistanceKm": 14.08
     },
     "2562": {
       "lat": 52.075,
       "lon": 4.282,
       "waterschap": 12,
-      "station": "215",
+      "station": "330",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 12.88
+      "stationDistanceKm": 14.32
     },
     "2563": {
       "lat": 52.073,
@@ -6821,31 +6821,31 @@
       "lat": 52.069,
       "lon": 4.287,
       "waterschap": 12,
-      "station": "215",
+      "station": "330",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 13.0
+      "stationDistanceKm": 14.17
     },
     "2572": {
       "lat": 52.064,
       "lon": 4.294,
       "waterschap": 12,
-      "station": "215",
+      "station": "330",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 12.99
+      "stationDistanceKm": 14.23
     },
     "2573": {
       "lat": 52.065,
       "lon": 4.284,
       "waterschap": 12,
-      "station": "215",
+      "station": "330",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 13.44
+      "stationDistanceKm": 13.74
     },
     "2574": {
       "lat": 52.064,
@@ -6861,141 +6861,141 @@
       "lat": 52.092,
       "lon": 4.269,
       "waterschap": 12,
-      "station": "215",
+      "station": "330",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 12.7
+      "stationDistanceKm": 14.99
     },
     "2582": {
       "lat": 52.093,
       "lon": 4.276,
       "waterschap": 12,
-      "station": "215",
+      "station": "330",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 12.22
+      "stationDistanceKm": 15.4
     },
     "2583": {
       "lat": 52.095,
       "lon": 4.264,
       "waterschap": 12,
-      "station": "215",
+      "station": "330",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 12.87
+      "stationDistanceKm": 15.02
     },
     "2584": {
       "lat": 52.103,
       "lon": 4.278,
       "waterschap": 12,
-      "station": "215",
+      "station": "330",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 11.65
+      "stationDistanceKm": 16.31
     },
     "2585": {
       "lat": 52.092,
       "lon": 4.302,
       "waterschap": 12,
-      "station": "215",
+      "station": "330",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 10.71
+      "stationDistanceKm": 16.59
     },
     "2586": {
       "lat": 52.109,
       "lon": 4.28,
       "waterschap": 12,
-      "station": "215",
+      "station": "330",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 11.29
+      "stationDistanceKm": 16.91
     },
     "2587": {
       "lat": 52.111,
       "lon": 4.29,
       "waterschap": 12,
-      "station": "215",
+      "station": "330",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 10.57
+      "stationDistanceKm": 17.52
     },
     "2591": {
       "lat": 52.095,
       "lon": 4.364,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 7.14
+      "stationDistanceKm": 15.84
     },
     "2592": {
       "lat": 52.092,
       "lon": 4.355,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 7.81
+      "stationDistanceKm": 15.77
     },
     "2593": {
       "lat": 52.086,
       "lon": 4.342,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 8.92
+      "stationDistanceKm": 15.55
     },
     "2594": {
       "lat": 52.092,
       "lon": 4.342,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 8.47
+      "stationDistanceKm": 16.14
     },
     "2595": {
       "lat": 52.082,
       "lon": 4.333,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 9.67
+      "stationDistanceKm": 15.46
     },
     "2596": {
       "lat": 52.094,
       "lon": 4.32,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 9.55
+      "stationDistanceKm": 17.06
     },
     "2597": {
       "lat": 52.102,
       "lon": 4.319,
       "waterschap": 12,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 9.15
+      "stationDistanceKm": 17.86
     },
     "2611": {
       "lat": 52.012,
@@ -7391,11 +7391,11 @@
       "lat": 52.062,
       "lon": 4.493,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 9.58
+      "stationDistanceKm": 11.56
     },
     "2712": {
       "lat": 52.051,
@@ -7411,41 +7411,41 @@
       "lat": 52.055,
       "lon": 4.485,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 10.11
+      "stationDistanceKm": 10.66
     },
     "2715": {
       "lat": 52.056,
       "lon": 4.474,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 9.78
+      "stationDistanceKm": 10.61
     },
     "2716": {
       "lat": 52.057,
       "lon": 4.465,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 9.53
+      "stationDistanceKm": 10.64
     },
     "2717": {
       "lat": 52.067,
       "lon": 4.475,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 8.63
+      "stationDistanceKm": 11.83
     },
     "2718": {
       "lat": 52.04,
@@ -7471,111 +7471,111 @@
       "lat": 52.058,
       "lon": 4.543,
       "waterschap": 13,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 11.73
+      "stationDistanceKm": 12.53
     },
     "2722": {
       "lat": 52.056,
       "lon": 4.506,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 10.56
+      "stationDistanceKm": 11.21
     },
     "2723": {
       "lat": 52.063,
       "lon": 4.519,
       "waterschap": 13,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 10.32
+      "stationDistanceKm": 12.26
     },
     "2724": {
       "lat": 52.065,
       "lon": 4.509,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 9.78
+      "stationDistanceKm": 12.21
     },
     "2725": {
       "lat": 52.073,
       "lon": 4.498,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 8.63
+      "stationDistanceKm": 12.83
     },
     "2726": {
       "lat": 52.068,
       "lon": 4.488,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 8.83
+      "stationDistanceKm": 12.12
     },
     "2727": {
       "lat": 52.072,
       "lon": 4.512,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 9.23
+      "stationDistanceKm": 13.02
     },
     "2728": {
       "lat": 52.075,
       "lon": 4.522,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 9.36
+      "stationDistanceKm": 13.57
     },
     "2729": {
       "lat": 52.064,
       "lon": 4.535,
       "waterschap": 13,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 10.87
+      "stationDistanceKm": 12.84
     },
     "2731": {
       "lat": 52.077,
       "lon": 4.547,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 10.35
+      "stationDistanceKm": 14.5
     },
     "2735": {
       "lat": 52.091,
       "lon": 4.53,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 8.44
+      "stationDistanceKm": 15.43
     },
     "2741": {
       "lat": 52.045,
@@ -7641,11 +7641,11 @@
       "lat": 52.074,
       "lon": 4.656,
       "waterschap": 8,
-      "station": "215",
+      "station": "344",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 16.71
+      "stationDistanceKm": 18.96
     },
     "2801": {
       "lat": 52.012,
@@ -11641,21 +11641,21 @@
       "lat": 52.095,
       "lon": 5.255,
       "waterschap": 11,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 4.1
+      "stationDistanceKm": 5.15
     },
     "3708": {
       "lat": 52.077,
       "lon": 5.26,
       "waterschap": 11,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 5.97
+      "stationDistanceKm": 6.03
     },
     "3709": {
       "lat": 52.068,
@@ -11671,21 +11671,21 @@
       "lat": 52.08,
       "lon": 5.314,
       "waterschap": 11,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 6.19
+      "stationDistanceKm": 9.42
     },
     "3712": {
       "lat": 52.115,
       "lon": 5.265,
       "waterschap": 11,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 1.78
+      "stationDistanceKm": 6.04
     },
     "3721": {
       "lat": 52.121,
@@ -11741,21 +11741,21 @@
       "lat": 52.141,
       "lon": 5.241,
       "waterschap": 11,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 2.56
+      "stationDistanceKm": 6.17
     },
     "3735": {
       "lat": 52.122,
       "lon": 5.241,
       "waterschap": 11,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 2.42
+      "stationDistanceKm": 4.83
     },
     "3737": {
       "lat": 52.126,
@@ -11791,191 +11791,191 @@
       "lat": 52.218,
       "lon": 5.285,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 9.81
+      "stationDistanceKm": 14.95
     },
     "3742": {
       "lat": 52.207,
       "lon": 5.299,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 8.73
+      "stationDistanceKm": 14.4
     },
     "3743": {
       "lat": 52.211,
       "lon": 5.282,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 9.02
+      "stationDistanceKm": 14.17
     },
     "3744": {
       "lat": 52.214,
       "lon": 5.238,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 9.66
+      "stationDistanceKm": 13.28
     },
     "3749": {
       "lat": 52.181,
       "lon": 5.222,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 6.69
+      "stationDistanceKm": 9.45
     },
     "3751": {
       "lat": 52.242,
       "lon": 5.379,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 14.36
+      "stationDistanceKm": 20.82
     },
     "3752": {
       "lat": 52.246,
       "lon": 5.369,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 14.43
+      "stationDistanceKm": 20.73
     },
     "3754": {
       "lat": 52.254,
       "lon": 5.329,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 14.29
+      "stationDistanceKm": 19.91
     },
     "3755": {
       "lat": 52.252,
       "lon": 5.259,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 13.6
+      "stationDistanceKm": 17.74
     },
     "3761": {
       "lat": 52.187,
       "lon": 5.291,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 6.44
+      "stationDistanceKm": 12.29
     },
     "3762": {
       "lat": 52.179,
       "lon": 5.281,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 5.47
+      "stationDistanceKm": 11.17
     },
     "3763": {
       "lat": 52.174,
       "lon": 5.269,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 4.9
+      "stationDistanceKm": 10.23
     },
     "3764": {
       "lat": 52.178,
       "lon": 5.303,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 5.69
+      "stationDistanceKm": 12.07
     },
     "3765": {
       "lat": 52.17,
       "lon": 5.291,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 4.6
+      "stationDistanceKm": 10.86
     },
     "3766": {
       "lat": 52.167,
       "lon": 5.281,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 4.14
+      "stationDistanceKm": 10.15
     },
     "3768": {
       "lat": 52.161,
       "lon": 5.309,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 4.19
+      "stationDistanceKm": 11.11
     },
     "3769": {
       "lat": 52.119,
       "lon": 5.291,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 1.69
+      "stationDistanceKm": 7.87
     },
     "3771": {
       "lat": 52.147,
       "lon": 5.588,
       "waterschap": 9,
-      "station": "265",
+      "station": "275",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 21.51
+      "stationDistanceKm": 21.94
     },
     "3772": {
       "lat": 52.131,
       "lon": 5.582,
       "waterschap": 9,
-      "station": "265",
+      "station": "275",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 21.02
+      "stationDistanceKm": 21.56
     },
     "3773": {
       "lat": 52.138,
@@ -12031,281 +12031,281 @@
       "lat": 52.164,
       "lon": 5.521,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 17.27
+      "stationDistanceKm": 24.34
     },
     "3785": {
       "lat": 52.179,
       "lon": 5.506,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 16.74
+      "stationDistanceKm": 23.92
     },
     "3791": {
       "lat": 52.137,
       "lon": 5.494,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 15.04
+      "stationDistanceKm": 21.83
     },
     "3792": {
       "lat": 52.139,
       "lon": 5.516,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 16.55
+      "stationDistanceKm": 23.35
     },
     "3794": {
       "lat": 52.12,
       "lon": 5.511,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 16.22
+      "stationDistanceKm": 22.71
     },
     "3811": {
       "lat": 52.156,
       "lon": 5.388,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 8.3
+      "stationDistanceKm": 15.5
     },
     "3812": {
       "lat": 52.161,
       "lon": 5.366,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 7.16
+      "stationDistanceKm": 14.39
     },
     "3813": {
       "lat": 52.17,
       "lon": 5.387,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 8.9
+      "stationDistanceKm": 16.13
     },
     "3814": {
       "lat": 52.162,
       "lon": 5.397,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 9.12
+      "stationDistanceKm": 16.34
     },
     "3815": {
       "lat": 52.166,
       "lon": 5.41,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 10.11
+      "stationDistanceKm": 17.33
     },
     "3816": {
       "lat": 52.153,
       "lon": 5.408,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 9.5
+      "stationDistanceKm": 16.64
     },
     "3817": {
       "lat": 52.145,
       "lon": 5.389,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 8.02
+      "stationDistanceKm": 15.12
     },
     "3818": {
       "lat": 52.145,
       "lon": 5.37,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 6.76
+      "stationDistanceKm": 13.9
     },
     "3819": {
       "lat": 52.155,
       "lon": 5.349,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 5.82
+      "stationDistanceKm": 13.06
     },
     "3821": {
       "lat": 52.175,
       "lon": 5.416,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 10.9
+      "stationDistanceKm": 18.14
     },
     "3822": {
       "lat": 52.182,
       "lon": 5.404,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 10.59
+      "stationDistanceKm": 17.8
     },
     "3823": {
       "lat": 52.189,
       "lon": 5.394,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 10.49
+      "stationDistanceKm": 17.64
     },
     "3824": {
       "lat": 52.201,
       "lon": 5.377,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 10.57
+      "stationDistanceKm": 17.52
     },
     "3825": {
       "lat": 52.196,
       "lon": 5.419,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 12.32
+      "stationDistanceKm": 19.49
     },
     "3826": {
       "lat": 52.202,
       "lon": 5.424,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 12.99
+      "stationDistanceKm": 20.14
     },
     "3828": {
       "lat": 52.186,
       "lon": 5.375,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 9.29
+      "stationDistanceKm": 16.39
     },
     "3829": {
       "lat": 52.187,
       "lon": 5.43,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 12.39
+      "stationDistanceKm": 19.61
     },
     "3831": {
       "lat": 52.136,
       "lon": 5.435,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 11.01
+      "stationDistanceKm": 17.87
     },
     "3832": {
       "lat": 52.119,
       "lon": 5.406,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 9.09
+      "stationDistanceKm": 15.58
     },
     "3833": {
       "lat": 52.13,
       "lon": 5.421,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 10.03
+      "stationDistanceKm": 16.79
     },
     "3834": {
       "lat": 52.127,
       "lon": 5.437,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 11.13
+      "stationDistanceKm": 17.8
     },
     "3835": {
       "lat": 52.153,
       "lon": 5.436,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 11.35
+      "stationDistanceKm": 18.44
     },
     "3836": {
       "lat": 52.161,
       "lon": 5.464,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 13.42
+      "stationDistanceKm": 20.54
     },
     "3841": {
       "lat": 52.349,
@@ -12431,51 +12431,51 @@
       "lat": 52.227,
       "lon": 5.476,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 17.49
+      "stationDistanceKm": 24.64
     },
     "3862": {
       "lat": 52.215,
       "lon": 5.503,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 18.25
+      "stationDistanceKm": 25.48
     },
     "3863": {
       "lat": 52.215,
       "lon": 5.462,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 15.93
+      "stationDistanceKm": 23.1
     },
     "3864": {
       "lat": 52.195,
       "lon": 5.466,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 14.96
+      "stationDistanceKm": 22.19
     },
     "3871": {
       "lat": 52.175,
       "lon": 5.46,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 13.64
+      "stationDistanceKm": 20.85
     },
     "3881": {
       "lat": 52.251,
@@ -12571,11 +12571,11 @@
       "lat": 52.27,
       "lon": 5.421,
       "waterschap": 5,
-      "station": "265",
+      "station": "269",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 18.51
+      "stationDistanceKm": 21.96
     },
     "3897": {
       "lat": 52.354,
@@ -12641,31 +12641,31 @@
       "lat": 52.018,
       "lon": 5.541,
       "waterschap": 9,
-      "station": "265",
+      "station": "275",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 22.09
+      "stationDistanceKm": 23.1
     },
     "3905": {
       "lat": 52.033,
       "lon": 5.549,
       "waterschap": 9,
-      "station": "265",
+      "station": "275",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 21.67
+      "stationDistanceKm": 22.31
     },
     "3906": {
       "lat": 52.031,
       "lon": 5.529,
       "waterschap": 9,
-      "station": "265",
+      "station": "275",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 20.61
+      "stationDistanceKm": 23.69
     },
     "3907": {
       "lat": 52.021,
@@ -12701,61 +12701,61 @@
       "lat": 51.986,
       "lon": 5.501,
       "waterschap": 11,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 22.3
+      "stationDistanceKm": 25.35
     },
     "3922": {
       "lat": 51.989,
       "lon": 5.486,
       "waterschap": 11,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 21.35
+      "stationDistanceKm": 24.3
     },
     "3925": {
       "lat": 52.08,
       "lon": 5.489,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 15.7
+      "stationDistanceKm": 21.23
     },
     "3927": {
       "lat": 52.074,
       "lon": 5.539,
       "waterschap": 9,
-      "station": "265",
+      "station": "275",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 19.14
+      "stationDistanceKm": 22.92
     },
     "3931": {
       "lat": 52.081,
       "lon": 5.422,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 11.48
+      "stationDistanceKm": 16.67
     },
     "3941": {
       "lat": 52.039,
       "lon": 5.336,
       "waterschap": 11,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 10.97
+      "stationDistanceKm": 12.64
     },
     "3945": {
       "lat": 51.996,
@@ -12771,61 +12771,61 @@
       "lat": 52.01,
       "lon": 5.334,
       "waterschap": 11,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 13.96
+      "stationDistanceKm": 14.53
     },
     "3951": {
       "lat": 52.066,
       "lon": 5.372,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 9.77
+      "stationDistanceKm": 13.65
     },
     "3953": {
       "lat": 52.055,
       "lon": 5.412,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 12.59
+      "stationDistanceKm": 16.63
     },
     "3956": {
       "lat": 52.014,
       "lon": 5.427,
       "waterschap": 11,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 16.61
+      "stationDistanceKm": 19.41
     },
     "3958": {
       "lat": 52.002,
       "lon": 5.459,
       "waterschap": 11,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 19.04
+      "stationDistanceKm": 21.97
     },
     "3959": {
       "lat": 52.033,
       "lon": 5.498,
       "waterschap": 9,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 18.73
+      "stationDistanceKm": 22.98
     },
     "3961": {
       "lat": 51.973,
@@ -12851,11 +12851,11 @@
       "lat": 52.057,
       "lon": 5.288,
       "waterschap": 11,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 8.17
+      "stationDistanceKm": 8.79
     },
     "3972": {
       "lat": 52.05,
@@ -13121,11 +13121,11 @@
       "lat": 51.961,
       "lon": 5.424,
       "waterschap": 15,
-      "station": "265",
+      "station": "356",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 21.41
+      "stationDistanceKm": 22.19
     },
     "4023": {
       "lat": 51.956,
@@ -13141,21 +13141,21 @@
       "lat": 51.969,
       "lon": 5.455,
       "waterschap": 15,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 21.76
+      "stationDistanceKm": 23.79
     },
     "4031": {
       "lat": 51.962,
       "lon": 5.486,
       "waterschap": 15,
-      "station": "265",
+      "station": "260",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 23.65
+      "stationDistanceKm": 25.96
     },
     "4032": {
       "lat": 51.942,
@@ -13171,11 +13171,11 @@
       "lat": 51.943,
       "lon": 5.516,
       "waterschap": 15,
-      "station": "265",
+      "station": "356",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 26.58
+      "stationDistanceKm": 27.05
     },
     "4041": {
       "lat": 51.933,
@@ -20491,31 +20491,31 @@
       "lat": 51.405,
       "lon": 5.751,
       "waterschap": 18,
-      "station": "392",
+      "station": "377",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 23.02
+      "stationDistanceKm": 23.03
     },
     "5722": {
       "lat": 51.41,
       "lon": 5.761,
       "waterschap": 18,
-      "station": "392",
+      "station": "377",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 22.17
+      "stationDistanceKm": 23.57
     },
     "5724": {
       "lat": 51.425,
       "lon": 5.743,
       "waterschap": 18,
-      "station": "392",
+      "station": "377",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 22.76
+      "stationDistanceKm": 25.28
     },
     "5725": {
       "lat": 51.38,
@@ -20581,81 +20581,81 @@
       "lat": 51.461,
       "lon": 5.794,
       "waterschap": 18,
-      "station": "392",
+      "station": "375",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 18.39
+      "stationDistanceKm": 22.82
     },
     "5752": {
       "lat": 51.478,
       "lon": 5.8,
       "waterschap": 18,
-      "station": "392",
+      "station": "375",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 17.77
+      "stationDistanceKm": 21.13
     },
     "5753": {
       "lat": 51.451,
       "lon": 5.791,
       "waterschap": 18,
-      "station": "392",
+      "station": "375",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 18.8
+      "stationDistanceKm": 23.85
     },
     "5754": {
       "lat": 51.464,
       "lon": 5.814,
       "waterschap": 18,
-      "station": "392",
+      "station": "375",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 16.96
+      "stationDistanceKm": 22.91
     },
     "5756": {
       "lat": 51.446,
       "lon": 5.757,
       "waterschap": 18,
-      "station": "392",
+      "station": "375",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 21.22
+      "stationDistanceKm": 23.94
     },
     "5757": {
       "lat": 51.414,
       "lon": 5.823,
       "waterschap": 18,
-      "station": "392",
+      "station": "377",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 18.08
+      "stationDistanceKm": 24.38
     },
     "5758": {
       "lat": 51.369,
       "lon": 5.866,
       "waterschap": 18,
-      "station": "392",
+      "station": "377",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 18.59
+      "stationDistanceKm": 20.32
     },
     "5759": {
       "lat": 51.391,
       "lon": 5.914,
       "waterschap": 18,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 14.52
+      "stationDistanceKm": 22.94
     },
     "5761": {
       "lat": 51.503,
@@ -20691,11 +20691,11 @@
       "lat": 51.443,
       "lon": 5.885,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "M",
-      "stationDistanceKm": 12.82
+      "stationDistanceKm": 22.46
     },
     "5767": {
       "lat": 51.324,
@@ -20721,201 +20721,201 @@
       "lat": 51.524,
       "lon": 5.968,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 7.37
+      "stationDistanceKm": 16.11
     },
     "5802": {
       "lat": 51.522,
       "lon": 5.987,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 6.18
+      "stationDistanceKm": 14.78
     },
     "5803": {
       "lat": 51.532,
       "lon": 5.992,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 6.7
+      "stationDistanceKm": 14.68
     },
     "5804": {
       "lat": 51.537,
       "lon": 5.97,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 8.17
+      "stationDistanceKm": 16.29
     },
     "5807": {
       "lat": 51.528,
       "lon": 6.017,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 5.32
+      "stationDistanceKm": 12.9
     },
     "5808": {
       "lat": 51.51,
       "lon": 6.035,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 2.96
+      "stationDistanceKm": 11.29
     },
     "5809": {
       "lat": 51.508,
       "lon": 5.979,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 5.84
+      "stationDistanceKm": 15.13
     },
     "5811": {
       "lat": 51.49,
       "lon": 6.033,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 1.64
+      "stationDistanceKm": 11.39
     },
     "5812": {
       "lat": 51.505,
       "lon": 5.948,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 7.76
+      "stationDistanceKm": 17.25
     },
     "5813": {
       "lat": 51.488,
       "lon": 5.898,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 10.95
+      "stationDistanceKm": 20.73
     },
     "5814": {
       "lat": 51.482,
       "lon": 5.957,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 6.89
+      "stationDistanceKm": 16.71
     },
     "5815": {
       "lat": 51.53,
       "lon": 5.928,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 10.09
+      "stationDistanceKm": 18.95
     },
     "5816": {
       "lat": 51.547,
       "lon": 5.867,
       "waterschap": 20,
-      "station": "392",
+      "station": "375",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 14.7
+      "stationDistanceKm": 16.65
     },
     "5817": {
       "lat": 51.564,
       "lon": 6.004,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 9.31
+      "stationDistanceKm": 15.23
     },
     "5821": {
       "lat": 51.596,
       "lon": 6.007,
       "waterschap": 18,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 12.61
+      "stationDistanceKm": 17.07
     },
     "5823": {
       "lat": 51.571,
       "lon": 6.033,
       "waterschap": 18,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 9.5
+      "stationDistanceKm": 13.95
     },
     "5824": {
       "lat": 51.575,
       "lon": 6.007,
       "waterschap": 18,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 10.38
+      "stationDistanceKm": 15.68
     },
     "5825": {
       "lat": 51.571,
       "lon": 5.946,
       "waterschap": 18,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 12.07
+      "stationDistanceKm": 19.17
     },
     "5826": {
       "lat": 51.608,
       "lon": 5.996,
       "waterschap": 18,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 14.1
+      "stationDistanceKm": 18.51
     },
     "5827": {
       "lat": 51.619,
       "lon": 5.976,
       "waterschap": 18,
-      "station": "392",
+      "station": "375",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 15.71
+      "stationDistanceKm": 19.09
     },
     "5831": {
       "lat": 51.648,
@@ -20941,11 +20941,11 @@
       "lat": 51.635,
       "lon": 5.964,
       "waterschap": 18,
-      "station": "392",
+      "station": "375",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 17.66
+      "stationDistanceKm": 17.93
     },
     "5841": {
       "lat": 51.604,
@@ -21001,11 +21001,11 @@
       "lat": 51.636,
       "lon": 6.016,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 16.82
+      "stationDistanceKm": 19.8
     },
     "5853": {
       "lat": 51.651,
@@ -21021,21 +21021,21 @@
       "lat": 51.603,
       "lon": 6.052,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 12.92
+      "stationDistanceKm": 15.39
     },
     "5855": {
       "lat": 51.559,
       "lon": 6.087,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 8.3
+      "stationDistanceKm": 10.19
     },
     "5856": {
       "lat": 51.535,
@@ -21051,61 +21051,61 @@
       "lat": 51.536,
       "lon": 6.076,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 5.64
+      "stationDistanceKm": 9.38
     },
     "5862": {
       "lat": 51.551,
       "lon": 6.048,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 7.16
+      "stationDistanceKm": 11.87
     },
     "5863": {
       "lat": 51.53,
       "lon": 6.108,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 5.99
+      "stationDistanceKm": 7.11
     },
     "5864": {
       "lat": 51.512,
       "lon": 6.086,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 3.48
+      "stationDistanceKm": 7.84
     },
     "5865": {
       "lat": 51.495,
       "lon": 6.094,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 2.77
+      "stationDistanceKm": 7.14
     },
     "5866": {
       "lat": 51.493,
       "lon": 6.119,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 4.4
+      "stationDistanceKm": 5.43
     },
     "5871": {
       "lat": 51.496,
@@ -21191,111 +21191,111 @@
       "lat": 51.367,
       "lon": 6.148,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 14.77
+      "stationDistanceKm": 14.96
     },
     "5922": {
       "lat": 51.374,
       "lon": 6.143,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 13.92
+      "stationDistanceKm": 14.29
     },
     "5923": {
       "lat": 51.362,
       "lon": 6.142,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 15.1
+      "stationDistanceKm": 15.6
     },
     "5924": {
       "lat": 51.367,
       "lon": 6.131,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 14.3
+      "stationDistanceKm": 15.27
     },
     "5925": {
       "lat": 51.376,
       "lon": 6.129,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 13.32
+      "stationDistanceKm": 14.36
     },
     "5926": {
       "lat": 51.358,
       "lon": 6.13,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 15.21
+      "stationDistanceKm": 16.25
     },
     "5927": {
       "lat": 51.376,
       "lon": 6.116,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 13.0
+      "stationDistanceKm": 14.68
     },
     "5928": {
       "lat": 51.389,
       "lon": 6.132,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 12.08
+      "stationDistanceKm": 12.93
     },
     "5931": {
       "lat": 51.344,
       "lon": 6.14,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 16.91
+      "stationDistanceKm": 17.57
     },
     "5932": {
       "lat": 51.334,
       "lon": 6.152,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 18.25
+      "stationDistanceKm": 18.5
     },
     "5935": {
       "lat": 51.334,
       "lon": 6.128,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "K",
-      "stationDistanceKm": 17.71
+      "stationDistanceKm": 18.85
     },
     "5941": {
       "lat": 51.415,
@@ -21331,21 +21331,21 @@
       "lat": 51.311,
       "lon": 6.119,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 20.03
+      "stationDistanceKm": 21.49
     },
     "5953": {
       "lat": 51.283,
       "lon": 6.079,
       "waterschap": 20,
-      "station": "392",
+      "station": "377",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 22.72
+      "stationDistanceKm": 23.94
     },
     "5954": {
       "lat": 51.267,
@@ -21361,61 +21361,61 @@
       "lat": 51.454,
       "lon": 6.052,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 3.66
+      "stationDistanceKm": 11.17
     },
     "5962": {
       "lat": 51.461,
       "lon": 6.086,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 3.54
+      "stationDistanceKm": 8.72
     },
     "5963": {
       "lat": 51.437,
       "lon": 6.039,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 5.67
+      "stationDistanceKm": 12.88
     },
     "5964": {
       "lat": 51.454,
       "lon": 6.022,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 4.35
+      "stationDistanceKm": 13.07
     },
     "5966": {
       "lat": 51.446,
       "lon": 5.965,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 7.78
+      "stationDistanceKm": 17.08
     },
     "5971": {
       "lat": 51.42,
       "lon": 6.141,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 9.47
+      "stationDistanceKm": 9.5
     },
     "5973": {
       "lat": 51.459,
@@ -21431,71 +21431,71 @@
       "lat": 51.408,
       "lon": 6.035,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 8.89
+      "stationDistanceKm": 15.04
     },
     "5976": {
       "lat": 51.416,
       "lon": 5.998,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 8.85
+      "stationDistanceKm": 16.53
     },
     "5977": {
       "lat": 51.402,
       "lon": 5.95,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 11.96
+      "stationDistanceKm": 20.17
     },
     "5981": {
       "lat": 51.328,
       "lon": 5.979,
       "waterschap": 20,
-      "station": "392",
+      "station": "377",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 18.46
+      "stationDistanceKm": 20.85
     },
     "5984": {
       "lat": 51.358,
       "lon": 5.995,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 14.94
+      "stationDistanceKm": 20.94
     },
     "5985": {
       "lat": 51.362,
       "lon": 5.94,
       "waterschap": 20,
-      "station": "392",
+      "station": "377",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 16.05
+      "stationDistanceKm": 22.0
     },
     "5986": {
       "lat": 51.337,
       "lon": 5.943,
       "waterschap": 20,
-      "station": "392",
+      "station": "377",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 18.42
+      "stationDistanceKm": 19.89
     },
     "5987": {
       "lat": 51.314,
@@ -21511,41 +21511,41 @@
       "lat": 51.322,
       "lon": 5.999,
       "waterschap": 20,
-      "station": "392",
+      "station": "377",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 18.75
+      "stationDistanceKm": 21.44
     },
     "5991": {
       "lat": 51.33,
       "lon": 6.093,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 17.63
+      "stationDistanceKm": 20.02
     },
     "5993": {
       "lat": 51.362,
       "lon": 6.048,
       "waterschap": 20,
-      "station": "392",
+      "station": "391",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 13.89
+      "stationDistanceKm": 18.31
     },
     "5995": {
       "lat": 51.292,
       "lon": 6.048,
       "waterschap": 20,
-      "station": "392",
+      "station": "377",
       "soilUnit": null,
       "gt": null,
       "soilLetter": "S",
-      "stationDistanceKm": 21.67
+      "stationDistanceKm": 22.42
     },
     "6001": {
       "lat": 51.254,

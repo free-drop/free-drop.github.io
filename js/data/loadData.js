@@ -227,9 +227,11 @@ function validateData(data) {
     for (const [flag, entry] of Object.entries(flags)) {
       assertObject(entry, `data/weights.json suggestions.${solutionId}.${flag}`);
       if (
-        typeof entry.weight !== 'number' ||
-        entry.weight < 0 ||
-        entry.weight > 3 ||
+        !(entry.weight === null || (
+          typeof entry.weight === 'number' &&
+          entry.weight >= 0 &&
+          entry.weight <= 3
+        )) ||
         typeof entry.rationale !== 'string'
       ) {
         throw new TypeError(`Invalid suggestion weight at data/weights.json suggestions.${solutionId}.${flag}.`);

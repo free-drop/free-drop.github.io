@@ -1,3 +1,5 @@
+import { evaluateStationEligibility } from './stationEligibility.js';
+
 const PDOK_SEARCH_URL = 'https://api.pdok.nl/bzk/locatieserver/search/v3_1/free';
 const ADDRESS_SEARCH_TIMEOUT_MS = 4000;
 const ADDRESS_SEARCH_ROWS = 5;
@@ -88,15 +90,40 @@ export async function searchAddressesOrKeepPostcode(
  * Select the nearest eligible station by haversine distance.
  * @param {number} lat Latitude in decimal degrees
  * @param {number} lon Longitude in decimal degrees
- * @param {object} stations Keyed station summaries from data/stations.json
+ * @param {object} stationData Full station registry from data/stations.json
+ * @param {object} parameters Parameter registry from data/parameters.json
  * @returns {{station: string, name: string, distanceKm: number}|null}
  * @see data/stations.json#stations
+ * @see data/parameters.json#stationMinSeasons
+ * @see data/parameters.json#stationMaxGapSeasons
  */
-export function nearestStation(lat, lon, stations) {
-  if (!Number.isFinite(lat) || !Number.isFinite(lon) || !stations || typeof stations !== 'object') return null;
+export function nearestStation(lat, lon, stationData, parameters) {
+  const stations = stationData?.stations;
+  const latestDataSeason = stationData?._meta?.latestDataSeason
+    ?? Math.max(...Object.values(stations ?? {}).flatMap(details => details?.years ?? []));
+  const minimumSeasons = parameters?.stationMinSeasons?.value;
+  const maximumGapSeasons = parameters?.stationMaxGapSeasons?.value;
+  if (
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lon) ||
+    !stations ||
+    !Number.isInteger(minimumSeasons) ||
+    !Number.isInteger(maximumGapSeasons) ||
+    !Number.isFinite(latestDataSeason)
+  ) return null;
   let nearest = null;
   for (const [station, details] of Object.entries(stations)) {
     if (!Number.isFinite(details?.lat) || !Number.isFinite(details?.lon)) continue;
+    const seasons = Object.fromEntries(
+      (Array.isArray(details.years) ? details.years : [])
+        .map(year => [String(year), { complete: true }])
+    );
+    if (!evaluateStationEligibility(
+      seasons,
+      latestDataSeason,
+      minimumSeasons,
+      maximumGapSeasons
+    ).eligible) continue;
     const distanceKm = haversineKm(lat, lon, details.lat, details.lon);
     if (!nearest || distanceKm < nearest.distanceKm) {
       nearest = { station, name: details.name, distanceKm };

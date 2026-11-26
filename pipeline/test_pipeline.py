@@ -127,7 +127,11 @@ class PipelineTests(unittest.TestCase):
             daily_dir.mkdir(parents=True)
             fixture = ROOT / "tests/fixtures/stations_meta.csv"
             (daily_dir / "stations_meta.csv").write_text(fixture.read_text(encoding="utf-8"), encoding="utf-8")
-            season = knmi.season_dates(2025, "04-01", "10-31")
+            seasons = [
+                day
+                for year in range(2006, 2026)
+                for day in knmi.season_dates(year, "04-01", "10-31")
+            ]
             for station in ("260", "290", "999"):
                 with (daily_dir / f"daily_{station}.csv").open("w", newline="", encoding="utf-8") as handle:
                     writer = csv.DictWriter(handle, fieldnames=["station", "date", "P_mm", "ETref_mm"])
@@ -137,7 +141,7 @@ class PipelineTests(unittest.TestCase):
                         "date": day,
                         "P_mm": 1.0,
                         "ETref_mm": 2.0
-                    } for day in season)
+                    } for day in seasons)
 
             old_argv = sys.argv
             sys.argv = [
