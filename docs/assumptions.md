@@ -45,6 +45,7 @@ The greens and fairways Kc values are based on measurements against FAO Penman-M
 
 ## Phase 7 location assumptions
 
+- KNMI states that this script-download method stops at the end of 2026; future updates need the KNMI Data Platform (KDP) and an API key.
 - `stationDistanceWarningKm` is 25 km, a team design choice rather than a sourced meteorological threshold. Rainfall can vary locally beyond this distance; station-based model checks are therefore marked estimated when a matched station is farther away.
 - Eligible stations are those with at least one configured season containing at least 95% valid RH and EV24 observations. Ineligible stations are excluded from postcode assignment and station summaries; incomplete individual seasons are excluded from model results.
 - Climate snapshots round to the source resolution of 0.1 mm. Compact arrays preserve the daily values and missing-day nulls while avoiding repeated date and field names.

@@ -6,6 +6,7 @@
 - Added compact per-station climate snapshots with 0.1 mm values, date-ordered seasonal arrays, and nulls for missing observations. The browser loader expands compact data and retains legacy `days` compatibility.
 - Added the 25 km station-distance assumption; distant station-based use and storage checks are labelled estimated with the reason. The location page now reports water board, station/distance, checked soil and groundwater class, and drought context with sources.
 - Added optional PDOK address search using address coordinates for nearest eligible station selection, with a 4-second timeout and postcode fallback. Only postcode, coordinates, and station are persisted.
+- KNMI states that this script-download method stops at the end of 2026; future updates need the KNMI Data Platform (KDP) and an API key.
 - No GIS or BOFEK lookup was added; non-test-course soil and groundwater are not inferred. This remains deferred and questionnaire soil is used instead.
 - Evidence: synthetic three-station postcode-selection coverage and JavaScript tests for distance warnings, address success/error/timeout, drought fallback, and equivalent compact/legacy climate model results. Python pipeline tests pass. The all-station download and real postcode rebuild remain for the team to run; `node --test` could not be run in this environment.
 

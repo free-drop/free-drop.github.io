@@ -7,8 +7,18 @@ from pathlib import Path
 import json
 import sys
 import tempfile
+from types import SimpleNamespace
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def knmi_response(stations, ymd):
+    lines = ["# STN, YYYYMMDD, RH, EV24"]
+    for station in stations:
+        lines.append(f"# STN: {station}: Station {station}: 52.0: 5.0: 10")
+    lines.extend(f"{station},{ymd},1,1" for station in stations)
+    return "\n".join(lines) + "\n"
 
 
 def load_module(name, path):
@@ -28,6 +38,62 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(any(row["P_mm"] is None for row in rows))
         self.assertTrue(any(row["ETref_mm"] is None for row in rows))
         self.assertIn("290", stations)
+
+    def test_all_station_download_batches_and_merges_station_headers(self):
+        knmi = load_module("download_knmi_batches", ROOT / "pipeline/01_download_knmi.py")
+        station_ids = [f"{number:03d}" for number in range(1, 7)]
+        calls = []
+
+        def fake_post(_url, *, data, timeout):
+            calls.append(data.copy())
+            ids = station_ids if data["stns"] == "ALL" else data["stns"].split(":")
+            return SimpleNamespace(status_code=200, text=knmi_response(ids, data["start"]))
+
+        with tempfile.TemporaryDirectory() as temporary:
+            output_root = Path(temporary)
+            with patch.object(knmi.requests, "post", side_effect=fake_post), patch.object(knmi.time, "sleep") as pause:
+                rows, stations = knmi.download_all_stations("19910101", "20261031", output_root)
+                with redirect_stdout(io.StringIO()):
+                    knmi.write_outputs(rows, stations, output_root, "04-01", "10-31")
+
+            self.assertEqual(calls[0]["stns"], "ALL")
+            self.assertEqual(calls[0]["start"], calls[0]["end"])
+            self.assertEqual([len(call["stns"].split(":")) for call in calls[1:]], [5, 1])
+            self.assertEqual(len(pause.call_args_list), 2)
+            self.assertEqual(len(rows), 6)
+            self.assertEqual(set(stations), set(station_ids))
+            daily_dir = output_root / "pipeline/raw/knmi"
+            with (daily_dir / "stations_meta.csv").open(newline="", encoding="utf-8") as handle:
+                self.assertEqual({row["station"] for row in csv.DictReader(handle)}, set(station_ids))
+            self.assertTrue(all((daily_dir / f"daily_{station}.csv").exists() for station in station_ids))
+
+    def test_all_station_download_retries_html_and_never_saves_html(self):
+        knmi = load_module("download_knmi_retries", ROOT / "pipeline/01_download_knmi.py")
+        valid = knmi_response(["290"], "20261031")
+        responses = iter([
+            SimpleNamespace(status_code=200, text="<html>temporary service page</html>"),
+            SimpleNamespace(status_code=200, text=valid),
+        ])
+        with tempfile.TemporaryDirectory() as temporary:
+            output_root = Path(temporary)
+            with patch.object(knmi.requests, "post", side_effect=lambda *args, **kwargs: next(responses)) as post, \
+                    patch.object(knmi.time, "sleep") as pause:
+                text, rows, stations = knmi.request_knmi_data(
+                    "20261031", "20261031", "290", "retry-fixture"
+                )
+                self.assertEqual(len(rows), 1)
+                self.assertIn("290", stations)
+                self.assertEqual(text, valid)
+                self.assertEqual(post.call_count, 2)
+                pause.assert_called_once_with(knmi.RETRY_BACKOFF_SECONDS)
+                self.assertEqual(list(output_root.iterdir()), [])
+
+            with patch.object(knmi.requests, "post", return_value=SimpleNamespace(
+                status_code=200, text="<html>temporary service page</html>"
+            )), patch.object(knmi.time, "sleep"):
+                with self.assertRaisesRegex(RuntimeError, r"station batch ALL station discovery.*first 200 characters"):
+                    knmi.download_all_stations("19910101", "20261031", output_root)
+            self.assertEqual(list(output_root.iterdir()), [])
 
     def test_van_genuchten_b01_b05(self):
         soils = load_module("build_soils", ROOT / "pipeline/02_build_soils.py")

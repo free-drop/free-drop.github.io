@@ -4,11 +4,17 @@ import json
 import re
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+import time
 
 import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 URL = "https://www.daggegevens.knmi.nl/klimatologie/daggegevens"
+BATCH_SIZE = 5
+MAX_RETRIES = 3
+REQUEST_PAUSE_SECONDS = 1
+RETRY_BACKOFF_SECONDS = 2
+REQUEST_TIMEOUT_SECONDS = 120
 
 
 def parse_response(text):
@@ -68,6 +74,96 @@ def parse_response(text):
     return rows, stations
 
 
+def request_knmi_data(start, end, station_arg, batch_label):
+    payload = {"start": start, "end": end, "vars": "RH:EV24", "stns": station_arg}
+    for retry in range(MAX_RETRIES + 1):
+        try:
+            response = requests.post(URL, data=payload, timeout=REQUEST_TIMEOUT_SECONDS)
+            text = response.text
+            preview = text[:200]
+            if response.status_code >= 400:
+                raise ValueError(
+                    f"HTTP {response.status_code}; first 200 characters: {preview!r}"
+                )
+            if text.lstrip().startswith("<"):
+                raise ValueError(
+                    f"KNMI returned an HTML response; first 200 characters: {preview!r}"
+                )
+            if not any(line.strip() and not line.lstrip().startswith("#") for line in text.splitlines()):
+                raise ValueError(
+                    f"KNMI returned no data rows; first 200 characters: {preview!r}"
+                )
+            try:
+                rows, stations = parse_response(text)
+            except (KeyError, ValueError, csv.Error) as error:
+                raise ValueError(
+                    f"KNMI response could not be parsed ({error}); "
+                    f"first 200 characters: {preview!r}"
+                ) from error
+            if not rows:
+                raise ValueError(
+                    f"KNMI returned no data rows; first 200 characters: {preview!r}"
+                )
+            return text, rows, stations
+        except (requests.RequestException, ValueError) as error:
+            if retry == MAX_RETRIES:
+                raise RuntimeError(
+                    f"KNMI request failed for station batch {batch_label} "
+                    f"after {MAX_RETRIES} retries: {error}"
+                ) from error
+            time.sleep(RETRY_BACKOFF_SECONDS * (2 ** retry))
+
+
+def save_raw_response(text, output_root, filename, request):
+    knmi_dir = output_root / "pipeline/raw/knmi"
+    knmi_dir.mkdir(parents=True, exist_ok=True)
+    (knmi_dir / filename).write_text(text, encoding="utf-8")
+    sidecar = {
+        "url": URL,
+        "request": request,
+        "downloadTimestamp": datetime.now(timezone.utc).isoformat(),
+    }
+    (knmi_dir / f"{filename}.json").write_text(
+        json.dumps(sidecar, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+
+def download_all_stations(start, end, output_root):
+    text, _, discovered = request_knmi_data(end, end, "ALL", "ALL station discovery")
+    save_raw_response(
+        text,
+        output_root,
+        f"knmi_all_station_list_{end}_{end}.txt",
+        {"start": end, "end": end, "vars": "RH:EV24", "stns": "ALL"},
+    )
+    station_ids = sorted(discovered)
+    if not station_ids:
+        raise RuntimeError(
+            f"KNMI station discovery returned no station headers for batch ALL; "
+            f"first 200 characters: {text[:200]!r}"
+        )
+
+    all_rows = []
+    all_stations = dict(discovered)
+    for offset in range(0, len(station_ids), BATCH_SIZE):
+        batch_number = offset // BATCH_SIZE + 1
+        batch = station_ids[offset:offset + BATCH_SIZE]
+        station_arg = ":".join(batch)
+        batch_label = f"{batch_number} ({station_arg})"
+        time.sleep(REQUEST_PAUSE_SECONDS)
+        text, rows, stations = request_knmi_data(start, end, station_arg, batch_label)
+        all_rows.extend(rows)
+        all_stations.update(stations)
+        save_raw_response(
+            text,
+            output_root,
+            f"knmi_all_batch_{batch_number:03d}_{'-'.join(batch)}_{start}_{end}.txt",
+            {"start": start, "end": end, "vars": "RH:EV24", "stns": station_arg},
+        )
+    return all_rows, all_stations
+
+
 def season_dates(year, season_start, season_end):
     start = date.fromisoformat(f"{year}-{season_start}")
     end = date.fromisoformat(f"{year}-{season_end}")
@@ -116,17 +212,25 @@ def completeness_summary(seasons):
 def write_outputs(rows, stations, output_root, season_start, season_end):
     knmi_dir = output_root / "pipeline/raw/knmi"
     knmi_dir.mkdir(parents=True, exist_ok=True)
+    rows_by_station = {}
+    for row in rows:
+        rows_by_station.setdefault(row["station"], []).append(row)
     eligibility = {}
     for station in sorted(stations):
-        station_rows = sorted((row for row in rows if row["station"] == station), key=lambda row: row["date"])
+        station_rows = sorted(rows_by_station.get(station, []), key=lambda row: row["date"])
+        daily_path = knmi_dir / f"daily_{station}.csv"
+        with daily_path.open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(
+                handle,
+                fieldnames=["station", "date", "P_mm", "ETref_mm"],
+                lineterminator="\n",
+            )
+            writer.writeheader()
+            writer.writerows(station_rows)
         if not station_rows:
             eligibility[station] = {}
             print(f"{station}: dropped (no RH and EV24 daily rows returned)")
             continue
-        with (knmi_dir / f"daily_{station}.csv").open("w", newline="", encoding="utf-8") as handle:
-            writer = csv.DictWriter(handle, fieldnames=["station", "date", "P_mm", "ETref_mm"])
-            writer.writeheader()
-            writer.writerows(station_rows)
         missing_p = sum(row["P_mm"] is None for row in station_rows)
         missing_et = sum(row["ETref_mm"] is None for row in station_rows)
         print(
@@ -160,11 +264,14 @@ def write_outputs(rows, stations, output_root, season_start, season_end):
     print("Stations kept:", ", ".join(kept) if kept else "none")
     print("Stations dropped:", ", ".join(dropped) if dropped else "none")
     with (knmi_dir / "stations_meta.csv").open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=["station", "name", "lat", "lon", "elevation_m"])
+        writer = csv.DictWriter(
+            handle,
+            fieldnames=["station", "name", "lat", "lon", "elevation_m"],
+            lineterminator="\n",
+        )
         writer.writeheader()
         for station in sorted(stations):
-            if station in eligibility and eligibility[station]:
-                writer.writerow(stations[station])
+            writer.writerow(stations[station])
 
 
 def main():
@@ -179,30 +286,27 @@ def main():
     parameters = json.loads((ROOT / "data/parameters.json").read_text(encoding="utf-8"))
     season_start = parameters["season"]["startDate"]
     season_end = parameters["season"]["endDate"]
-    station_arg = "ALL" if args.stations == "all" else args.stations.replace(",", ":")
     output_root = Path(args.output_dir) if args.output_dir else ROOT
     if args.dry_run:
         text = (ROOT / "tests/fixtures/knmi_synthetic.txt").read_text(encoding="utf-8")
+        rows, stations = parse_response(text)
+    elif args.stations == "all":
+        rows, stations = download_all_stations(args.start, end, output_root)
     else:
-        response = requests.post(
-            URL,
-            data={"start": args.start, "end": end, "vars": "RH:EV24", "stns": station_arg},
-            timeout=120,
+        station_arg = args.stations.replace(",", ":")
+        text, rows, stations = request_knmi_data(
+            args.start,
+            end,
+            station_arg,
+            station_arg,
         )
-        response.raise_for_status()
-        text = response.text
-        knmi_dir = output_root / "pipeline/raw/knmi"
-        knmi_dir.mkdir(parents=True, exist_ok=True)
-        stations_label = "all" if args.stations == "all" else args.stations.replace(",", "-")
-        raw_name = f"knmi_{stations_label}_{args.start}_{end}.txt"
-        (knmi_dir / raw_name).write_text(text, encoding="utf-8")
-        sidecar = {
-            "url": URL,
-            "request": {"start": args.start, "end": end, "vars": "RH:EV24", "stns": station_arg},
-            "downloadTimestamp": datetime.now(timezone.utc).isoformat(),
-        }
-        (knmi_dir / f"{raw_name}.json").write_text(json.dumps(sidecar, indent=2) + "\n", encoding="utf-8")
-    rows, stations = parse_response(text)
+        stations_label = args.stations.replace(",", "-")
+        save_raw_response(
+            text,
+            output_root,
+            f"knmi_{stations_label}_{args.start}_{end}.txt",
+            {"start": args.start, "end": end, "vars": "RH:EV24", "stns": station_arg},
+        )
     write_outputs(rows, stations, output_root, season_start, season_end)
 
 

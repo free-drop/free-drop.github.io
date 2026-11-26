@@ -26,6 +26,8 @@ node --test
 
 For every KNMI station returned with RH and EV24, script 01 writes unchanged raw text and a request sidecar in `pipeline/raw/knmi/`, plus tidy daily CSV files and `stations_meta.csv`. It reports each station's completeness by April–October season. A season is complete when at least 95% of expected days contain both RH and EV24; stations with no qualifying season are dropped. Scripts 03 and 04 independently enforce the same rule before assigning or modelling a station, and 04 excludes incomplete seasons from results.
 
+KNMI states that this script-download method stops at the end of 2026; future updates need the KNMI Data Platform (KDP) and an API key.
+
 Script 02 creates `data/soils.json` from `pipeline/raw/soils/staring2018_tabel3.csv`. Only top-layer B codes are included. Check every Staringreeks row against Table 3 before use.
 
 Script 03 assigns each pc4 to the nearest eligible station by haversine distance and reports the eligible/ineligible station lists, assignment counts, and maximum postcode-to-station distance. It merges test-course soil assignments from `pipeline/raw/soils/test_courses.csv`. The header-only template is created automatically.

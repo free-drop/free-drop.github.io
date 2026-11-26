@@ -1,0 +1,10 @@
+{
+  "url": "https://www.daggegevens.knmi.nl/klimatologie/daggegevens",
+  "request": {
+    "start": "19910101",
+    "end": "20261031",
+    "vars": "RH:EV24",
+    "stns": "278:279:280:283:285"
+  },
+  "downloadTimestamp": "2026-11-26T00:01:48.165015+00:00"
+}
