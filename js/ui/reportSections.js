@@ -1,3 +1,5 @@
+import { formatDepth, formatPercent, formatVolume } from './format.js';
+
 const SURFACES = [
   ['greens', 'Greens'],
   ['tees', 'Tees'],
@@ -8,13 +10,6 @@ const SURFACES = [
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[character]);
-const formatVolume = value => Number.isFinite(value)
-  ? new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 }).format(value)
-  : 'not available';
-const formatNumber = value => Number.isFinite(value)
-  ? new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 }).format(value)
-  : 'not available';
-
 function assessed(item) {
   return item && item.status !== 'notAssessed';
 }
@@ -36,7 +31,7 @@ export function renderReportHeadline(totalUse) {
     ? value.gapM3 / totalUse.reference.selectedM3 * 100
     : null;
   return `<section class="report-headline" aria-labelledby="headline-title"><h3 id="headline-title">At a glance</h3>
-    <p>For ${escapeHtml(basis)}, modelled need is <strong>${formatVolume(totalUse.reference?.selectedM3)} m³</strong> (range ${formatVolume(totalUse.range?.low)}–${formatVolume(totalUse.range?.high)} m³); actual use is <strong>${formatVolume(value.consumptionM3)} m³</strong>; the gap is <strong>${formatVolume(value.gapM3)} m³${gapPercent === null ? '' : ` (${formatNumber(gapPercent)}%)`}</strong>.</p></section>`;
+    <p>For ${escapeHtml(basis)}, modelled need is <strong>${formatVolume(totalUse.reference?.selectedM3)} m³</strong> (range ${formatVolume(totalUse.range?.low)}–${formatVolume(totalUse.range?.high)} m³); actual use is <strong>${formatVolume(value.consumptionM3)} m³</strong>; the gap is <strong>${formatVolume(value.gapM3)} m³${gapPercent === null ? '' : ` (${formatPercent(gapPercent)}%)`}</strong>.</p></section>`;
 }
 
 function annualSurfaceValue(annualResults, year, surface, key) {
@@ -61,7 +56,8 @@ export function renderDryYearChart(totalUse, surfaceUse) {
   if (!demand || !totalUse.annualResults?.length) {
     return `<section class="dry-year-chart"><h3>Seasonal need by surface</h3><p class="say na">The modelled surface series is not available for this location.</p></section>`;
   }
-  const surfaces = SURFACES.map(([id, label]) => {
+  const areas = totalUse.value?.areasM2;
+  const surfaces = SURFACES.filter(([id]) => !areas || !(Number.isFinite(areas[id]) && areas[id] <= 0)).map(([id, label]) => {
     const normal = demand[id]?.P50Mm ?? null;
     const dry = demand[id]?.P90Mm ?? null;
     const y2018 = annualSurfaceValue(totalUse.annualResults, 2018, id, 'igrossMm');
@@ -84,22 +80,23 @@ export function renderDryYearChart(totalUse, surfaceUse) {
     ];
     const barSvg = bars.map(([label, value, className, top]) => value === null
       ? `<text x="168" y="${top + 10}" class="chart-na">${label}: not available</text>`
-      : `<rect class="${className}" x="168" y="${top}" width="${scale(value)}" height="10" rx="3"><title>${label}: ${formatNumber(value)} mm</title></rect>`).join('');
+      : `<rect class="${className}" x="168" y="${top}" width="${scale(value)}" height="10" rx="3"><title>${label}: ${formatDepth(value)} mm</title></rect>`).join('');
     const marker = surface.actual === null ? ''
-      : `<path class="chart-actual" d="M ${168 + scale(surface.actual)} ${y - 2} v 46"><title>Actual use: ${formatNumber(surface.actual)} mm</title></path>`;
+      : `<path class="chart-actual" d="M ${168 + scale(surface.actual)} ${y - 2} v 46"><title>Actual use: ${formatDepth(surface.actual)} mm</title></path>`;
     return `<text class="chart-surface" x="0" y="${y + 22}">${surface.label}</text>${barSvg}${marker}`;
   }).join('');
+  const gridBottom = 54 + surfaces.length * 64;
   const axis = tickValues.map(value => {
     const x = 168 + scale(value);
-    return `<line class="chart-grid" x1="${x}" y1="40" x2="${x}" y2="310"/><text class="chart-tick" x="${x}" y="330" text-anchor="middle">${formatNumber(value)}</text>`;
+    return `<line class="chart-grid" x1="${x}" y1="40" x2="${x}" y2="${gridBottom}"/><text class="chart-tick" x="${x}" y="${gridBottom + 20}" text-anchor="middle">${formatDepth(value)}</text>`;
   }).join('');
-  const table = surfaces.map(surface => `<tr><th scope="row">${surface.label}</th><td>${surface.normal === null ? 'Not available' : `${formatNumber(surface.normal)} mm`}</td><td>${surface.dry === null ? 'Not available' : `${formatNumber(surface.dry)} mm`}</td><td>${surface.y2018 === null ? '2018 not available' : `${formatNumber(surface.y2018)} mm`}</td><td>${surface.actual === null ? 'Not provided' : `${formatNumber(surface.actual)} mm`}</td></tr>`).join('');
+  const table = surfaces.map(surface => `<tr><th scope="row">${surface.label}</th><td>${surface.normal === null ? 'Not available' : `${formatDepth(surface.normal)} mm`}</td><td>${surface.dry === null ? 'Not available' : `${formatDepth(surface.dry)} mm`}</td><td>${surface.y2018 === null ? '2018 not available' : `${formatDepth(surface.y2018)} mm`}</td><td>${surface.actual === null ? 'Not provided' : `${formatDepth(surface.actual)} mm`}</td></tr>`).join('');
   return `<section class="dry-year-chart" aria-labelledby="dry-year-title"><h3 id="dry-year-title">Seasonal need by surface</h3>
     <p class="fine">Gross irrigation depth (mm). A marker shows actual use when it can be calculated from your answers.</p>
-    <svg class="dry-year-svg" viewBox="0 0 820 350" role="img" aria-labelledby="chart-title chart-desc">
+    <svg class="dry-year-svg" viewBox="0 0 820 ${gridBottom + 40}" role="img" aria-labelledby="chart-title chart-desc">
       <title id="chart-title">Normal, dry-year, and 2018 irrigation need by surface</title>
       <desc id="chart-desc">Horizontal bars show P50 normal-year need, P90 one-in-ten dry-year need, and 2018 need in millimetres. A marker indicates actual use when known.</desc>
-      ${axis}${svgRows}<text class="chart-axis-label" x="483" y="348" text-anchor="middle">Gross irrigation depth (mm)</text>
+      ${axis}${svgRows}<text class="chart-axis-label" x="483" y="${gridBottom + 38}" text-anchor="middle">Gross irrigation depth (mm)</text>
     </svg>
     <div class="chart-legend"><span><i class="legend-p50"></i>P50 normal year</span><span><i class="legend-p90"></i>P90 1-in-10 dry year</span><span><i class="legend-2018"></i>2018</span><span><i class="legend-actual"></i>Actual use</span></div>
     <table class="chart-table"><caption>Text alternative: modelled and actual irrigation depth by surface, in millimetres.</caption><thead><tr><th>Surface</th><th>P50 normal year</th><th>P90 dry year</th><th>2018</th><th>Actual use</th></tr></thead><tbody>${table}</tbody></table>
@@ -112,6 +109,6 @@ export function renderStorageSummary(storage) {
   }
   const dryYear = storage.value.P90;
   return `<section class="storage-summary" aria-labelledby="storage-summary-title"><h3 id="storage-summary-title">Storage</h3>
-    <p>In a 1-in-10 dry year, your pond covers about <strong>${formatNumber(dryYear.selfSufficiencyPct)}%</strong> of irrigation demand.</p>
+    <p>In a 1-in-10 dry year, your pond covers about <strong>${formatPercent(dryYear.selfSufficiencyPct)}%</strong> of irrigation demand.</p>
     <p class="fine">${escapeHtml(storage.explanation)}</p></section>`;
 }

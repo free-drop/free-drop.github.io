@@ -2,6 +2,18 @@ import { droughtFrequency, runCourse, sensitivity, summarise } from './demand.js
 import { runStorageYear } from './storage.js';
 import { percentile } from './units.js';
 
+/**
+ * Plain-language name of a comparison basis: 'P90', 'P50' or 'y<year>' (the consumption year).
+ * @param {string} basis Basis code used in check results
+ * @returns {string} Label for reports
+ */
+export function basisLabel(basis) {
+  if (basis === 'P90') return '1-in-10 dry year (P90)';
+  if (basis === 'P50') return 'normal year (P50)';
+  const year = /^y(\d{4})$/.exec(String(basis ?? ''));
+  return year ? `${year[1]}, your reported year` : 'selected basis';
+}
+
 /** Whole number with en-GB thousands separators, for m³ and m² in explanations. */
 const whole = value => new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 }).format(value);
 
@@ -283,7 +295,8 @@ function totalUseCheck(answers, areaInfo, model, parameters, failure, yearInfo, 
       ratio,
       consumptionKnown: method,
       consumptionKnownText: methodText,
-      soilUnits: model.soilUnits
+      soilUnits: model.soilUnits,
+      areasM2: { ...areaInfo.areas }
     },
     unit: 'm³ per year',
     reference: {
@@ -301,7 +314,7 @@ function totalUseCheck(answers, areaInfo, model, parameters, failure, yearInfo, 
     demandBySurface: model.surfaces,
     annualResults: model.annualResults,
     reason: yearReason,
-    explanation: `Annual use is ${whole(consumption)} m³ (${consumptionMm.toFixed(0)} mm over ${whole(totalAreaM2)} m²); modelled need is ${whole(model.totalSelectedM3)} m³ (${model.basis}), with P50 ${whole(model.totalP50M3)} m³ and P90 ${whole(model.totalP90M3)} m³. Gap: ${whole((consumption - model.totalSelectedM3))} m³; ratio: ${ratio.toFixed(2)} against on-target ≤ ${onTargetMax} and above ≤ ${aboveMax}.${methodText ? ` Figure source: ${methodText}.` : ''}${yearReason ? ` ${yearReason}` : ''}${areaInfo.estimated ? ' Areas were estimated from the number of holes and typical areas per hole.' : ''}${model.estimatedSoil ? ` ${model.soilExplanation}` : ''}${answer(answers.greensRootzone) === 'no' ? ' Greens use the selected site soil because they are not built on a sand root zone.' : ' Greens use the sand root zone.'}${answer(answers.fairwayPractice) === 'none' ? ' Fairways are not irrigated and are excluded from modelled need.' : ''}${answer(answers.fairwayPractice) === 'survival' ? ' Fairway full-care need is an upper bound; survival irrigation needs less.' : ''}`
+    explanation: `Annual use is ${whole(consumption)} m³ (${consumptionMm.toFixed(0)} mm over ${whole(totalAreaM2)} m²); modelled need is ${whole(model.totalSelectedM3)} m³ (${basisLabel(model.basis)}), with P50 ${whole(model.totalP50M3)} m³ and P90 ${whole(model.totalP90M3)} m³. Gap: ${whole((consumption - model.totalSelectedM3))} m³; ratio: ${ratio.toFixed(2)} against on-target ≤ ${onTargetMax} and above ≤ ${aboveMax}.${methodText ? ` Figure source: ${methodText}.` : ''}${yearReason ? ` ${yearReason}` : ''}${areaInfo.estimated ? ' Areas were estimated from the number of holes and typical areas per hole.' : ''}${model.estimatedSoil ? ` ${model.soilExplanation}` : ''}${answer(answers.greensRootzone) === 'no' ? ' Greens use the selected site soil because they are not built on a sand root zone.' : ' Greens use the sand root zone.'}${answer(answers.fairwayPractice) === 'none' ? ' Fairways are not irrigated and are excluded from modelled need.' : ''}${answer(answers.fairwayPractice) === 'survival' ? ' Fairway full-care need is an upper bound; survival irrigation needs less.' : ''}`
   });
 }
 
@@ -326,7 +339,7 @@ function surfaceUseCheck(answers, areaInfo, model, parameters, failure, fairwayP
       ?? (share === null ? 'The water-use share for this surface was not provided.' : null)
       ?? (!area || area <= 0 ? 'A positive area for this surface was not provided.' : null);
     if (reason) {
-      surfaces.push({ surface: id, status: 'notAssessed', reason });
+      surfaces.push({ surface: id, status: 'notAssessed', reason, area: Number.isFinite(area) ? area : null });
       continue;
     }
     const useM3 = consumption * share / 100;
@@ -341,6 +354,7 @@ function surfaceUseCheck(answers, areaInfo, model, parameters, failure, fairwayP
     surfaces.push({
       surface: id,
       status,
+      area,
       value: { useM3, useMm: useM3 * 1000 / area, share, ratio },
       unit: 'm³ per year',
       reference: {
@@ -447,7 +461,7 @@ export function droughtCheck(location, data, climate = null) {
     },
     unit: 'mm deficit',
     basis: `y${mostRecent[0]}`,
-    explanation: `KNMI station ${stationName} (${location.station}) is ${location.stationDistanceKm ?? 'unknown'} km away. Median deficit was ${medianDeficit.toFixed(0)} mm (year ${medianYear}); 2018 was ${Number.isFinite(deficit2018) ? deficit2018.toFixed(0) : 'not available'} mm; the most recent season (${mostRecent[0]}) was ${mostRecent[1].toFixed(0)} mm. Deficit ≥ ${threshold} mm occurred in ${count} of ${entries.length} assessed years.`
+    explanation: `KNMI station ${stationName} (${location.station}) is ${Number.isFinite(location.stationDistanceKm) ? `${new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 }).format(location.stationDistanceKm)} km` : 'an unknown distance'} away. Median deficit was ${medianDeficit.toFixed(0)} mm (year ${medianYear}); 2018 was ${Number.isFinite(deficit2018) ? deficit2018.toFixed(0) : 'not available'} mm; the most recent season (${mostRecent[0]}) was ${mostRecent[1].toFixed(0)} mm. Deficit ≥ ${threshold} mm occurred in ${count} of ${entries.length} assessed years.`
   });
 }
 

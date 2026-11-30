@@ -10,7 +10,7 @@
 
 You are helping a University of Twente student team rebuild **Free Drop**, a decision-support web tool that helps Dutch golf courses (a) understand how much irrigation water they actually need, (b) compare that with what they use, and (c) assess alternative water sources and storage. Clients: De WaterBank (residual water broker) and the NGF (Royal Dutch Golf Federation).
 
-The current prototype is in `legacy/prototype-v1.html`. It is the **baseline for look, flow and wording**, not for its calculations: its reference values are unsourced and are being replaced by a physically based model.
+The original prototype was `legacy/prototype-v1.html`; it was removed from the published site in v3.0.0-rc.2 and is kept in the git history (commit 16045d8). It is the **baseline for look, flow and wording**, not for its calculations: its reference values are unsourced and are being replaced by a physically based model.
 
 **Hard rules — never break these:**
 
@@ -19,7 +19,7 @@ The current prototype is in `legacy/prototype-v1.html`. It is the **baseline for
 3. **`js/model/` is pure.** No DOM, no `document`, no `fetch`, no HTML strings. Numbers and plain objects in, numbers and plain objects out. Every model function is unit-testable with Node.
 4. **No frameworks, no build step.** Plain ES modules, `<script type="module">`, served with VS Code Live Server. No npm dependencies in the browser code. Node is used only for tests (`node --test`), with no packages.
 5. **Units in names.** `etRefMm`, `areaM2`, `volumeM3`, `depthM`, `fraction`. Never an unnamed unit.
-6. **Do not touch:** `legacy/`, `model-excel/`, anything in `pipeline/raw/`, and the visual design in `css/` (you may add classes; do not restyle existing ones unless asked).
+6. **Do not touch:** `model-excel/`, anything in `pipeline/raw/`, and the visual design in `css/` (you may add classes; do not restyle existing ones unless asked).
 7. **Private data stays private.** Never write real course data (names, pumping records, areas from a named club) into tracked files. Real cases go in `tests/cases/private/` (git-ignored). Test fixtures in tracked files use invented courses.
 8. **Explain, don't hide.** Every non-trivial function gets a JSDoc comment stating its equation, units and source key in `parameters.json`.
 9. **After every phase:** append an entry to `docs/changelog.md` (what changed, why, what evidence or requirement drove it) and update `docs/methods.md`, `docs/assumptions.md` and `docs/data-sources.md` where relevant. These become appendices of the report.
@@ -54,7 +54,7 @@ tests/model.test.js        Node tests for js/model against reference cases
 tests/cases/               reference cases exported from Excel as CSV/JSON
 docs/*.md                  methods, assumptions, data sources, changelog
 proxy/worker.js            (Phase 9, optional) serverless proxy for live KNMI data
-legacy/prototype-v1.html   original prototype — read-only reference
+(legacy/prototype-v1.html  original prototype — removed in rc.2, see git history)
 model-excel/               the team's Excel reference model — you cannot read it
 ```
 
@@ -224,7 +224,7 @@ where every `P` is a parameter object:
 4. `js/main.js` boots the app with the old behaviour still working (temporarily import legacy logic into `ui/pages/*` as-is).
 5. Fix the prototype's doubled `<html>/<body>` wrapper.
 
-**Check:** the app runs under Live Server and behaves like `legacy/prototype-v1.html`, renamed; refresh keeps answers.
+**Check:** the app runs under Live Server and behaves like the original prototype (git history), renamed; refresh keeps answers.
 
 ### Phase 2 — Data files and loader
 1. Move every constant and dataset out of code into `data/*.json` per §4: `R`/`WS`/`LAND`/`HOLE`/`DIKES`/`ISLAND_OWNER` → `waterschappen.json`, `coastline.json`; `PCDATA` → `postcodes.json`; `QS` → `questions.json`; `SOL` → `solutions.json`; `WGT` → `weights.json`; the old `REF`, `SAND_FACTOR`, `BUF`, `SRC_RANK`, `DROUGHT` → a clearly named `legacyReferences` block in `parameters.json` with `status: "assumption"` and note *"prototype value, unsourced, to be removed in Phase 5"*.

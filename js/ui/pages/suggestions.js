@@ -1,7 +1,7 @@
 import { runChecks } from '../../model/checks.js';
 import { buildSuggestionPlan } from '../../model/suggestions.js';
 import { rankSources } from '../../model/sources.js';
-import { $, escapeHtml, formatNumber } from './shared.js';
+import { $, escapeHtml, formatDistance } from './shared.js';
 
 /**
  * Step 5 · Suggestions, NGF-guide chapters, water-source ranking and the solution database.
@@ -80,7 +80,7 @@ async function renderSuggestions(st){
     : 'Top weighted matches for active flags.';
   const station=data.stations.stations[String(region.station)];
   $('sugBody').innerHTML=`
-   <div class="rhead"><h2>Suggested <em>next moves</em></h2><div class="rmeta">For a course in<strong>${escapeHtml(region.name)}</strong>${station?`${escapeHtml(station.name)}${Number.isFinite(region.stationDistanceKm)?`, ${formatNumber(region.stationDistanceKm)} km away`:''}<br>`:''}${nFlag} relevant signal${nFlag===1?'':'s'}</div></div>
+   <div class="rhead"><h2>Suggested <em>next moves</em></h2><div class="rmeta">For a course in<strong>${escapeHtml(region.name)}</strong>${station?`${escapeHtml(station.name)}${Number.isFinite(region.stationDistanceKm)?`, ${formatDistance(region.stationDistanceKm)} km away`:''}<br>`:''}${nFlag} relevant signal${nFlag===1?'':'s'}</div></div>
    ${climateSnapshot?.note?`<p class="say na" role="note">${escapeHtml(climateSnapshot.note)}</p>`:''}
    ${climateError?`<p class="say na" role="alert">Climate data could not be loaded: ${escapeHtml(climateError.message)}. Model-based flags are not assessed.</p>`:''}
    <p class="sintro">${intro} Suggestions also point back to the NGF guide <a class="lnk" style="color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px" href="${NGF}" target="_blank" rel="noopener"><em>Duurzaam waterbeheer, een handreiking</em></a>.</p>

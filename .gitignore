@@ -4,3 +4,4 @@ __pycache__/
 .DS_Store
 tests/cases/private/*
 !tests/cases/private/EXAMPLE.json
+.DS_Store

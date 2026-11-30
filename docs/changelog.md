@@ -6,6 +6,19 @@
 - **v2, the model (Phases 1–5, November 2026).** The page was split into modules and data files, and the checks were replaced by a daily FAO-56 soil-water balance per surface with KNMI Makkink evaporation and Staringreeks soils, giving P50, P90 and 2018 irrigation need with sensitivity ranges. Every parameter got a source or an explicit assumption/placeholder status, and an offline pipeline builds the climate for all eligible KNMI stations.
 - **v3, ready for testers (Phases 6–10).** Questionnaire rebuilt around what the model needs, pond storage and self-sufficiency, nearest eligible station per postcode and optional address search, a report with headline, dry-year chart, provenance and CSV exports, suggestions tied to the NGF guide, a live-data scaffold (off), and release hardening: error recovery, accessibility, a much faster report, page modules, and the test-release banner, privacy note and feedback link. Version 3.0.0-rc.1 is the build for testing with De WaterBank and the NGF.
 
+## 2026-11-30 — Release 3.0.0-rc.2: midterm fixes and report readability
+
+- Example course: a "Try an example course" button on the introduction fills in a fictional 18-hole course near Enschede (postcode 7522, typical areas per hole × 18, made-up use; `js/data/exampleCourse.js`) and opens its report in one click. The report marks it as an example; the flag survives a reload and disappears when a new postcode is chosen. Answers are copied, so editing them never changes the example.
+- Progress: one dot per numbered step (the introduction has none), so the dots always match "Step n of 5".
+- Numbers: one display rule per quantity in `js/ui/format.js` — volumes (m³), depths (mm), areas (m²) and percentages as whole numbers with thousands separators; ratios with two decimals; distances with one; parameter values as stored (so 1.25 no longer shows as 1.3). Explanations from the model use the same rules, and comparison bases are written out ("2025, your reported year", "1-in-10 dry year (P90)") instead of codes such as `y2025`.
+- Report: use by surface is now a proper table (surface and area, use in m³ and mm, need with its range, use ÷ need, status in words). Total use and storage show their figures as aligned rows; the full calculation text sits under "How this was calculated". The left column of each check now says what the check does instead of repeating the result. Storage overflow is labelled as median and wet-year (90th percentile) values, no longer as a dry-year figure.
+- Surfaces with an area of zero are left out of the chart and the surface table; the model output now carries the areas (`totalUse.value.areasM2`, `surfaceUse` rows' `area`).
+- Data and assumptions is a collapsed section with a one-line summary, so the print and export buttons follow the checks directly. The printed report keeps its short data summary.
+- Release banner, `js/config.js` and `data/meta.json` at 3.0.0-rc.2, 2026-11-30.
+- The Phase 1 prototype (`legacy/prototype-v1.html`) is removed from the published site; it stays in the git history (commit 16045d8). `.DS_Store` no longer tracked.
+- No model equation or parameter changed: modelled needs are identical to rc.1.
+- Evidence: `node --test` 77 passed, 1 skipped (new: `tests/exampleCourse.test.js`, number-format cases in `tests/pages.test.js`); headless Chrome at 1280 and 375 px with no console errors and no sideways scrolling; keyboard-only route; example report in 0.3 s.
+
 ## 2026-11-26 — Phases 9 and 10, release 3.0.0-rc.1
 
 - Phase 9: `js/config.js` (release version and date, live data off, feedback address in `TEAM_EMAIL`); `js/data/live.js` live → cached → baked fallback with provenance; weather provenance line in the report; `proxy/worker.js` and `proxy/README.md` (KDP dataset `TODO(team)`, not deployed); `pipeline/01b_download_kdp.py` with its tests.

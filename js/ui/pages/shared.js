@@ -5,14 +5,7 @@ import { LIVE_DATA_ENABLED } from '../../config.js';
 /** Shorthand for document.getElementById, as used throughout the page modules. */
 export const $ = id => document.getElementById(id);
 
-const numberFormat = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
-/** Format a number for display (en-GB, at most one decimal), or 'not available'. */
-export const formatNumber = value => Number.isFinite(value) ? numberFormat.format(value) : 'not available';
-
-const volumeFormat = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
-/** Format a volume in m³ (whole cubic metres), or 'not available'. */
-export const formatVolume = value => Number.isFinite(value) ? volumeFormat.format(value) : 'not available';
-
+export { formatArea, formatDepth, formatDistance, formatPercent, formatRatio, formatValue, formatVolume } from '../format.js';
 /** Escape text for safe interpolation into HTML strings. */
 export const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[character]);
 

@@ -67,7 +67,9 @@ export function createRouter(appState) {
     renderNav() {
       const dots = document.getElementById('dots');
       dots.replaceChildren();
-      this.steps.forEach((step, index) => {
+      // One dot per numbered step; the introduction has no number and no dot (the
+      // Free Drop mark goes back to it), so the dots always match "Step n of N".
+      this.steps.filter(step => !step.intro).forEach((step, index) => {
         const item = document.createElement('li');
         const button = document.createElement('button');
         button.setAttribute('aria-label', `Step ${index + 1}: ${step.label}`);

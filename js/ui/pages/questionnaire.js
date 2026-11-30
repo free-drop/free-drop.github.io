@@ -1,6 +1,6 @@
 import { save } from '../../app/state.js';
 import { renderReview } from '../review.js';
-import { $, formatNumber } from './shared.js';
+import { $, formatDistance } from './shared.js';
 
 /**
  * Step 3 · Questionnaire and the review page that sends edits back to it.
@@ -111,7 +111,7 @@ function restoreAnswers(answers){
   });
   answersRestored=true;
 }
-function quizEnter(st){ restoreAnswers(st.answers||{}); const station=data.stations.stations[String(st.region?.station)]; $('qRegion').innerHTML = st.region ? `${st.region.name}<small style="display:block;margin-top:4px;font:400 .85rem var(--sans);color:var(--muted)">Postcode ${st.region.postcode}<br>${station?.name||'No KNMI station'}${Number.isFinite(st.region.stationDistanceKm)?`, ${formatNumber(st.region.stationDistanceKm)} km away`:''}</small>` : ''; quizSync(); }
+function quizEnter(st){ restoreAnswers(st.answers||{}); const station=data.stations.stations[String(st.region?.station)]; $('qRegion').innerHTML = st.region ? `${st.region.name}<small style="display:block;margin-top:4px;font:400 .85rem var(--sans);color:var(--muted)">Postcode ${st.region.postcode}<br>${station?.name||'No KNMI station'}${Number.isFinite(st.region.stationDistanceKm)?`, ${formatDistance(st.region.stationDistanceKm)} km away`:''}</small>` : ''; quizSync(); }
 $('qform').addEventListener('input',quizSync); $('qform').addEventListener('change',quizSync);
 $('qform').addEventListener('click',e=>{ const b=e.target.closest('.clr'); if(!b) return; const q=b.closest('.q'); q.querySelectorAll('input').forEach(i=>{ if(i.type==='checkbox'||i.type==='radio') i.checked=false; else i.value=''; }); q.querySelectorAll('select').forEach(x=>x.selectedIndex=0); quizSync(); });
 let returnToReview = false;
@@ -142,5 +142,14 @@ function renderReviewPage(st) {
   $('reviewContinue').onclick = () => WW.go('report');
 }
 
-return { quizEnter, renderReviewPage };
+/** Replace all answers (example course): clear the form, store them, restore on next entry. */
+function loadAnswers(answers) {
+  $('qform').reset();
+  answersRestored = false;
+  returnToReview = false;
+  WW.state.answers = answers;
+  save();
+}
+
+return { quizEnter, renderReviewPage, loadAnswers };
 }

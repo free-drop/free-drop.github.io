@@ -2,7 +2,7 @@ import { save } from '../../app/state.js';
 import { loadClimate } from '../../data/loadData.js';
 import { nearestStation, searchAddressesOrKeepPostcode } from '../../data/location.js';
 import { droughtCheck } from '../../model/checks.js';
-import { $, formatNumber } from './shared.js';
+import { $, formatDepth, formatDistance } from './shared.js';
 
 /**
  * Step 2 · Location: the water-board map, postcode and address search, and location facts.
@@ -97,9 +97,9 @@ function droughtSummary(check){
   if(check.status!=='info'||!check.value) return check.reason||check.explanation;
   const value=check.value;
   const deficit2018=Number.isFinite(value.deficit2018Mm)
-    ? `${formatNumber(value.deficit2018Mm)} mm`
+    ? `${formatDepth(value.deficit2018Mm)} mm`
     : 'not available for this station';
-  return `Median year ${value.medianYear}: ${formatNumber(value.medianDeficitMm)} mm; 2018: ${deficit2018}; latest season ${value.mostRecentYear}: ${formatNumber(value.mostRecentDeficitMm)} mm; ≥ ${formatNumber(value.thresholdMm)} mm: ${value.yearsAtOrAboveThreshold} of ${value.yearsAssessed} years.`;
+  return `Median year ${value.medianYear}: ${formatDepth(value.medianDeficitMm)} mm; 2018: ${deficit2018}; latest season ${value.mostRecentYear}: ${formatDepth(value.mostRecentDeficitMm)} mm; ≥ ${formatDepth(value.thresholdMm)} mm: ${value.yearsAtOrAboveThreshold} of ${value.yearsAssessed} years.`;
 }
 
 async function renderLocationFacts(region){
@@ -108,7 +108,7 @@ async function renderLocationFacts(region){
   const board=U[region.waterschap];
   const stationSummary=data.stations.stations[String(region.station)];
   const stationName=stationSummary?.name||`KNMI station ${region.station||'not assigned'}`;
-  const stationDistance=Number.isFinite(region.stationDistanceKm)?`${formatNumber(region.stationDistanceKm)} km`:'distance not available';
+  const stationDistance=Number.isFinite(region.stationDistanceKm)?`${formatDistance(region.stationDistanceKm)} km`:'distance not available';
   const distant=Number.isFinite(region.stationDistanceKm)&&region.stationDistanceKm>stationDistanceWarningKm;
   if(region.addressBased) appendLocationFact(found,'Location point','Based on your address',`PDOK Locatieserver; postcode ${region.postcode}.`);
   appendLocationFact(found,'Water board',`${board.name} — ${board.hh?'Hoogheemraadschap':'Waterschap'}`,'waterschappen.json');
@@ -214,5 +214,17 @@ if(WW.state.region && PC[WW.state.region.pc4]){
     ? {lat:saved.lat,lon:saved.lon,station:saved.station,distanceKm:saved.stationDistanceKm}
     : null;
   place(PC[saved.pc4],saved.pc4,$('pc').value,addressSelection);
+  if(saved.example){ WW.state.region={...WW.state.region,example:true}; save(); }
 }
+
+/** Place the course at a known four-digit postcode, as if the user had entered it (used by the example course). */
+function placePostcode(pc4, shown) {
+  if (!PC[pc4]) return false;
+  $('pc').value = shown;
+  $('pcMsg').textContent = '';
+  place(PC[pc4], pc4, shown);
+  return true;
+}
+
+return { placePostcode };
 }

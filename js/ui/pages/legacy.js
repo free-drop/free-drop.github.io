@@ -1,11 +1,12 @@
 import { createRouter } from '../../app/router.js';
-import { state, stateNotice } from '../../app/state.js';
+import { save, state, stateNotice } from '../../app/state.js';
 import { setupHome } from './home.js';
 import { setupLocation } from './location.js';
 import { setupQuestionnaire } from './questionnaire.js';
 import { setupReport } from './report.js';
 import { $, createWeather } from './shared.js';
 import { setupSuggestions } from './suggestions.js';
+import { EXAMPLE_POSTCODE, exampleAnswers } from '../../data/exampleCourse.js';
 
 /**
  * Boot the app: create the router, wire each page module and register the steps.
@@ -27,8 +28,8 @@ if(stateNotice){
 
 const weather = createWeather(data);
 const context = { data, WW, weather };
-setupLocation(context);
-const { quizEnter, renderReviewPage } = setupQuestionnaire(context);
+const { placePostcode } = setupLocation(context);
+const { quizEnter, renderReviewPage, loadAnswers } = setupQuestionnaire(context);
 const renderReport = setupReport(context);
 const renderSuggestions = setupSuggestions(context);
 
@@ -44,6 +45,15 @@ $('start').addEventListener('click',()=>WW.go('location'));
 $('toHome').addEventListener('click',()=>WW.go('home'));
 
 setupHome();
+
+// "Try an example course": a made-up course near Enschede, straight to its report.
+$('tryExample')?.addEventListener('click', () => {
+  if (!placePostcode(EXAMPLE_POSTCODE.pc4, EXAMPLE_POSTCODE.shown)) return;
+  WW.state.region = { ...WW.state.region, example: true };
+  loadAnswers(exampleAnswers());
+  save();
+  WW.go('report');
+});
 
 /* To add a page later:
    1. WW.register({ id:'soil', label:'Soil and turf', html:'<div class="wrap">…</div>', onEnter:(state)=>{ … state.region … } });
