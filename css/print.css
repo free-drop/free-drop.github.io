@@ -26,6 +26,13 @@
   .dry-year-svg .bar-2018{fill:#17231d}
   .dry-year-svg .chart-actual{stroke:#17231d}
   .chart-table{display:none}
+  .chart-legend i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .chart-legend .legend-p50{background:#59645c}
+  .chart-legend .legend-p90{background:#a83d32}
+  .chart-legend .legend-2018,.chart-legend .legend-actual{background:#17231d}
+  #dismissReleaseBanner{display:none!important}
+  .release-banner{background:none!important;color:#46534a!important;padding:0 0 4mm}
+  .print-suggestions .fine{font-size:8pt;margin:0 0 2mm}
   .print-suggestions{display:block;padding:4mm 0;border-bottom:1px solid #c5ccc7}
   .print-suggestions h4{font-size:10pt;margin:2mm 0}
   .print-suggestions ul{font-size:8pt;margin:1mm 0 2mm}

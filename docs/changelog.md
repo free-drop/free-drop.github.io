@@ -16,6 +16,8 @@
 - Data and assumptions is a collapsed section with a one-line summary, so the print and export buttons follow the checks directly. The printed report keeps its short data summary.
 - Release banner, `js/config.js` and `data/meta.json` at 3.0.0-rc.2, 2026-11-30.
 - The Phase 1 prototype (`legacy/prototype-v1.html`) is removed from the published site; it stays in the git history (commit 16045d8). `.DS_Store` no longer tracked.
+- Device check (2026-11-30, headless Chrome emulating 14 devices from a 320 px phone to a 2560 px monitor, phones and tablets in both orientations, every step of the tool): no sideways scrolling, nothing cut off and no console errors. Small controls (progress dots, Free Drop mark, Dismiss, "Back to the map", review "Edit", "How this was calculated") get invisible tap areas of about 44 px on touch screens; they look the same.
+- Print: the Dismiss button no longer prints, the chart legend keeps its colours, and an empty suggestion group says so instead of showing a bare heading.
 - No model equation or parameter changed: modelled needs are identical to rc.1.
 - Evidence: `node --test` 77 passed, 1 skipped (new: `tests/exampleCourse.test.js`, number-format cases in `tests/pages.test.js`); headless Chrome at 1280 and 375 px with no console errors and no sideways scrolling; keyboard-only route; example report in 0.3 s.
 

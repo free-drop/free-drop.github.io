@@ -190,7 +190,9 @@ function printSuggestionSummary(plan) {
     const items = plan.fallback
       ? plan.generalPractices.filter(solution => solution.stream === stream).map(solution => ({ solution, addresses: [] }))
       : plan.categories[stream];
-    return `<h4>${stream === 'use' ? 'Reduce water use' : 'Change water source'}</h4><ul>${items.map(item => {
+    const heading = `<h4>${stream === 'use' ? 'Reduce water use' : 'Change water source'}</h4>`;
+    if (!items.length) return `${heading}<p class="fine">No suggestions in this group for your answers.</p>`;
+    return `${heading}<ul>${items.map(item => {
       const solution = item.solution;
       const addresses = item.addresses.length
         ? ` — addresses: ${item.addresses.map(address => address.label).join(', ')}`

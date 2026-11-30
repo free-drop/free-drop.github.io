@@ -300,3 +300,10 @@ details.report-data .provenance{margin-top:18px}
 .hero .btn.ghost{margin-left:10px}
 @media (max-width:520px){.hero .btn.ghost{margin:12px 0 0}.surface-table,.storage-table{font-size:.84rem}.kv>div{grid-template-columns:1fr;gap:2px}.kv dd{text-align:left}}
 .f .fl,.f .fr{min-width:0}
+/* Touch screens: invisible hit areas of at least about 44 px around small controls, so they are easy to tap without changing how they look. */
+@media (pointer:coarse){
+.prog li button,#dismissReleaseBanner,#toHome,.back,.review-edit,details.calc summary{position:relative}
+#toHome,.prog li button{z-index:3}
+.prog li button::before{content:"";position:absolute;inset:-19px -2px}
+#dismissReleaseBanner::before,#toHome::before,.back::before,.review-edit::before,details.calc summary::before{content:"";position:absolute;inset:-11px -8px}
+}
