@@ -304,17 +304,11 @@ node --test
 3. Exports: `print.css` layout for a 2–3 page board summary with course postcode, date, station, parameter version, headline, chart, storage, top suggestions and a short data/assumptions box. Offer separate UTF-8-with-BOM CSV downloads: `inputs.csv` (question id/text/answer), `results_by_year.csv` (year/surface/gross mm/gross m³/deficit mm), and `parameters.csv` (path/value/bounds/unit/status/source key/title/note).
 4. Save & review: answers persist; add a chapter-grouped review step before the report, show “Skipped” for blank answers, and provide question-level Edit links that return to review after editing.
 
-### Phase 9 — Live data (optional, only if Phases 1–8 are done)
-1. `proxy/worker.js` (Cloudflare Worker style): once a day fetch this season's daily P and ETref for each station from the KNMI Data Platform (API key in an environment variable, never in the page), validate, store, serve `GET /season?station=290`.
-2. `js/data/live.js`: fetch with a 4 s timeout → last good copy in localStorage → baked snapshot. One source per report. Return `{ data, provenance: 'live'|'cached'|'baked', asOf }`.
-3. Report shows the provenance label; the current-season deficit is shown next to the historical distribution.
-4. Tests: live and baked agree over an overlapping period; the app works offline; malformed data falls back with a visible note.
+### Phase 9 — Live data (scaffold done; off in 3.0.0-rc.1)
+Status 2026-11-26: `js/config.js`, `js/data/live.js` (live → cached → baked with provenance and notes), the report's weather provenance line, `proxy/worker.js` + `proxy/README.md` and `pipeline/01b_download_kdp.py` exist and are tested. Open: the KDP dataset name, version and file pattern (`TODO(team)`), deploying the Worker, and showing the current-season deficit next to the historical distribution once live data is switched on. Do not set `LIVE_DATA_ENABLED = true` before the proxy is reviewed.
 
-### Phase 10 — Hardening and documentation
-1. Accessibility pass (labels, focus order, contrast), mobile layout at 375 px, keyboard-only run-through.
-2. Performance: precompute the map raster or switch it to SVG if first paint on a mid-range phone exceeds ~1 s.
-3. Finalise `docs/methods.md` (all equations with sources), `docs/assumptions.md` (every placeholder/assumption with range and effect), `docs/data-sources.md` (versions, dates, licences — KNMI data is CC BY 4.0), `docs/changelog.md` (v1 → v3 story).
-4. Tag version `v3.0.0` in `data/meta.json`.
+### Phase 10 — Hardening and documentation (done for 3.0.0-rc.1)
+Status 2026-11-26: error handler and corrupt-state recovery; accessibility pass (labels, heading focus, contrast ≥ 4.5:1, keyboard-only route, 375 px); performance (report at 4× throttling 41.7 s → 1.6 s; map < 1 s so not pre-rendered); `legacy.js` split into page modules; test banner, privacy note, feedback link; docs: `methods.md`, `assumptions.md` (table with effects), `data-sources.md` (KNMI CC BY 4.0 verified), `handover.md`, `deploy.md`, `magic-numbers.md`, `changelog.md`; `data/meta.json` and `js/config.js` at `3.0.0-rc.1`. After testing with the challenge providers, tag `v3.0.0`. Open proposals for the team are in `docs/magic-numbers.md` and `docs/handover.md` §3.
 
 ---
 

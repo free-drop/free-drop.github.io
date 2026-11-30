@@ -5,33 +5,65 @@ function emptyState() {
   return { schemaVersion: SCHEMA_VERSION, region: null, answers: {} };
 }
 
+export let stateNotice = null;
+
+function availableStorage() {
+  try {
+    return globalThis.localStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Load and validate saved application state.
  * @returns {{schemaVersion: number, region: object|null, answers: object}}
  */
-export function load() {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved === null) return emptyState();
-
-  const parsed = JSON.parse(saved);
-  if (
-    parsed === null ||
-    typeof parsed !== 'object' ||
-    Array.isArray(parsed) ||
-    parsed.schemaVersion !== SCHEMA_VERSION ||
-    (parsed.region !== null && typeof parsed.region !== 'object') ||
-    parsed.answers === null ||
-    typeof parsed.answers !== 'object' ||
-    Array.isArray(parsed.answers)
-  ) {
-    throw new TypeError(`Saved Free Drop data is not valid for schema ${SCHEMA_VERSION}.`);
+export function load(storage = availableStorage()) {
+  stateNotice = null;
+  if (!storage) {
+    stateNotice = 'Browser storage is unavailable; saved answers could not be restored.';
+    return emptyState();
   }
 
-  return {
-    schemaVersion: SCHEMA_VERSION,
-    region: parsed.region,
-    answers: parsed.answers
-  };
+  let saved;
+  try {
+    saved = storage.getItem(STORAGE_KEY);
+  } catch {
+    stateNotice = 'Browser storage is unavailable; saved answers could not be restored.';
+    return emptyState();
+  }
+  if (saved === null) return emptyState();
+
+  try {
+    const parsed = JSON.parse(saved);
+    if (
+      parsed === null ||
+      typeof parsed !== 'object' ||
+      Array.isArray(parsed) ||
+      parsed.schemaVersion !== SCHEMA_VERSION ||
+      (parsed.region !== null && (typeof parsed.region !== 'object' || Array.isArray(parsed.region))) ||
+      parsed.answers === null ||
+      typeof parsed.answers !== 'object' ||
+      Array.isArray(parsed.answers)
+    ) {
+      throw new TypeError(`Saved Free Drop data is not valid for schema ${SCHEMA_VERSION}.`);
+    }
+
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      region: parsed.region,
+      answers: parsed.answers
+    };
+  } catch {
+    try {
+      storage.removeItem(STORAGE_KEY);
+      stateNotice = 'Saved answers were unreadable and have been cleared. Please start again.';
+    } catch {
+      stateNotice = 'Saved answers were unreadable and could not be cleared. Please clear this site’s browser data and reload.';
+    }
+    return emptyState();
+  }
 }
 
 export const state = load();
@@ -47,7 +79,9 @@ export function save(nextState = state) {
     region: nextState.region ?? null,
     answers: nextState.answers ?? {}
   };
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+  const storage = availableStorage();
+  if (!storage) throw new Error('Browser storage is unavailable; Free Drop could not save your answers.');
+  storage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
   Object.assign(state, snapshot);
 }
 
@@ -56,7 +90,9 @@ export function save(nextState = state) {
  * @returns {void}
  */
 export function clear() {
-  localStorage.removeItem(STORAGE_KEY);
+  const storage = availableStorage();
+  if (!storage) throw new Error('Browser storage is unavailable; Free Drop could not clear your answers.');
+  storage.removeItem(STORAGE_KEY);
   Object.assign(state, emptyState());
 }
 

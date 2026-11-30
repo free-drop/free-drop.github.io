@@ -1,5 +1,22 @@
 # Changelog
 
+## From v1 to v3: the story in short
+
+- **v1, the Phase 1 prototype (September–October 2026).** One HTML page: a map of the 21 water boards, a postcode lookup, a questionnaire, rule-of-thumb checks against fixed reference values, a High/Low drought label per water board, and a list of solutions from the solution database.
+- **v2, the model (Phases 1–5, November 2026).** The page was split into modules and data files, and the checks were replaced by a daily FAO-56 soil-water balance per surface with KNMI Makkink evaporation and Staringreeks soils, giving P50, P90 and 2018 irrigation need with sensitivity ranges. Every parameter got a source or an explicit assumption/placeholder status, and an offline pipeline builds the climate for all eligible KNMI stations.
+- **v3, ready for testers (Phases 6–10).** Questionnaire rebuilt around what the model needs, pond storage and self-sufficiency, nearest eligible station per postcode and optional address search, a report with headline, dry-year chart, provenance and CSV exports, suggestions tied to the NGF guide, a live-data scaffold (off), and release hardening: error recovery, accessibility, a much faster report, page modules, and the test-release banner, privacy note and feedback link. Version 3.0.0-rc.1 is the build for testing with De WaterBank and the NGF.
+
+## 2026-11-26 — Phases 9 and 10, release 3.0.0-rc.1
+
+- Phase 9: `js/config.js` (release version and date, live data off, feedback address in `TEAM_EMAIL`); `js/data/live.js` live → cached → baked fallback with provenance; weather provenance line in the report; `proxy/worker.js` and `proxy/README.md` (KDP dataset `TODO(team)`, not deployed); `pipeline/01b_download_kdp.py` with its tests.
+- 10.1: global error handler; corrupt or unavailable saved state is cleared with a notice; plain-language message when the climate file cannot be downloaded; the station's climate download starts when a location is chosen, so the report works if the connection drops afterwards.
+- 10.2: decorative map pin hidden from screen readers (fixes the failing a11y test); focus moves to each page heading; the intro ripples and the progress bar no longer cause sideways scrolling at 375 px; favicon added (removes a 404 in the console). Contrast checked: all text pairs at least 4.5:1.
+- 10.3: report render with unknown soil at 4× CPU throttling went from 41.7 s to 1.6 s: sensitivity runs only the varied surface and validated climate data is reused. Output is byte-identical; new `tests/performance.test.js`.
+- 10.4: `legacy.js` split into page modules without behaviour change (report and suggestions text identical in a scripted before/after run); `docs/magic-numbers.md` lists remaining literals and proposals for the team.
+- 10.5–10.6: test-release banner, privacy note and feedback link; `docs/deploy.md`, `docs/handover.md` (yearly update, decision owners, open decisions, 10-minute manual test script); assumptions table with effects on a typical course (`pipeline/06_assumptions_table.mjs`); data licences (KNMI CC BY 4.0, checked on the KNMI Data Platform); `data/meta.json` 3.0.0-rc.1 with release note; README.
+- 2026-11-30: report volumes shown as whole m³ with thousands separators (headline, checks and explanations); station distance in the questionnaire rounded like elsewhere; feedback address set.
+- Evidence: `node --test` and the Python unit tests pass; headless Chrome run-through at 1280 px and 375 px with no console errors, keyboard-only route, offline check and 4× throttled timing.
+
 ## 2026-11-26 — Phase 8, report and exports
 
 - Added a decision-first report headline, per-surface P50/P90/2018 SVG and table, a plain-language storage summary, and detailed data/assumption provenance. The report links to missing questionnaire inputs when total use is not assessed.

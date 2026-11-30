@@ -2,6 +2,9 @@ import { droughtFrequency, runCourse, sensitivity, summarise } from './demand.js
 import { runStorageYear } from './storage.js';
 import { percentile } from './units.js';
 
+/** Whole number with en-GB thousands separators, for m³ and m² in explanations. */
+const whole = value => new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 }).format(value);
+
 const SURFACES = [
   { id: 'greens', label: 'Greens', flag: 'distG' },
   { id: 'tees', label: 'Tees', flag: 'distT' },
@@ -298,7 +301,7 @@ function totalUseCheck(answers, areaInfo, model, parameters, failure, yearInfo, 
     demandBySurface: model.surfaces,
     annualResults: model.annualResults,
     reason: yearReason,
-    explanation: `Annual use is ${consumption.toFixed(0)} m³ (${consumptionMm.toFixed(0)} mm over ${totalAreaM2.toFixed(0)} m²); modelled need is ${model.totalSelectedM3.toFixed(0)} m³ (${model.basis}), with P50 ${model.totalP50M3.toFixed(0)} m³ and P90 ${model.totalP90M3.toFixed(0)} m³. Gap: ${(consumption - model.totalSelectedM3).toFixed(0)} m³; ratio: ${ratio.toFixed(2)} against on-target ≤ ${onTargetMax} and above ≤ ${aboveMax}.${methodText ? ` Figure source: ${methodText}.` : ''}${yearReason ? ` ${yearReason}` : ''}${areaInfo.estimated ? ' Areas were estimated from the number of holes and typical areas per hole.' : ''}${model.estimatedSoil ? ` ${model.soilExplanation}` : ''}${answer(answers.greensRootzone) === 'no' ? ' Greens use the selected site soil because they are not built on a sand root zone.' : ' Greens use the sand root zone.'}${answer(answers.fairwayPractice) === 'none' ? ' Fairways are not irrigated and are excluded from modelled need.' : ''}${answer(answers.fairwayPractice) === 'survival' ? ' Fairway full-care need is an upper bound; survival irrigation needs less.' : ''}`
+    explanation: `Annual use is ${whole(consumption)} m³ (${consumptionMm.toFixed(0)} mm over ${whole(totalAreaM2)} m²); modelled need is ${whole(model.totalSelectedM3)} m³ (${model.basis}), with P50 ${whole(model.totalP50M3)} m³ and P90 ${whole(model.totalP90M3)} m³. Gap: ${whole((consumption - model.totalSelectedM3))} m³; ratio: ${ratio.toFixed(2)} against on-target ≤ ${onTargetMax} and above ≤ ${aboveMax}.${methodText ? ` Figure source: ${methodText}.` : ''}${yearReason ? ` ${yearReason}` : ''}${areaInfo.estimated ? ' Areas were estimated from the number of holes and typical areas per hole.' : ''}${model.estimatedSoil ? ` ${model.soilExplanation}` : ''}${answer(answers.greensRootzone) === 'no' ? ' Greens use the selected site soil because they are not built on a sand root zone.' : ' Greens use the sand root zone.'}${answer(answers.fairwayPractice) === 'none' ? ' Fairways are not irrigated and are excluded from modelled need.' : ''}${answer(answers.fairwayPractice) === 'survival' ? ' Fairway full-care need is an upper bound; survival irrigation needs less.' : ''}`
   });
 }
 
@@ -356,7 +359,7 @@ function surfaceUseCheck(answers, areaInfo, model, parameters, failure, fairwayP
       flags: surfaceFlags,
       placeholdersUsed: model.placeholdersUsed,
       reason: null,
-      explanation: `${label} use is ${useM3.toFixed(0)} m³ (${(useM3 * 1000 / area).toFixed(0)} mm); selected need is ${reference.selectedMm.toFixed(0)} mm, P50 is ${reference.P50Mm.toFixed(0)} mm and P90 is ${reference.P90Mm.toFixed(0)} mm.${id === 'fairways' && fairwayPractice === 'survival' ? ' Full-care need is an upper bound; survival irrigation needs less.' : ''}`
+      explanation: `${label} use is ${whole(useM3)} m³ (${(useM3 * 1000 / area).toFixed(0)} mm); selected need is ${reference.selectedMm.toFixed(0)} mm, P50 is ${reference.P50Mm.toFixed(0)} mm and P90 is ${reference.P90Mm.toFixed(0)} mm.${id === 'fairways' && fairwayPractice === 'survival' ? ' Full-care need is an upper bound; survival irrigation needs less.' : ''}`
     });
   }
   const notAssessed = surfaces.filter(surface => surface.status === 'notAssessed')
@@ -565,7 +568,7 @@ function storageCheck(answers, context, data) {
     flags,
     estimated: catchmentValue === null,
     placeholdersUsed: placeholderPaths,
-    explanation: `Storage simulations start each season with the pond full. P50 self-sufficiency is ${p50SelfSufficiency.toFixed(0)}%; P90 (1-in-10 dry year) self-sufficiency is ${dryYearSelfSufficiency.toFixed(0)}%. ${storageNeededM3 === null ? 'The 100% P90 storage requirement is not achievable with the modelled inflows.' : `P90 capacity needed for 100% self-sufficiency is ${storageNeededM3.toFixed(0)} m³; each capacity candidate starts full.`} ${seepageNote}${catchmentNote}`
+    explanation: `Storage simulations start each season with the pond full. P50 self-sufficiency is ${p50SelfSufficiency.toFixed(0)}%; P90 (1-in-10 dry year) self-sufficiency is ${dryYearSelfSufficiency.toFixed(0)}%. ${storageNeededM3 === null ? 'The 100% P90 storage requirement is not achievable with the modelled inflows.' : `P90 capacity needed for 100% self-sufficiency is ${whole(storageNeededM3)} m³; each capacity candidate starts full.`} ${seepageNote}${catchmentNote}`
   });
 }
 
@@ -660,7 +663,7 @@ function allowedCheck(answers) {
   if (answers.allowed === 'unlimited') return check('allowed', 'Permitted extraction', 'info', {
     value: { consumptionM3: consumption, allowedM3: null, gapM3: null },
     unit: 'm³ per year',
-    explanation: `Reported consumption is ${consumption.toFixed(0)} m³; the course reports unlimited permitted extraction, so no permitted-volume exceedance is calculated.`
+    explanation: `Reported consumption is ${whole(consumption)} m³; the course reports unlimited permitted extraction, so no permitted-volume exceedance is calculated.`
   });
   const over = consumption > allowed;
   return check('allowed', 'Permitted extraction', 'info', {
@@ -668,7 +671,7 @@ function allowedCheck(answers) {
     unit: 'm³ per year',
     reference: { allowedM3: allowed },
     flags: over ? ['over'] : [],
-    explanation: `Reported consumption is ${consumption.toFixed(0)} m³ against a permitted amount of ${allowed.toFixed(0)} m³; ${over ? `it exceeds the permitted amount by ${(consumption - allowed).toFixed(0)} m³.` : 'it does not exceed the permitted amount.'}`
+    explanation: `Reported consumption is ${whole(consumption)} m³ against a permitted amount of ${whole(allowed)} m³; ${over ? `it exceeds the permitted amount by ${whole((consumption - allowed))} m³.` : 'it does not exceed the permitted amount.'}`
   });
 }
 

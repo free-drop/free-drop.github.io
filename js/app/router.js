@@ -1,3 +1,5 @@
+import { RELEASE_VERSION, TEAM_EMAIL } from '../config.js';
+
 /**
  * Create the prototype-compatible page router.
  * @param {object} appState Shared application state
@@ -33,6 +35,7 @@ export function createRouter(appState) {
     },
 
     go(id) {
+      const previous = this.current;
       this.steps.forEach(step => {
         step.el.hidden = step.id !== id;
       });
@@ -41,7 +44,19 @@ export function createRouter(appState) {
       window.scrollTo({ top: 0 });
 
       const step = this.steps.find(item => item.id === id);
+      const feedbackLink = document.getElementById('feedbackLink');
+      if (feedbackLink) {
+        const pageName = step?.label ?? 'Introduction';
+        feedbackLink.href = `mailto:${encodeURIComponent(TEAM_EMAIL)}?subject=${encodeURIComponent(`Free Drop ${RELEASE_VERSION} feedback — ${pageName}`)}`;
+      }
       if (step?.onEnter) step.onEnter(this.state);
+      if (previous && step) {
+        const heading = step.el.querySelector('h1, h2');
+        if (heading) {
+          heading.tabIndex = -1;
+          heading.focus({ preventScroll: true });
+        }
+      }
     },
 
     next() {

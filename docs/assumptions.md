@@ -1,5 +1,60 @@
 # Assumptions
 
+## Release 3.0.0-rc.1: every placeholder and assumption, with its effect
+
+Effect is measured with `demand.sensitivity()` (one parameter at a time, low and high bound, all other values at baseline) on a typical 18-hole course: KNMI station 290 (Twenthe), Staringreeks soil B01, seasons 1991–2026, areas from `typicalAreasPerHoleM2` × 18 (greens 13,356 m², tees 12,546 m², fairways 109,674 m², other 0 m²). Baseline course need: P50 38,682 m³, P90 54,563 m³. Effects are on the P90 need of that surface. Regenerate with `node pipeline/06_assumptions_table.mjs` after any parameter or climate change (see `docs/handover.md`).
+
+| Path | Value (range) | Status | Source or decision | Effect on the typical course |
+|---|---|---|---|---|
+| `surfaces.greens.Zr` | 0.1 (0.075–0.15) m | assumption | `poro2012` (informed by) | P90 428 mm at low, 379 mm at high; −654 m³ |
+| `surfaces.greens.MAD` | 0.4 (0.3–0.5) fraction | assumption | `allen1998` (informed by) | P90 428 mm at low, 390 mm at high; −511 m³ |
+| `surfaces.greens.refillTarget` | 1 (0.8–1) fraction | assumption | `nysgolfbmp` (informed by) | Used; not in the one-at-a-time set. 0.8 (deficit irrigation) would lower need. |
+| `surfaces.tees.Kc` | 0.85 (0.75–1) fraction | assumption | `aamlid2016` (informed by) | P90 316 mm at low, 483 mm at high; +2,087 m³ |
+| `surfaces.tees.Zr` | 0.15 (0.1–0.2) m | assumption | `poro2012` (informed by) | P90 422 mm at low, 372 mm at high; −629 m³ |
+| `surfaces.tees.MAD` | 0.45 (0.35–0.55) fraction | assumption | `allen1998` (informed by) | P90 407 mm at low, 349 mm at high; −722 m³ |
+| `surfaces.tees.refillTarget` | 1 (0.8–1) fraction | assumption | `nysgolfbmp` (informed by) | Used; not in the one-at-a-time set. 0.8 (deficit irrigation) would lower need. |
+| `surfaces.fairways.Zr` | 0.2 (0.15–0.3) m | assumption | `poro2012` (informed by) | P90 431 mm at low, 368 mm at high; −6,896 m³ |
+| `surfaces.fairways.MAD` | 0.5 (0.4–0.6) fraction | assumption | `murphy2002` (informed by) | P90 401 mm at low, 331 mm at high; −7,624 m³ |
+| `surfaces.fairways.refillTarget` | 1 (0.8–1) fraction | assumption | `nysgolfbmp` (informed by) | Used; not in the one-at-a-time set. 0.8 (deficit irrigation) would lower need. |
+| `surfaces.other.Zr` | 0.3 (0.2–0.5) m | assumption | `poro2012` (informed by) | P90 450 mm at low, 377 mm at high (no area on the typical course) |
+| `surfaces.other.MAD` | 0.5 (0.4–0.6) fraction | assumption | `murphy2002` (informed by) | P90 449 mm at low, 379 mm at high (no area on the typical course) |
+| `surfaces.other.refillTarget` | 1 (0.8–1) fraction | assumption | `nysgolfbmp` (informed by) | Used; not in the one-at-a-time set. 0.8 (deficit irrigation) would lower need. |
+| `sandRootzone.thetaWP` | 0.02 (0.01–0.05) m³/m³ | assumption | `staring2018` (informed by) | Changes TAW of sand-based greens and tees; not in the one-at-a-time set. |
+| `season.initialDepletionMm` | 0 mm | assumption | Team choice | Not varied; a dry start would raise early-season need. |
+| `soilWaterReference.fieldCapacityPF` | 2 pF | assumption | Team choice | Convention; pF 2.5 would lower TAW on all native soils. |
+| `soilWaterReference.wiltingPointPF` | 4.2 pF | assumption | Team choice | Convention. |
+| `capillaryRiseMmPerDay` | 0 mm per day | assumption | Team choice | Not varied; on shallow groundwater (flagged in output) need is overestimated. |
+| `stationDistanceWarningKm` | 25 km | assumption | Team choice | Only changes when the distance warning and "estimated" label appear. |
+| `stationMinSeasons` | 20 complete seasons | assumption | Team choice | Changes which stations are eligible, not results at an eligible station. |
+| `stationMaxGapSeasons` | 2 seasons | assumption | Team choice | Changes which stations are eligible, not results at an eligible station. |
+| `useBands.onTargetMax` | 1 ratio to modelled P90 need | assumption | Team choice | Moves the on-target/above boundary of the use checks; need itself is unchanged. |
+| `useBands.aboveMax` | 1.25 ratio to modelled P90 need | assumption | Team choice | Moves the above/well-above boundary of the use checks; need itself is unchanged. |
+| `DUbyCondition.new` | 0 fraction | placeholder | TODO(team): source needed | Not used in the current calculation (placeholder). |
+| `DUbyCondition.average` | 0 fraction | placeholder | TODO(team): source needed | Not used in the current calculation (placeholder). |
+| `DUbyCondition.old` | 0 fraction | placeholder | TODO(team): source needed | Not used in the current calculation (placeholder). |
+| `fairwaySurvival.MAD` | 0 fraction | placeholder | TODO(team): source needed | Not used in the current calculation (placeholder). |
+| `fairwaySurvival.refillTarget` | 0 fraction | placeholder | TODO(team): source needed | Not used in the current calculation (placeholder). |
+| `selfSufficiencyLowThreshold` | 0.5 fraction | assumption | Team choice | Decides when the low-self-sufficiency flag is raised. |
+| `seepageMmPerDay` | 0 mm per day | placeholder | TODO(team): source needed | At 0 the pond never leaks, so self-sufficiency is optimistic. |
+
+Sourced uncertain parameters, for comparison (same course):
+
+| Path | Value (range) | Effect |
+|---|---|---|
+| `surfaces.greens.Kc` | 0.8 (0.75–1) | P90 368 mm at low, 548 mm at high; +2,407 m³ |
+| `surfaces.greens.p` | 0.4 (0.3–0.5) | P90 406 mm at low, 412 mm at high; +78 m³ |
+| `surfaces.greens.DU` | 0.7 (0.55–0.8) | P90 524 mm at low, 360 mm at high; −2,186 m³ |
+| `surfaces.tees.p` | 0.4 (0.3–0.5) | P90 397 mm at low, 406 mm at high; +107 m³ |
+| `surfaces.tees.DU` | 0.7 (0.55–0.8) | P90 514 mm at low, 353 mm at high; −2,015 m³ |
+| `surfaces.fairways.Kc` | 0.9 (0.84–1) | P90 371 mm at low, 450 mm at high; +8,619 m³ |
+| `surfaces.fairways.p` | 0.4 (0.3–0.5) | P90 383 mm at low, 410 mm at high; +2,964 m³ |
+| `surfaces.fairways.DU` | 0.7 (0.55–0.8) | P90 517 mm at low, 356 mm at high; −17,729 m³ |
+| `surfaces.other.Kc` | 1 (0.9–1.1) | P90 368 mm at low, 466 mm at high (no area on the typical course) |
+| `surfaces.other.p` | 0.4 (0.3–0.5) | P90 394 mm at low, 452 mm at high (no area on the typical course) |
+| `surfaces.other.DU` | 0.7 (0.55–0.8) | P90 544 mm at low, 374 mm at high (no area on the typical course) |
+
+Largest effects on course volume: `fairways.DU` (17,729 m³), `fairways.Kc` (8,619 m³), `fairways.MAD` (7,624 m³), `fairways.Zr` (6,896 m³). Fairway DU and Kc dominate because fairways are about four-fifths of the irrigated area; these are the first values to measure at a course visit.
+
 ## Phase 2 data status
 
 - Physical parameters have sourced, assumption, and placeholder statuses. Placeholder values remain provisional and must not be interpreted as measured data; the model reports the placeholder paths used in its output.

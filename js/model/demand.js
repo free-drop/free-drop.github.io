@@ -253,10 +253,16 @@ function summarizeValues(values, fraction) {
  * @returns {Map<number, object[]>} Calendar year to rows
  * @see parameters.json#season
  */
+const groupedClimateCache = new WeakMap();
+
 function groupClimateByYear(climate) {
   if (!Array.isArray(climate) || climate.length === 0) {
     throw new RangeError('climate must contain daily rows.');
   }
+  // Climate arrays are loaded once and never mutated, so validation and grouping are reused
+  // across the many sensitivity runs. A changed length invalidates the cached entry.
+  const cached = groupedClimateCache.get(climate);
+  if (cached && cached.length === climate.length) return cached.grouped;
   const grouped = new Map();
   const seenDates = new Set();
   for (const day of climate) {
@@ -273,6 +279,7 @@ function groupClimateByYear(climate) {
     if (!grouped.has(year)) grouped.set(year, []);
     grouped.get(year).push(day);
   }
+  groupedClimateCache.set(climate, { length: climate.length, grouped });
   return grouped;
 }
 
@@ -337,8 +344,14 @@ function withSurfaceParameter(params, surfaceName, parameterName, value) {
 }
 
 function demandAtBasis(climate, course, params, soils, surfaceName, basis) {
-  const summary = summarise(runCourse(climate, course, params, soils));
-  const value = summary.surfaces[surfaceName][basis];
+  // A surface's P50/P90/2018 summary depends only on that surface's own annual series,
+  // so only the varied surface is simulated (same result as summarise(runCourse(...)), ~4x faster).
+  const groupedDays = groupClimateByYear(climate);
+  const records = [...groupedDays.keys()].sort((left, right) => left - right).map(year => ({
+    ...runCourseSurface(groupedDays.get(year), surfaceName, course, params, soils),
+    year
+  }));
+  const value = summarizeSeries(records, 'grossVolumeM3', 'igrossMm')[basis];
   if (!value) throw new RangeError(`No demand result is available for ${basis}.`);
   return value.grossMm;
 }

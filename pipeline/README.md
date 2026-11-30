@@ -24,7 +24,11 @@ python3 -m unittest pipeline/test_pipeline.py
 node --test
 ```
 
+From 2027, use `01b_download_kdp.py`; the old script stops working when KNMI closes the daggegevens service at the end of 2026. Before the first KDP run, the team must verify and fill `KDP_DATASET_NAME`, `KDP_DATASET_VERSION`, and `KDP_FILE_PATTERN` in the script. Store the API key only in `KNMI_KDP_API_KEY`; the downloader sends it in the KDP `Authorization` header and never writes it to a file.
+
 For every KNMI station returned with RH and EV24, script 01 writes unchanged raw text and a request sidecar in `pipeline/raw/knmi/`, plus tidy daily CSV files and `stations_meta.csv`. A season is complete when at least 95% of expected days contain both RH and EV24. The shared `js/data/stationEligibility.js` function then requires at least `stationMinSeasons` complete seasons and a latest complete season no more than `stationMaxGapSeasons` years behind the latest season in the dataset. Scripts 03 and 04 print kept/dropped status and rejection reasons; script 04 also excludes each incomplete season from results. The Python postcode builder calls the shared JavaScript eligibility function through Node, so Node.js must be available for that step too.
+
+The KDP route uses the official Open Data API file-list and temporary-download-URL endpoints. Its dataset and filename format are not selected yet. `01b_download_kdp.py` reuses the KNMI response parser and output writer once the team has confirmed that the chosen files use the same documented daily format; otherwise add and validate a dataset-specific parser before using it. It writes the same `daily_<station>.csv` and `stations_meta.csv` outputs without changing model data.
 
 KNMI states that this script-download method stops at the end of 2026; future updates need the KNMI Data Platform (KDP) and an API key.
 

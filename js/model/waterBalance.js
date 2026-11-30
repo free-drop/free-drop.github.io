@@ -249,7 +249,21 @@ function readMonthDay(value, name) {
  * @returns {object[]} Ordered observations with parsed month and year
  * @see parameters.json#season
  */
+const seasonCache = new WeakMap();
+
 function selectSeason(days, config) {
+  // Same days array and season window always give the same validated selection; reuse it
+  // across sensitivity runs. simulateDay only reads the returned rows.
+  const key = `${config.seasonStart}-${config.seasonEnd}-${days.length}`;
+  const cachedByWindow = seasonCache.get(days);
+  if (cachedByWindow?.has(key)) return cachedByWindow.get(key);
+  const selected = selectSeasonUncached(days, config);
+  if (!cachedByWindow) seasonCache.set(days, new Map([[key, selected]]));
+  else cachedByWindow.set(key, selected);
+  return selected;
+}
+
+function selectSeasonUncached(days, config) {
   const dates = new Set();
   const parsed = days.map(day => {
     if (!day || typeof day.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day.date)) {

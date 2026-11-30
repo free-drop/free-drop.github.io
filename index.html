@@ -5,11 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#dde5de">
   <title>Free Drop — Every drop should have a job.</title>
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/print.css" media="print">
 </head>
 <body>
+<aside class="release-banner" id="releaseBanner" role="status">
+  <span id="releaseBannerText">Free Drop – test version v3.0.0-rc.1, 2026-11-26. Results are for testing and discussion, not for decisions.</span>
+  <button type="button" id="dismissReleaseBanner" aria-label="Dismiss test release notice">Dismiss</button>
+</aside>
 <div class="wrap">
   <header class="bar">
     <button class="mark" id="toHome" aria-label="Back to the introduction">Free Drop</button>
@@ -60,7 +65,7 @@
         <div class="frame" id="frame">
           <canvas id="map" role="img" aria-label="Map of the Netherlands divided into the 21 waterschappen, with a pin on the location of your postcode."></canvas>
           <svg class="dikes" id="dikes" viewBox="0 0 389 435" aria-hidden="true"></svg>
-          <div class="pin" id="pin" aria-hidden="true"><svg viewBox="0 0 30 40"><path d="M15 39C15 39 2 24 2 14a13 13 0 0 1 26 0C28 24 15 39 15 39Z" fill="currentColor" stroke="var(--ink)" stroke-width="2"/><circle cx="15" cy="14" r="5" fill="var(--bg)"/></svg><span class="ring"></span></div>
+          <div class="pin" id="pin" aria-hidden="true"><svg viewBox="0 0 30 40" aria-hidden="true" focusable="false"><path d="M15 39C15 39 2 24 2 14a13 13 0 0 1 26 0C28 24 15 39 15 39Z" fill="currentColor" stroke="var(--ink)" stroke-width="2"/><circle cx="15" cy="14" r="5" fill="var(--bg)"/></svg><span class="ring"></span></div>
           <div class="tip" id="tip"></div>
           <p class="cap">Boundaries from the Unie van Waterschappen, simplified for display. Not for legal use.</p>
         </div>
@@ -87,6 +92,13 @@
 
     <!-- Later steps are added with WW.register(...) at the bottom of this file -->
   </main>
+  <footer class="site-footer">
+    <section aria-labelledby="privacy-title">
+      <h2 id="privacy-title">Privacy</h2>
+      <p>Your answers are stored only in this browser. Nothing is sent anywhere except text typed into optional address search, which goes to PDOK. No analytics or tracking cookies are used.</p>
+    </section>
+    <p class="feedback"><a id="feedbackLink" href="mailto:ldvynck@gmail.com">Send feedback</a></p>
+  </footer>
 </div>
 <script type="module" src="js/main.js"></script>
 </body>

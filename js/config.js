@@ -1,0 +1,5 @@
+export const RELEASE_VERSION = 'v3.0.0-rc.1';
+export const RELEASE_DATE = '2026-11-26';
+export const LIVE_DATA_ENABLED = false;
+export const LIVE_ENDPOINT = '';
+export const TEAM_EMAIL = 'ldvynck@gmail.com';

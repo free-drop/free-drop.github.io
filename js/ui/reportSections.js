@@ -8,6 +8,9 @@ const SURFACES = [
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[character]);
+const formatVolume = value => Number.isFinite(value)
+  ? new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 }).format(value)
+  : 'not available';
 const formatNumber = value => Number.isFinite(value)
   ? new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 }).format(value)
   : 'not available';
@@ -33,7 +36,7 @@ export function renderReportHeadline(totalUse) {
     ? value.gapM3 / totalUse.reference.selectedM3 * 100
     : null;
   return `<section class="report-headline" aria-labelledby="headline-title"><h3 id="headline-title">At a glance</h3>
-    <p>For ${escapeHtml(basis)}, modelled need is <strong>${formatNumber(totalUse.reference?.selectedM3)} m³</strong> (range ${formatNumber(totalUse.range?.low)}–${formatNumber(totalUse.range?.high)} m³); actual use is <strong>${formatNumber(value.consumptionM3)} m³</strong>; the gap is <strong>${formatNumber(value.gapM3)} m³${gapPercent === null ? '' : ` (${formatNumber(gapPercent)}%)`}</strong>.</p></section>`;
+    <p>For ${escapeHtml(basis)}, modelled need is <strong>${formatVolume(totalUse.reference?.selectedM3)} m³</strong> (range ${formatVolume(totalUse.range?.low)}–${formatVolume(totalUse.range?.high)} m³); actual use is <strong>${formatVolume(value.consumptionM3)} m³</strong>; the gap is <strong>${formatVolume(value.gapM3)} m³${gapPercent === null ? '' : ` (${formatNumber(gapPercent)}%)`}</strong>.</p></section>`;
 }
 
 function annualSurfaceValue(annualResults, year, surface, key) {

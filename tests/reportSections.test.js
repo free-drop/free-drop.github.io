@@ -75,3 +75,15 @@ test('storage summary uses plain 1-in-10 dry-year wording and preserves caveats'
   assert.match(markup, /42%/);
   assert.match(markup, /seepage is not included/);
 });
+
+test('headline volumes are whole cubic metres with thousands separators', () => {
+  const html = renderReportHeadline({
+    ...fullTotalUse,
+    value: { consumptionM3: 48000, gapM3: 267.6 },
+    reference: { selectedM3: 47732.4 },
+    range: { low: 41364.7, high: 61176.4 }
+  });
+  assert.match(html, /47,732 m³/);
+  assert.match(html, /range 41,365–61,176 m³/);
+  assert.doesNotMatch(html, /\d\.\d m³/);
+});

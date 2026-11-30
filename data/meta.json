@@ -1,19 +1,28 @@
 {
   "_meta": {
-    "version": "0.0.0",
-    "built": null,
+    "version": "3.0.0-rc.1",
+    "built": "2026-11-26",
     "sources": [],
-    "notes": "Prototype datasets are carried forward pending source verification."
+    "notes": "Test release for challenge-provider testing. Prototype map and postcode datasets are carried forward pending source verification (see docs/data-sources.md).",
+    "releaseNote": [
+      "v1 (prototype): single HTML page with rule-of-thumb checks against fixed reference values and a High/Low drought label per water board.",
+      "Model: FAO-56 daily soil-water balance per surface (greens, tees, fairways, other) with KNMI Makkink evaporation and Staringreeks soils; P50, P90 and 2018 need with one-at-a-time sensitivity ranges.",
+      "Data: offline pipeline for all eligible KNMI stations (20+ complete seasons, up to 2026), nearest-station postcode assignment and optional PDOK address search.",
+      "Checks and storage: use compared with modelled need in team-agreed bands, pond self-sufficiency in a 1-in-10 dry year, drought frequency per station; every placeholder and assumption is shown in the report.",
+      "Report: headline, dry-year chart, storage summary, data provenance, print layout and CSV exports; suggestions linked to the NGF guide.",
+      "Release hardening (v3.0.0-rc.1): error handling and corrupt-state recovery, accessibility and 375 px layout, 10-25x faster report, page modules, test banner, privacy note, feedback link, live-data scaffold (off)."
+    ]
   },
-  "version": "0.0.0",
-  "built": null,
+  "version": "3.0.0-rc.1",
+  "built": "2026-11-26",
   "sources": {
     "knmi": {
       "title": "Daily KNMI station observations",
       "author": "Royal Netherlands Meteorological Institute (KNMI)",
       "year": 2026,
       "url": "https://www.daggegevens.knmi.nl/klimatologie/daggegevens",
-      "accessed": "placeholder"
+      "accessed": "2026-11-26",
+      "licence": "CC BY 4.0"
     },
     "pdok-locatieserver": {
       "title": "PDOK Locatieserver search API",
