@@ -31,9 +31,21 @@ function qField(q){
   if(q.type==='choice') return `<div class="yn choice" role="group" aria-label="${q.t}">${q.opts.map(option=>`<label><input type="radio" name="${q.id}" value="${optionId(option)}"><span>${optionLabel(option)}</span></label>`).join('')}</div>`;
   return `<textarea class="ta" name="${q.id}" rows="3" aria-label="${q.t}"></textarea>`;
 }
-$('qform').innerHTML = QS.map((q,i)=>(q.ch?`<h3 class="ch">${q.ch}</h3>`:'')+`<div class="q" data-id="${q.id}"><span class="qn">${String(i+1).padStart(2,'0')}</span><div><h4>${q.t}</h4>${q.hint?`<p class="hint">${q.hint}${q.year?' <span class="year-range"></span>':''}${q.link?` <a class="inline-link" href="${q.link.href}" target="_blank" rel="noopener">${q.link.label}</a>`:''}</p>`:''}${qField(q)}${q.type!=='text'?`<button type="button" class="clr" data-clr="${q.id}" hidden>${t('Clear answer')}</button>`:''}</div></div>`).join('')
+// Chapters: a heading where a chapter starts (not above every question), and a section list in the side panel.
+const CHAPTERS = [];
+QS.forEach(q=>{ const last=CHAPTERS[CHAPTERS.length-1]; if(q.ch&&(!last||last.title!==q.ch)) CHAPTERS.push({title:q.ch,index:CHAPTERS.length,ids:[]}); CHAPTERS[CHAPTERS.length-1]?.ids.push(q.id); });
+const chapterOf = id => CHAPTERS.find(chapter=>chapter.ids.includes(id));
+$('qform').innerHTML = QS.map((q,i)=>(chapterOf(q.id)?.ids[0]===q.id?`<h3 class="ch" id="qch-${chapterOf(q.id).index}" tabindex="-1">${q.ch}</h3>`:'')+`<div class="q" data-id="${q.id}"><span class="qn"><span class="qnum">${String(i+1).padStart(2,'0')}</span><span class="qtick" aria-hidden="true"></span><span class="visually-hidden qstate"></span></span><div><h4>${q.t}</h4>${q.hint?`<p class="hint">${q.hint}${q.year?' <span class="year-range"></span>':''}${q.link?` <a class="inline-link" href="${q.link.href}" target="_blank" rel="noopener">${q.link.label}</a>`:''}</p>`:''}${qField(q)}${q.type!=='text'?`<button type="button" class="clr" data-clr="${q.id}" hidden>${t('Clear answer')}</button>`:''}</div></div>`).join('')
   +`<div class="qgo"><button type="button" class="btn" id="qNext">${t('Continue')}</button><span class="note" id="qNote" role="status"></span></div>`;
 $('qTotal').textContent = t('of {n} answered', { n: QS.length });
+$('qsections').innerHTML = CHAPTERS.map(chapter=>`<li><a href="#qch-${chapter.index}" data-chapter="${chapter.index}"><span class="qs-title">${chapter.title}</span><span class="qs-count"></span></a></li>`).join('');
+$('qsections').addEventListener('click', event=>{
+  const link=event.target.closest('a[data-chapter]'); if(!link) return;
+  event.preventDefault();
+  const heading=$(`qch-${link.dataset.chapter}`);
+  heading.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});
+  heading.focus({preventScroll:true});
+});
 
 function readQ(q,fd){
   const g = n => fd.get(n);
@@ -76,6 +88,14 @@ function quizSync(){
       const total=el.querySelector('.tot'); total.textContent=r.blank?t('Optional: leave this empty to skip it.'):t('Total: {sum}% of 100%',{sum:r.sum||0}); total.classList.toggle('ok',r.ok&&!r.blank); }
   });
   $('qCount').textContent=done; $('qBar').style.width=(done/QS.length*100)+'%';
+  CHAPTERS.forEach(chapter=>{
+    const visible=chapter.ids.filter(id=>!f.querySelector(`[data-id="${id}"]`).hidden);
+    const answered=visible.filter(id=>f.querySelector(`[data-id="${id}"]`).classList.contains('done')).length;
+    const link=$('qsections').querySelector(`[data-chapter="${chapter.index}"]`);
+    link.querySelector('.qs-count').textContent=`${answered}/${visible.length}`;
+    link.classList.toggle('complete', answered===visible.length);
+  });
+  f.querySelectorAll('.q').forEach(el=>{ el.querySelector('.qstate').textContent=el.classList.contains('done')?t('answered'):''; });
   WW.state.answers = Object.fromEntries(QS.map(q=>[q.id,QR[q.id].v]));
   save();
 }

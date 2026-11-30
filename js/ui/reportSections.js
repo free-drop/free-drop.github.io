@@ -21,7 +21,51 @@ const rangeNote = () => `<details class="calc range-note"><summary>${t('What doe
       <p>${t('The range is not about the weather: the difference between a normal and a dry year is shown separately below. If your use is inside the range, the gap may come from these uncertainties. If it is well above the top, these uncertainties are less likely to explain it on their own.')}</p>
     </details>`;
 
-export function renderReportHeadline(totalUse) {
+/**
+ * 7. The headline as a picture: one bar from 0 m³, with the status zones (on target ≤ onTargetMax × need,
+ * above ≤ aboveMax × need, well above beyond), the need range as a shaded band, and markers for the
+ * modelled need and the course's use. Decorative: the sentence above it carries the same numbers.
+ */
+function useBar(totalUse, useBands) {
+  const need = totalUse.reference?.selectedM3;
+  const use = totalUse.value?.consumptionM3;
+  const low = totalUse.range?.low;
+  const high = totalUse.range?.high;
+  const onTarget = useBands?.onTargetMax?.value;
+  const above = useBands?.aboveMax?.value;
+  if (![need, use, low, high, onTarget, above].every(Number.isFinite) || need <= 0) return '';
+  const max = Math.max(high, use, need * above) * 1.1;
+  const pct = value => Math.min(100, Math.max(0, value / max * 100));
+  const labelAt = value => Math.min(86, Math.max(14, pct(value)));
+  const okEnd = pct(need * onTarget);
+  const aboveEnd = pct(need * above);
+  return `<figure class="usebar" aria-hidden="true">
+      <div class="ub-label ub-label-need" style="left:${labelAt(need)}%">${t('Modelled need')} <b>${formatVolume(need)} m³</b></div>
+      <div class="ub-track">
+        <span class="ub-zone ub-ok" style="left:0;width:${okEnd}%"></span>
+        <span class="ub-zone ub-above" style="left:${okEnd}%;width:${aboveEnd - okEnd}%"></span>
+        <span class="ub-zone ub-well" style="left:${aboveEnd}%;width:${100 - aboveEnd}%"></span>
+        <span class="ub-range" style="left:${pct(low)}%;width:${pct(high) - pct(low)}%"></span>
+        <span class="ub-need" style="left:${pct(need)}%"></span>
+        <span class="ub-use" style="left:${pct(use)}%"></span>
+      </div>
+      <div class="ub-label ub-label-use" style="left:${labelAt(use)}%">${t('Your use')} <b>${formatVolume(use)} m³</b></div>
+      <figcaption class="ub-legend"><span class="ub-key ub-key-ok">${t('On target')}</span><span class="ub-key ub-key-above">${t('Above')}</span><span class="ub-key ub-key-well">${t('Well above')}</span><span class="ub-key ub-key-range">${t('Range of the modelled need')}</span></figcaption>
+    </figure>`;
+}
+
+function statusSentence(status, useBands) {
+  if (!['ok', 'above', 'wellAbove'].includes(status) || !Number.isFinite(useBands?.aboveMax?.value)) return '';
+  const percent = formatPercent((useBands.aboveMax.value - 1) * 100);
+  const text = t(status === 'ok'
+    ? 'Your use is on target: at or below the modelled need.'
+    : status === 'above'
+      ? 'Your use is above the modelled need, by at most {percent}%.'
+      : 'Your use is well above the modelled need: more than {percent}% over it.', { percent });
+  return `<p class="ub-status ub-status-${status}">${text}</p>`;
+}
+
+export function renderReportHeadline(totalUse, useBands = null) {
   if (!assessed(totalUse) || !totalUse.value) {
     const reason = (totalUse?.reason || t('Course use and modelled need could not be compared.'))
       .replace(/[.!?\s]+$/, '');
@@ -46,6 +90,8 @@ export function renderReportHeadline(totalUse) {
       use: formatVolume(value.consumptionM3),
       gap: `${formatVolume(value.gapM3)} m³${gapPercent === null ? '' : ` (${formatPercent(gapPercent)}%)`}`
     })}</p>
+    ${statusSentence(totalUse.status, useBands)}
+    ${useBar(totalUse, useBands)}
     ${rangeNote()}</section>`;
 }
 
@@ -114,7 +160,7 @@ export function renderDryYearChart(totalUse, surfaceUse) {
       ${axis}${svgRows}<text class="chart-axis-label" x="483" y="${gridBottom + 38}" text-anchor="middle">${t('Gross irrigation depth (mm)')}</text>
     </svg>
     <div class="chart-legend"><span><i class="legend-p50"></i>${t('P50 normal year')}</span><span><i class="legend-p90"></i>${t('P90 1-in-10 dry year')}</span><span><i class="legend-2018"></i>2018</span><span><i class="legend-actual"></i>${t('Actual use')}</span></div>
-    <table class="chart-table"><caption>${t('Text alternative: modelled and actual irrigation depth by surface, in millimetres.')}</caption><thead><tr><th>${t('Surface')}</th><th>${t('P50 normal year')}</th><th>${t('P90 dry year')}</th><th>2018</th><th>${t('Actual use')}</th></tr></thead><tbody>${table}</tbody></table>
+    <details class="calc chart-table-toggle"><summary>${t('Show as a table')}</summary><table class="chart-table"><caption>${t('Text alternative: modelled and actual irrigation depth by surface, in millimetres.')}</caption><thead><tr><th>${t('Surface')}</th><th>${t('P50 normal year')}</th><th>${t('P90 dry year')}</th><th>2018</th><th>${t('Actual use')}</th></tr></thead><tbody>${table}</tbody></table></details>
   </section>`;
 }
 

@@ -59,8 +59,8 @@ async function renderSuggestions(st){
     const solution=item.solution;
     const why=item.general
       ? t('General good practice; not a recommendation.')
-      : t('Flag-match score: {score}. Addresses: {labels}.', { score: formatValue(item.score), labels: item.addresses.map(address=>`${address.label}${address.weight===null?` ${t('(weight pending)')}`:''}`).join(', ') });
-    return `<article class="sc"><span class="stag">${streamName(solution)}</span><h4>${escapeHtml(solution.title)}</h4><p class="why">${escapeHtml(why)}</p>${solBody(solution)}</article>`;
+      : t('Addresses: {labels}.', { labels: item.addresses.map(address=>`${address.label}${address.weight===null?` ${t('(weight pending)')}`:''}`).join(', ') });
+    return `<article class="sc"><span class="stag">${streamName(solution)}</span><h4>${escapeHtml(solution.title)}</h4><p class="why"${item.score!==undefined&&!item.general?` title="${escapeHtml(t('Match score: {score}',{score:formatValue(item.score)}))}"`:''}>${escapeHtml(why)}</p>${solBody(solution)}</article>`;
   };
   const group=(title,stream,note)=>`<div class="grp"><h4>${title}</h4>`+(categoryItems(stream).length
     ? `<p class="fine">${note}</p><div class="cards">${categoryItems(stream).map(card).join('')}</div>`
@@ -76,18 +76,18 @@ async function renderSuggestions(st){
   const sourceList=`<ul>${sourceAssessment.sources.map(source=>`<li>${escapeHtml(source.label)}</li>`).join('')}</ul>`;
   const intro=plan.fallback
     ? `${escapeHtml(t(plan.fallbackLabel))}${unassessed?` ${escapeHtml(unassessed===1?t('1 check was not assessed, so these do not rule out other issues'):t('{n} checks were not assessed, so these do not rule out other issues',{n:unassessed}))}`:''}.`
-    : t('Your checks and questionnaire answers raise <strong>{n} relevant signal(s)</strong>.', { n: nFlag });
+    : t(nFlag === 1 ? 'Your checks and questionnaire answers raise <strong>1 relevant signal</strong>.' : 'Your checks and questionnaire answers raise <strong>{n} relevant signals</strong>.', { n: nFlag });
   const recommendationNote=plan.fallback
     ? t('General starting points only; these are not recommendations.')
     : t('Top weighted matches for active flags.');
   const station=data.stations.stations[String(region.station)];
   $('sugBody').innerHTML=`
-   <div class="rhead"><h2>${t('Suggested <em>next moves</em>')}</h2><div class="rmeta">${t('For a course in')}<strong>${escapeHtml(region.name)}</strong>${station?`${escapeHtml(station.name)}${Number.isFinite(region.stationDistanceKm)?`, ${escapeHtml(t('{distance} km away',{distance:formatDistance(region.stationDistanceKm)}))}`:''}<br>`:''}${t('{n} relevant signal(s)',{n:nFlag})}</div></div>
+   <div class="rhead"><h2>${t('Suggested <em>next moves</em>')}</h2><div class="rmeta">${t('For a course in')}<strong>${escapeHtml(region.name)}</strong>${station?`${escapeHtml(station.name)}${Number.isFinite(region.stationDistanceKm)?`, ${escapeHtml(t('{distance} km away',{distance:formatDistance(region.stationDistanceKm)}))}`:''}<br>`:''}${t(nFlag===1?'1 relevant signal':'{n} relevant signals',{n:nFlag})}</div></div>
    ${climateSnapshot?.note?`<p class="say na" role="note">${escapeHtml(climateSnapshot.note)}</p>`:''}
    ${climateError?`<p class="say na" role="alert">${escapeHtml(t('Climate data could not be loaded: {message}. Model-based flags are not assessed.',{message:climateError.message}))}</p>`:''}
    <p class="sintro">${intro} ${t('Suggestions also point back to the NGF guide')} <a class="lnk" style="color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px" href="${NGF}" target="_blank" rel="noopener"><em>Duurzaam waterbeheer, een handreiking</em></a>.</p>
    <div class="sh"><h3>${t('Where to read in the NGF guide')}</h3><p>${t('Four parts of the guide, with the ones that match your flags first.')}</p></div>`
-   +chap.map(chapter=>{const meta=CH[chapter.n]; return `<div class="ch5 ${chapter.hit.length?'on':''}"><span class="cn">${chapter.n}</span><div><h4>${escapeHtml(chapterTitle(chapter.n))}</h4>${language()==='nl'?'':`<p class="nl">${escapeHtml(meta.nl)}</p>`}<p class="fine">${escapeHtml(t(meta.sub))}</p></div><div>${chapter.hit.length?`<span class="tag bad">${t('Start here')}</span><p>${escapeHtml(t('Relevant because of: {flags}.',{flags:chapter.hit.map(key=>FLAGTXT[key]??key).join(', ')}))}</p>`:`<span class="tag">${t('Nothing flagged here')}</span><p class="fine">${t('Still worth reading for context.')}</p>`}<a class="lnk" href="${NGF}/${chapter.n}" target="_blank" rel="noopener">${t('Read chapter {n} of the guide',{n:chapter.n})}</a></div></div>`}).join('')
+   +chap.map(chapter=>{const meta=CH[chapter.n]; return `<div class="ch5 ${chapter.hit.length?'on':''}"><span class="cn">${chapter.n}</span><div><h4>${escapeHtml(chapterTitle(chapter.n))}</h4>${language()==='nl'?'':`<p class="nl">${escapeHtml(meta.nl)}</p>`}<p class="fine">${escapeHtml(t(meta.sub))}</p></div><div>${chapter.hit.length?`<span class="tag start"><span aria-hidden="true">→ </span>${t('Start here')}</span><p>${escapeHtml(t('Relevant because of: {flags}.',{flags:chapter.hit.map(key=>FLAGTXT[key]??key).join(', ')}))}</p>`:`<span class="tag">${t('Nothing flagged here')}</span><p class="fine">${t('Still worth reading for context.')}</p>`}<a class="lnk" href="${NGF}/${chapter.n}" target="_blank" rel="noopener">${t('Read chapter {n} of the guide',{n:chapter.n})}</a></div></div>`}).join('')
    +`<div class="sh"><h3>${t('Suggested solutions')}</h3><p>${t('Up to the top three per category, ranked by configured weights for active flags.')}</p></div>`
    +group(t('Reduce water usage'),'use',recommendationNote)
    +group(t('Change water source'),'source',recommendationNote)

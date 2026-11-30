@@ -94,6 +94,40 @@ function appendLocationFact(table, labelText, valueText, sourceText, warningText
   return value;
 }
 
+// 5. Drought at the station: three figures side by side and a strip of every season's deficit.
+function renderDrought(cell, check){
+  if(check.status!=='info'||!check.value){ cell.textContent=check.reason||check.explanation; return; }
+  const value=check.value;
+  const stats=[
+    [t('Median year ({year})',{year:value.medianYear}), value.medianDeficitMm],
+    ['2018', value.deficit2018Mm],
+    [t('Latest season ({year})',{year:value.mostRecentYear}), value.mostRecentDeficitMm]
+  ];
+  const list=document.createElement('dl'); list.className='dstats';
+  stats.forEach(([label,mm])=>{
+    const item=document.createElement('div'); const dt=document.createElement('dt'); const dd=document.createElement('dd');
+    dt.textContent=label; dd.textContent=Number.isFinite(mm)?`${formatDepth(mm)} mm`:t('not available');
+    item.append(dt,dd); list.append(item);
+  });
+  const years=Object.entries(value.deficitsByYear||{}).map(([year,mm])=>[Number(year),mm]);
+  const nodes=[list];
+  if(years.length){
+    const max=Math.max(value.thresholdMm,...years.map(([,mm])=>mm)); const height=44; const step=6;
+    const bars=years.map(([year,mm],index)=>{
+      const h=Math.max(1,mm/max*height); const cls=year===value.mostRecentYear?'latest':year===2018?'y2018':mm>=value.thresholdMm?'dry':'';
+      return `<rect x="${index*step}" y="${height-h}" width="${step-2}" height="${h}" class="${cls}"><title>${year}: ${formatDepth(mm)} mm</title></rect>`;
+    }).join('');
+    const ty=height-value.thresholdMm/max*height;
+    const figure=document.createElement('figure'); figure.className='dstrip';
+    figure.innerHTML=`<svg viewBox="0 0 ${years.length*step} ${height}" preserveAspectRatio="none" aria-hidden="true">${bars}<line x1="0" x2="${years.length*step}" y1="${ty}" y2="${ty}" class="threshold"/></svg><figcaption><span>${years[0][0]}</span><span>${escapeText(t('Dashed line: {threshold} mm, reached in {count} of {years} years',{threshold:formatDepth(value.thresholdMm),count:value.yearsAtOrAboveThreshold,years:value.yearsAssessed}))}</span><span>${years.at(-1)[0]}</span></figcaption>`;
+    nodes.push(figure);
+  }
+  const summary=document.createElement('p'); summary.className='visually-hidden'; summary.textContent=droughtSummary(check);
+  nodes.push(summary);
+  cell.replaceChildren(...nodes);
+}
+const escapeText = text => String(text).replace(/[&<>"']/g, character => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[character]);
+
 function droughtSummary(check){
   if(check.status!=='info'||!check.value) return check.reason||check.explanation;
   const value=check.value;
@@ -115,17 +149,18 @@ async function renderLocationFacts(region){
   const stationName=stationSummary?.name||t('KNMI station {station}',{station:region.station||t('not assigned')});
   const stationDistance=Number.isFinite(region.stationDistanceKm)?`${formatDistance(region.stationDistanceKm)} km`:t('distance not available');
   const distant=Number.isFinite(region.stationDistanceKm)&&region.stationDistanceKm>stationDistanceWarningKm;
-  if(region.addressBased) appendLocationFact(found,t('Location point'),t('Based on your address'),`PDOK Locatieserver; ${t('postcode')} ${region.postcode}.`);
-  appendLocationFact(found,t('Water board'),`${board.name} — ${board.hh?'Hoogheemraadschap':'Waterschap'}`,'waterschappen.json');
-  const stationFact=appendLocationFact(found,t('KNMI station'),`${stationName}; ${stationDistance}`,region.addressBased?t('knmi; distance from address coordinates'):t('knmi; distance from postcode centre'),distant?t('Warning: beyond {distance} km; local rainfall may differ.',{distance:formatDistance(stationDistanceWarningKm)}):null);
+  if(region.addressBased) appendLocationFact(found,t('Location point'),t('Based on your address'),t('Source: PDOK Locatieserver (postcode {postcode})',{postcode:region.postcode}));
+  appendLocationFact(found,t('Water board'),`${board.name} — ${board.hh?'Hoogheemraadschap':'Waterschap'}`,t('Source: Unie van Waterschappen'));
+  const stationFact=appendLocationFact(found,t('KNMI station'),`${stationName}; ${stationDistance}`,region.addressBased?t('Source: KNMI; distance from your address'):t('Source: KNMI; distance from the centre of your postcode'),distant?t('Warning: beyond {distance} km; local rainfall may differ.',{distance:formatDistance(stationDistanceWarningKm)}):null);
   const soil=region.soilUnit?data.soils.units[region.soilUnit]:null;
   const soilValue=soil
     ? `${region.soilUnit} — ${soil.name}${region.soilCheckedOn?`; ${t('checked {date}',{date:region.soilCheckedOn})}`:''}`
     : t('Not known yet — you can tell us in the questionnaire');
-  appendLocationFact(found,t('Soil'),soilValue,soil?`staring2018; ${region.soilSource||'bro-soil-map'}`:t('staring2018; bro-soil-map (not checked)'));
+  appendLocationFact(found,t('Soil'),soilValue,soil?t('Source: BRO soil map and Staringreeks (2018)'):t('Source: BRO soil map (not checked for this course)'));
   $('soilHelp').hidden=!!soil;
-  appendLocationFact(found,t('Groundwater class'),region.gt||t('Not known'),region.gt?t('bro-soil-map (test-course check)'):t('bro-soil-map (not checked)'));
-  const droughtValue=appendLocationFact(found,t('Drought at this station'),t('Loading climate summary…'),'knmi; droughtThresholdMm');
+  appendLocationFact(found,t('Groundwater class'),region.gt||t('Not known'),region.gt?t('Source: BRO soil map (checked for the test course)'):t('Source: BRO soil map (not checked for this course)'));
+  const droughtLabel=appendLocationFact(found,t('Drought at this station'),t('Loading climate summary…'),t('Source: KNMI; precipitation deficit April–September'));
+  const droughtValue=document.createElement('div'); droughtValue.className='drought-cell'; droughtValue.setAttribute('role','cell'); droughtValue.textContent=droughtLabel.textContent; droughtLabel.replaceWith(droughtValue);
   found.hidden=false;
   if(!region.station){
     droughtValue.textContent=t('No KNMI station is assigned.');
@@ -144,7 +179,7 @@ async function renderLocationFacts(region){
     }
   }
   if(requestId!==locationFactsRequest) return;
-  droughtValue.textContent=droughtSummary(summary);
+  renderDrought(droughtValue,summary);
 }
 
 // Look a postcode up, show it on the map and store the region details for the rest of the tool.

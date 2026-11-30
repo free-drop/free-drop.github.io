@@ -6,6 +6,38 @@
 - **v2, the model (Phases 1–5, November 2026).** The page was split into modules and data files, and the checks were replaced by a daily FAO-56 soil-water balance per surface with KNMI Makkink evaporation and Staringreeks soils, giving P50, P90 and 2018 irrigation need with sensitivity ranges. Every parameter got a source or an explicit assumption/placeholder status, and an offline pipeline builds the climate for all eligible KNMI stations.
 - **v3, ready for testers (Phases 6–10).** Questionnaire rebuilt around what the model needs, pond storage and self-sufficiency, nearest eligible station per postcode and optional address search, a report with headline, dry-year chart, provenance and CSV exports, suggestions tied to the NGF guide, a live-data scaffold (off), and release hardening: error recovery, accessibility, a much faster report, page modules, and the test-release banner, privacy note and feedback link. Version 3.0.0-rc.1 is the build for testing with De WaterBank and the NGF.
 
+## 2026-11-30 — Release 3.0.0-rc.4: styling pass (formal look kept)
+
+Why: after rc.3 the site worked, but some parts looked broken, the report did not answer "how am I doing?" on its first screen, and phones got very long pages. The team kept the existing formal look (Instrument Serif and Schibsted Grotesk on sage, one accent) and fixed these within it. No model equation, parameter or result changed.
+
+Broken or confusing
+1. Address field: the placeholder no longer shows in large capitals and is no longer cut off; both search fields show their placeholder as a quiet hint.
+2. Questionnaire chapter headings appear once, where a chapter starts, not above every question.
+3. Plurals: "1 relevant signaal / 4 relevante signalen"; the data-and-assumptions summary no longer uses "(s)" forms.
+4. Location facts show plain sources ("Bron: Unie van Waterschappen", "Bron: KNMI; afstand vanaf het midden van uw postcode") instead of file names and codes.
+5. Drought at the station: median year, 2018 and the latest season as three figures, plus a strip of every season's deficit with the 234 mm line; the full sentence stays for screen readers. The drought check now also returns `deficitsByYear` (additive).
+
+Report
+6. The three counts (assessed, above the bands, not assessed) now sit directly under the headline.
+7. Headline bar: one scale from 0 m³ with the status zones (on target ≤ onTargetMax × need, above ≤ aboveMax × need, well above beyond), the need range as a shaded band, and markers for modelled need and your use, plus the status in one sentence. Decorative for screen readers; the sentence above carries the numbers.
+8. The chart's text table is behind "Show as a table".
+9. Status badges: green ✓ on target, amber ▲ above, red ▲▲ well above, neutral "i" context and dashed "–" not assessed. The same colours are used in the headline bar, the summary count and the warnings (new tokens `--ok`, `--warn`, `--bad`, with dark-mode values).
+10. On screens up to 720 px each check starts as one line (title, status, key figure) and opens on tap; the jump links open the check they point to. Print always shows every check in full. The phone report is about 40% shorter.
+
+Questionnaire
+11. Desktop side panel: a list of the five chapters with answered/visible counts ("Uw baan 4/4"), each a jump link.
+12. A tick under the number of each answered question (also read out as "beantwoord").
+
+Polish
+13. Phones show a one-line banner ("Testversie – niet voor beslissingen"); the full text stays for screen readers.
+14. Tablets: the contour drawing moves right and fades out before the text.
+15. Suggestion cards show a quiet "Pakt aan: …" line; the match score moved to a hover title. "Begin hier" is a solid dark label, and chapters that match get a heavier rule.
+16. Dark mode checked on every page, including the new tables, badges, warnings, drought strip, headline bar and language switch. Warnings now use the amber attention colour in both modes.
+
+Also: the last questionnaire chapter is "Tot slot" in Dutch (was "Verder", which read like a button); "m³" no longer wraps in the surface table; print hides the "Ga naar" label and keeps the chart on one page.
+
+- Evidence: `node --test` 90 passed, 1 skipped (new: drought series, model language switch keeps numbers identical, headline-bar positions hand-checked against the 1,375 m³ scale, chart-table toggle, no unused Dutch entries); 14 emulated devices from 320 to 2560 px with no sideways scrolling and no console errors; light and dark mode screenshots of every page; keyboard-only route; report print from a phone-sized window (checks expanded).
+
 ## 2026-11-30 — Release 3.0.0-rc.3: before the user tests (items 6–12 of the website review)
 
 Why: these items change what greenkeepers see in the week-5 user tests and whether they trust it.

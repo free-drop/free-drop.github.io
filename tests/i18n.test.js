@@ -12,6 +12,11 @@ test('every English text shown to users has a Dutch translation', () => {
   assert.deepEqual(missing.map(key => `${keys.get(key)}: ${key}`), []);
 });
 
+test('the Dutch dictionary has no entries that nothing uses any more', () => {
+  const unused = Object.keys(NL).filter(key => !keys.has(key));
+  assert.deepEqual(unused, []);
+});
+
 test('Dutch entries keep the same {placeholders} as their English key and are not left in English', () => {
   for (const [key, value] of Object.entries(NL)) {
     assert.deepEqual(placeholders(value), placeholders(key), `placeholders differ for: ${key}`);

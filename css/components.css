@@ -321,3 +321,123 @@ details.report-data .provenance{margin-top:18px}
 /* Narrow phones: the dots show progress, so the step text is kept for screen readers only to make room for NL/EN. */
 @media (max-width:400px){.prog #stepLabel{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.bar{gap:8px}}
 .hint .inline-link{white-space:normal}
+
+/* ---- 3.0.0-rc.4 styling pass ---- */
+/* 1. Address search: normal case and a width that fits a street and town; placeholders read as hints. */
+#address{text-transform:none;letter-spacing:0;font-size:1.6rem;width:min(16em,100%)}
+.pcin::placeholder{color:var(--muted);opacity:.55}
+#address::placeholder{font-style:italic}
+.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* 2. Chapter headings appear once; the heading is a jump target, so keep focus quiet. */
+.ch:focus{outline:none}
+.ch:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+/* 11. Section list in the questionnaire side panel (desktop). */
+.qsections-nav{margin-top:28px}
+.qsections-nav ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.qsections-nav li{border-bottom:1px solid var(--line)}
+.qsections-nav a{display:flex;justify-content:space-between;gap:12px;padding:9px 0;color:var(--ink);text-decoration:none;font-size:.88rem}
+.qsections-nav a:hover .qs-title,.qsections-nav a:focus-visible .qs-title{text-decoration:underline;text-underline-offset:3px}
+.qsections-nav .qs-count{color:var(--muted)}
+.qsections-nav a.complete .qs-count{color:var(--accent)}
+.qsections-nav a.complete .qs-count::before{content:"✓ "}
+@media (max-width:860px){.qsections-nav{display:none}}
+/* 12. A tick under the number of each answered question. */
+.qn{display:flex;flex-direction:column;gap:6px}
+.qtick{width:14px;height:14px}
+.q.done .qtick::before{content:"✓";display:block;font:600 .8rem/14px var(--sans);color:var(--accent)}
+/* 4–5. Location facts: plain source lines; drought as three figures and a season strip. */
+.drought-cell{min-width:0}
+.dstats div:nth-child(2) dt::before,.dstats div:nth-child(3) dt::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;background:var(--ink)}
+.dstats div:nth-child(3) dt::before{background:var(--accent)}
+.dstats{display:flex;flex-wrap:wrap;gap:6px 28px;margin:0}
+.dstats div{min-width:0}
+.dstats dt{font-size:.75rem;color:var(--muted)}
+.dstats dd{margin:2px 0 0;font:400 1.6rem/1.1 var(--serif)}
+.dstrip{margin:14px 0 0;max-width:30rem}
+.dstrip svg{display:block;width:100%;height:44px}
+.dstrip rect{fill:var(--muted);opacity:.45}
+.dstrip rect.dry{opacity:.8}
+.dstrip rect.y2018{fill:var(--ink);opacity:1}
+.dstrip rect.latest{fill:var(--accent);opacity:1}
+.dstrip .threshold{stroke:var(--ink);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.dstrip figcaption{display:flex;justify-content:space-between;gap:10px;font-size:.72rem;color:var(--muted);margin-top:4px}
+.dstrip figcaption span:nth-child(2){text-align:center}
+/* 9. Status badges: green / amber / red plus an icon; context and not-assessed stay neutral. */
+.tag.st{display:inline-flex;align-items:center;gap:6px;background:transparent}
+.st-icon{font-size:.72rem;line-height:1}
+.tag.st-ok{border-color:var(--ok);color:var(--ok)}
+.tag.st-above{border-color:var(--warn);color:var(--warn)}
+.tag.st-wellAbove{background:var(--bad);border-color:var(--bad);color:var(--on-bad)}
+.tag.st-info{border-color:var(--line);color:var(--muted)}
+.tag.st-info .st-icon{font:italic 600 .8rem/1 var(--serif)}
+.tag.st-notAssessed{border-style:dashed;color:var(--muted)}
+.f.flag .fnum{color:var(--warn)}
+/* 6. Summary counts sit under the headline. */
+.rsum-top{margin-top:8px}
+.rsum-top .hot b{color:var(--warn)}
+/* 10. Check rows: the heading is a toggle; collapsed rows show title, status and the key figure. */
+.f-toggle{all:unset;display:block;width:100%;cursor:pointer;font:inherit;color:inherit}
+.f-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.f-title{display:block}
+.f-sum{display:none;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-top:10px}
+.f-sum .tag{margin:0}
+.f-key{font:500 .95rem/1.2 var(--sans)}
+.f-toggle .f-title::after{content:"−";float:right;font:400 1.4rem/1 var(--sans);color:var(--muted);margin-left:12px}
+.f.collapsed .f-toggle .f-title::after{content:"+"}
+.f.collapsed .f-sum{display:flex}
+.f.collapsed .rule,.f.collapsed .fr{display:none}
+.f.collapsed{padding:18px 0 20px}
+.f.collapsed .fl h4{margin:0}
+@media print{.f-toggle .f-title::after,.f-sum{display:none!important}.f.collapsed .rule,.f.collapsed .fr{display:block!important}}
+/* 7. Headline bar: status zones, the need range, and markers for need and use. */
+.ub-status{font:400 1.05rem/1.4 var(--sans)!important;margin:14px 0 0!important}
+.ub-status::before{display:inline-block;margin-right:8px;font-size:.8rem}
+.ub-status-ok::before{content:"✓";color:var(--ok)}
+.ub-status-above::before{content:"▲";color:var(--warn)}
+.ub-status-wellAbove::before{content:"▲▲";color:var(--bad)}
+.usebar{position:relative;margin:22px 0 6px;padding:30px 0 0;max-width:44rem}
+.ub-track{position:relative;height:16px;border-radius:2px;overflow:visible}
+.ub-zone{position:absolute;top:4px;height:8px}
+.ub-ok{background:color-mix(in srgb,var(--ok) 32%,transparent)}
+.ub-above{background:color-mix(in srgb,var(--warn) 38%,transparent)}
+.ub-well{background:color-mix(in srgb,var(--bad) 32%,transparent)}
+.ub-range{position:absolute;top:0;height:16px;background:color-mix(in srgb,var(--ink) 14%,transparent);border-left:1px solid var(--ink);border-right:1px solid var(--ink)}
+.ub-need{position:absolute;top:-6px;width:2px;height:28px;margin-left:-1px;background:var(--ink)}
+.ub-use{position:absolute;top:2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bg)}
+.ub-label{position:absolute;transform:translateX(-50%);white-space:nowrap;font-size:.78rem;color:var(--muted)}
+.ub-label b{font-weight:500;color:var(--ink)}
+.ub-label-need{top:2px}
+.ub-label-use{top:52px;color:var(--accent)}
+.ub-label-use b{color:var(--accent)}
+.ub-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.72rem;color:var(--muted);margin-top:34px}
+.ub-key::before{content:"";display:inline-block;width:14px;height:6px;margin-right:6px;vertical-align:middle}
+.ub-key-ok::before{background:color-mix(in srgb,var(--ok) 32%,transparent)}
+.ub-key-above::before{background:color-mix(in srgb,var(--warn) 38%,transparent)}
+.ub-key-well::before{background:color-mix(in srgb,var(--bad) 32%,transparent)}
+.ub-key-range::before{height:10px;background:color-mix(in srgb,var(--ink) 14%,transparent);border-left:1px solid var(--ink);border-right:1px solid var(--ink)}
+@media print{.ub-zone,.ub-range,.ub-use,.ub-need,.ub-key::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* 13. Phones: a one-line test notice; the full text stays for screen readers. */
+.rb-short{display:none}
+@media (max-width:520px){
+  .release-banner{align-items:center;padding:8px 16px}
+  .rb-short{display:inline}
+  .rb-long{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+/* 14. Tablets: the contour drawing moves right and fades out towards the text, so it never runs behind it. */
+@media (min-width:521px) and (max-width:1240px){
+  .art{right:-30vw;opacity:.55;-webkit-mask-image:linear-gradient(to right,transparent 0 45%,#000 80%);mask-image:linear-gradient(to right,transparent 0 45%,#000 80%)}
+}
+/* 15. Suggestion cards: the reason is a quiet line; "Start here" is the strongest mark on the NGF chapters. */
+.why{color:var(--muted)}
+.ch5 .tag.start{background:var(--ink);border-color:var(--ink);color:var(--bg);font-size:.85rem;padding:5px 14px}
+.ch5.on{border-top:2px solid var(--ink)}
+.ch5.on h4{font-weight:400}
+/* 6. Phones: the three counts sit side by side. */
+@media (max-width:520px){
+  .rsum-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px}
+  .rsum-top div b{font-size:2.6rem}
+  .rsum-top > div:nth-child(4){grid-column:1/-1}
+}
+.surface-table td.col-num{white-space:nowrap}
+/* 9. Warnings use the same amber as "above", so attention always looks the same. */
+.distance-warning{border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--bg))}

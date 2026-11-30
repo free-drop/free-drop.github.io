@@ -332,6 +332,7 @@ plus a small JSON with the case name and expected annual totals. Tests read ever
 - JSDoc on every exported function: purpose, parameters with units, returns, equation, `@see parameters.json#…`.
 - Numbers shown to users: use the formatters in `js/ui/format.js` (from 3.0.0-rc.2: m³, mm, m² and % whole with separators; ratios 2 decimals; km and mm/day 1 decimal); always show the unit.
 - User-provided text is inserted with `textContent`, never `innerHTML`.
+- Status colours (from 3.0.0-rc.4): use `--ok`, `--warn` and `--bad` from `css/base.css` (with an icon or text, never colour alone); `--accent` is for links, focus and highlights, not for status.
 - Language (from 3.0.0-rc.3): every text a user sees goes through `t('English text', { vars })` in `js/ui/` or `say(...)` in `js/model/checks.js`, with the Dutch in `js/i18n/nl.js` under the same English key and the same `{placeholders}`. Numbers in text use the formatters, never `toFixed`. `tests/i18n.test.js` fails when a Dutch entry is missing.
 - Keep the prototype's look, fonts (self-host them in `assets/fonts/` so the tool works offline), and wording style: short, plain, specific.
 - Commit-sized steps: after each logical change, summarise what to commit with a one-line message.

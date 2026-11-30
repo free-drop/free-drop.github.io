@@ -87,3 +87,21 @@ test('headline volumes are whole cubic metres with thousands separators', () => 
   assert.match(html, /range 41,365–61,176 m³/);
   assert.doesNotMatch(html, /\d\.\d m³/);
 });
+
+test('headline bar places zones, range band and markers on one scale, with the status in words', () => {
+  const useBands = { onTargetMax: { value: 1 }, aboveMax: { value: 1.25 } };
+  const html = renderReportHeadline({ ...fullTotalUse, status: 'above' }, useBands);
+  // Scale: max(1100, 1200, 1000 × 1.25) × 1.1 = 1375 m³.
+  const left = name => Number(new RegExp(`class="${name}" style="left:([\\d.]+)%`).exec(html)?.[1]);
+  assert.ok(Math.abs(left('ub-need') - 1000 / 1375 * 100) < 0.01);
+  assert.ok(Math.abs(left('ub-use') - 1200 / 1375 * 100) < 0.01);
+  assert.match(html, /class="ub-range" style="left:65\.4\d*%;width:14\.5\d*%"/);
+  assert.match(html, /above the modelled need, by at most 25%/);
+  assert.doesNotMatch(renderReportHeadline(fullTotalUse), /class="usebar"/, 'no bar without the use bands');
+});
+
+test('the chart text alternative sits behind a "Show as a table" toggle', () => {
+  const html = renderDryYearChart(fullTotalUse, surfaceUse);
+  assert.match(html, /<details class="calc chart-table-toggle"><summary>Show as a table<\/summary><table class="chart-table">/);
+  assert.match(html, /<\/table><\/details>/);
+});

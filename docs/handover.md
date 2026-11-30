@@ -68,6 +68,7 @@ Run on the published site, in a private window, with the browser console open. T
 2. **375 px.** DevTools → device toolbar → width 375. Walk the same route: no sideways scrolling, buttons reachable, the release banner readable.
 3. **Dark mode.** DevTools → Rendering → `prefers-color-scheme: dark`. Map, chart bars and text remain readable.
 4. **Report.** The weather line names KNMI, the seasons and "baked into this version on <date>". The *Data and assumptions* section lists the placeholders used.
+4b. **Phone check.** On a phone, the report's detailed checks start as one line each; tap one to open it, and use the jump links under the headline.
 5. **Print preview.** *Print or save as PDF* on the report and again on the suggestions page: both print cleanly, without navigation or buttons.
 6. **CSV export.** Download `inputs.csv`, `results_by_year.csv` and `parameters.csv`; open them in Excel; check the columns are separated correctly.
 7. **Reload.** Reload on the report page: postcode and answers are restored.

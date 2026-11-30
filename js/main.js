@@ -16,6 +16,7 @@ installGlobalErrorHandler();
 const releaseBanner = document.getElementById('releaseBanner');
 const releaseBannerText = document.getElementById('releaseBannerText');
 const dismissReleaseBanner = document.getElementById('dismissReleaseBanner');
+document.getElementById('releaseBannerShort').textContent = t('Test version – not for decisions');
 releaseBannerText.textContent = t('Free Drop – test version {version}, {date}. Results are for testing and discussion, not for decisions.', { version: RELEASE_VERSION, date: RELEASE_DATE });
 try {
   releaseBanner.hidden = globalThis.sessionStorage.getItem('freedrop.releaseBannerDismissed') === 'true';

@@ -84,6 +84,23 @@ test('drought check computes station context from climate when station summaries
   assert.equal(result.value.station, '991');
   assert.equal(result.value.yearsAssessed, 3);
   assert.ok(Number.isFinite(result.value.medianDeficitMm));
+  const years = Object.keys(result.value.deficitsByYear).map(Number);
+  assert.equal(years.length, 3);
+  assert.deepEqual(years, [...years].sort((a, b) => a - b));
+  assert.equal(result.value.deficitsByYear[result.value.mostRecentYear], result.value.mostRecentDeficitMm);
+});
+
+test('model explanations follow data.lang and stay English by default', () => {
+  const english = droughtCheck({ ...baseLocation, station: '991' }, data, { station: '991', days: climate.days });
+  const dutch = droughtCheck({ ...baseLocation, station: '991' }, { ...data, lang: 'nl' }, { station: '991', days: climate.days });
+  assert.match(english.explanation, /Median deficit/);
+  assert.match(dutch.explanation, /mediane neerslagtekort/);
+  assert.equal(dutch.title, 'Droogte');
+  const { stationName: dutchName, ...dutchNumbers } = dutch.value;
+  const { stationName: englishName, ...englishNumbers } = english.value;
+  assert.deepEqual(dutchNumbers, englishNumbers, 'numbers do not depend on the language');
+  assert.equal(englishName, 'KNMI station 991');
+  assert.equal(dutchName, 'KNMI-station 991');
 });
 
 test('questionnaire soil mapping selects the mapped Staringreeks unit; clay retains a sandy-soil caveat', () => {

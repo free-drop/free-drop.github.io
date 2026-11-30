@@ -29,6 +29,30 @@ const statusLabel = (status, surface = null) => surface === 'fairways' && status
   ? t('Survival practice')
   : STATUS_LABELS[status] ?? status;
 
+/** 9. Status badge: one colour and one icon per status, so the status never relies on colour alone. */
+const STATUS_ICONS = { ok: '✓', above: '▲', wellAbove: '▲▲', info: 'i', notAssessed: '–' };
+const statusTag = (status, surface = null) => `<span class="tag st st-${escapeHtml(status)}"><span class="st-icon" aria-hidden="true">${STATUS_ICONS[status] ?? ''}</span>${escapeHtml(statusLabel(status, surface))}</span>`;
+
+/** 10. The one figure that sums up a check, shown in its collapsed row on phones. */
+function keyFigure(item) {
+  const value = item.value ?? {};
+  if (item.status === 'notAssessed') return '';
+  if (item.id === 'totalUse') return `${formatVolume(value.consumptionM3)} m³ · ${formatRatio(value.ratio)}`;
+  if (item.id === 'surfaceUse') {
+    const above = (value.surfaces ?? []).filter(surface => surface.status === 'above' || surface.status === 'wellAbove').length;
+    const assessed = (value.surfaces ?? []).filter(surface => surface.status !== 'notAssessed').length;
+    return t('{above} of {assessed} above', { above, assessed });
+  }
+  if (item.id === 'drought') return `${formatDepth(value.medianDeficitMm)} mm`;
+  if (item.id === 'sources') {
+    const [source, share] = Object.entries(value).filter(([, amount]) => Number.isFinite(amount) && amount > 0).sort((a, b) => b[1] - a[1])[0] ?? [];
+    return source ? `${escapeHtml(t(source))} ${formatPercent(share)}%` : '';
+  }
+  if (item.id === 'storage') return `${formatPercent(value.P90?.selfSufficiencyPct)}%`;
+  if (item.id === 'allowed' && Number.isFinite(value.allowedM3)) return `${formatVolume(value.consumptionM3)} / ${formatVolume(value.allowedM3)} m³`;
+  return '';
+}
+
 /** What each check does, shown beside its result; the result itself is on the right. */
 const CHECK_DESCRIPTIONS = {
   totalUse: t('Compares your reported annual use with the modelled need for the same year.'),
@@ -66,7 +90,7 @@ function surfaceTable(item) {
       + `<td class="col-num">${formatVolume(surface.value.useM3)} m³<small>${formatDepth(surface.value.useMm)} mm</small></td>`
       + `<td class="col-num">${formatVolume(surface.reference.selectedM3)} m³<small>${formatVolume(surface.range.low)}–${formatVolume(surface.range.high)} m³</small></td>`
       + `<td class="col-num">${formatRatio(surface.value.ratio)}</td>`
-      + `<td><span class="tag${surface.status === 'above' || surface.status === 'wellAbove' ? ' bad' : ''}">${escapeHtml(statusLabel(surface.status, surface.surface))}</span></td></tr>`;
+      + `<td>${statusTag(surface.status, surface.surface)}</td></tr>`;
   }).join('');
   return `<div class="table-scroll"><table class="surface-table">
     <thead><tr><th scope="col">${t('Surface')}</th><th scope="col" class="col-num">${t('Use')}</th><th scope="col" class="col-num">${t('Need')}<small>${escapeHtml(t('{basis}; range', { basis: basisLabel(item.basis, language()) }))}</small></th><th scope="col" class="col-num">${t('Use ÷ need')}</th><th scope="col">${t('Status')}</th></tr></thead>
@@ -201,8 +225,8 @@ function renderReportData(checks, region, totalUse, answers) {
     ? `<p class="distance-warning">${t('Station-distance warning: {distance} km exceeds {limit} km; local rainfall may differ, so model-based checks are estimated.', { distance: formatDistance(region.stationDistanceKm), limit: formatDistance(stationDistanceWarningKm) })}</p>`
     : '';
   const assumptionCount = records.filter(record => record.status === 'assumption' && !record.source).length;
-  return `${warning}<details class="report-data"><summary><span class="rd-title">${t('Data and assumptions')}</span><span class="rd-meta">${t('Station, soil, parameter version, {placeholders} placeholder(s) and {assumptions} team assumption(s) used in this report', { placeholders: placeholderPaths.length, assumptions: assumptionCount })}</span></summary>${recordHtml}</details>
-    <section class="report-print-assumptions" aria-hidden="true"><h3>${t('Data and assumptions')}</h3><p>${escapeHtml(stationName)}; ${distance}; ${t('soil')} ${soilValue} (${escapeHtml(soilSource)}); ${t('parameter version')} ${escapeHtml(parameters._meta.version)}. ${t('{n} placeholder parameter path(s) used. See full report for notes.', { n: placeholderPaths.length })}</p></section>`;
+  return `${warning}<details class="report-data"><summary><span class="rd-title">${t('Data and assumptions')}</span><span class="rd-meta">${t('Station, soil, parameter version, placeholders ({placeholders}) and team assumptions ({assumptions}) used in this report', { placeholders: placeholderPaths.length, assumptions: assumptionCount })}</span></summary>${recordHtml}</details>
+    <section class="report-print-assumptions" aria-hidden="true"><h3>${t('Data and assumptions')}</h3><p>${escapeHtml(stationName)}; ${distance}; ${t('soil')} ${soilValue} (${escapeHtml(soilSource)}); ${t('parameter version')} ${escapeHtml(parameters._meta.version)}. ${t('Placeholder parameters used: {n}. See the full report for notes.', { n: placeholderPaths.length })}</p></section>`;
 }
 
 function printSuggestionSummary(plan) {
@@ -285,16 +309,16 @@ async function renderReport(st) {
     <div class="rhead"><h2>${t('Situation <em>report</em>')}</h2><div class="rmeta">${t('Course in')}<strong>${escapeHtml(region.name)}</strong>${t('Postcode')} ${escapeHtml(region.postcode || region.pc4 || t('not available'))}<br>${stationName ? `${escapeHtml(stationName)}${Number.isFinite(region.stationDistanceKm) ? `, ${escapeHtml(t('{distance} km away', { distance: formatDistance(region.stationDistanceKm) }))}` : ''}<br>` : `${t('No KNMI station assigned')}<br>`}${new Date().toLocaleDateString(language() === 'nl' ? 'nl-NL' : 'en-GB', { day:'numeric', month:'long', year:'numeric' })}<br>${t('Parameter version')} ${escapeHtml(parameters._meta.version)}<br>${escapeHtml(weather.text)}</div></div>
     ${region.example ? `<p class="example-note" role="note">${t('<strong>Example course.</strong> These are made-up figures for a fictional 18-hole course near Enschede. Edit the answers or enter your own postcode to see your course.')}</p>` : ''}
     ${weather.note ? `<p class="say na" role="note">${escapeHtml(weather.note)}</p>` : ''}
-    ${renderReportHeadline(totalUse)}
+    ${renderReportHeadline(totalUse, parameters.useBands)}
+    <div class="rsum rsum-top"><div><b>${assessed.length}</b><span>${t('checks assessed')}</span></div><div class="hot"><b>${flaggedChecks.length}</b><span>${t('above the selected-need bands')}</span></div><div><b>${checks.length - assessed.length}</b><span>${t('not assessed, with reasons')}</span></div>${jumpLinks ? `<div><span>${t('Jump to')}</span><div class="chips">${jumpLinks}</div></div>` : ''}</div>
     ${renderDryYearChart(totalUse, surfaceUse)}
     ${renderStorageSummary(storage)}
     ${printSuggestionSummary(suggestionPlan)}
     ${climateError ? `<p class="say na" role="alert">${escapeHtml(t('Climate data could not be loaded: {message}', { message: climateError.message }))}</p>` : ''}
     <section class="report-detailed" aria-labelledby="report-checks-title">
-      <div class="rsum"><div><b>${assessed.length}</b><span>${t('checks assessed')}</span></div><div class="hot"><b>${flaggedChecks.length}</b><span>${t('above the selected-need bands')}</span></div><div><b>${checks.length - assessed.length}</b><span>${t('not assessed, with reasons')}</span></div>${jumpLinks ? `<div><span>${t('Jump to')}</span><div class="chips">${jumpLinks}</div></div>` : ''}</div>
       ${generalReport(checks, region, climate)}
       <h3 id="report-checks-title" class="report-checks-title">${t('Detailed checks')}</h3>
-      ${checks.map((item, index) => `<article class="f ${flagged(item) ? 'flag' : ''}" id="f-${escapeHtml(item.id)}"><span class="fnum">${String(index + 1).padStart(2, '0')}</span><div class="fl"><h4>${escapeHtml(item.title)}</h4><p class="rule">${escapeHtml(CHECK_DESCRIPTIONS[item.id] ?? item.explanation)}</p></div><div class="fr"><span class="tag ${flagged(item) ? 'bad' : ''}">${escapeHtml(statusLabel(item.status))}</span>${checkDetails(item)}</div></article>`).join('')}
+      ${checks.map((item, index) => `<article class="f ${flagged(item) ? 'flag' : ''}" id="f-${escapeHtml(item.id)}"><span class="fnum">${String(index + 1).padStart(2, '0')}</span><div class="fl"><h4><button type="button" class="f-toggle" aria-expanded="true" aria-controls="fbody-${escapeHtml(item.id)}"><span class="f-title">${escapeHtml(item.title)}</span><span class="f-sum">${statusTag(item.status)}<span class="f-key">${keyFigure(item)}</span></span></button></h4><p class="rule">${escapeHtml(CHECK_DESCRIPTIONS[item.id] ?? item.explanation)}</p></div><div class="fr" id="fbody-${escapeHtml(item.id)}">${statusTag(item.status)}${checkDetails(item)}</div></article>`).join('')}
     </section>
     ${renderReportData(checks, region, totalUse, answers)}
     <div class="report-actions"><button class="btn ghost" id="rEdit">${t('Edit your answers')}</button><button class="btn ghost" id="rPrint">${t('Print or save as PDF')}</button><button class="btn ghost" id="exportInputs">${t('Export {file}', { file: 'inputs.csv' })}</button><button class="btn ghost" id="exportResults">${t('Export {file}', { file: 'results_by_year.csv' })}</button><button class="btn ghost" id="exportParameters">${t('Export {file}', { file: 'parameters.csv' })}</button><button class="btn" id="rNext">${t('See suggestions')}</button></div>`;
@@ -309,7 +333,21 @@ async function renderReport(st) {
   $('exportInputs').onclick = () => downloadCsv('inputs.csv', buildInputsCsv(questions, answers));
   $('exportResults').onclick = () => downloadCsv('results_by_year.csv', buildResultsByYearCsv(resultRows));
   $('exportParameters').onclick = () => downloadCsv('parameters.csv', buildParametersCsv(parameters, data.meta.sources));
-  document.querySelectorAll('[data-go]').forEach(button => button.onclick = () => $(button.dataset.go).scrollIntoView({ behavior:'smooth', block:'start' }));
+  // 10. On phones each check starts as one line (title, status, key figure); tap to open it.
+  const setOpen = (article, open) => {
+    article.classList.toggle('collapsed', !open);
+    article.querySelector('.f-toggle').setAttribute('aria-expanded', String(open));
+  };
+  const collapseOnPhone = matchMedia('(max-width: 720px)').matches;
+  body.querySelectorAll('article.f').forEach(article => {
+    setOpen(article, !collapseOnPhone);
+    article.querySelector('.f-toggle').onclick = () => setOpen(article, article.classList.contains('collapsed'));
+  });
+  document.querySelectorAll('[data-go]').forEach(button => button.onclick = () => {
+    const target = $(button.dataset.go);
+    if (target.matches('article.f')) setOpen(target, true);
+    target.scrollIntoView({ behavior:'smooth', block:'start' });
+  });
   document.querySelectorAll('[data-go-question]').forEach(button => button.onclick = () => {
     WW.go('quiz');
     $('qform').querySelector(`[data-id="${button.dataset.goQuestion}"]`)?.scrollIntoView({ behavior:'smooth', block:'center' });

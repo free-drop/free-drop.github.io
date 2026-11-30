@@ -497,7 +497,8 @@ function droughtCheckInLanguage(location, data, climate) {
       mostRecentDeficitMm: mostRecent[1],
       thresholdMm: threshold,
       yearsAtOrAboveThreshold: count,
-      yearsAssessed: entries.length
+      yearsAssessed: entries.length,
+      deficitsByYear: Object.fromEntries(entries)
     },
     unit: 'mm deficit',
     basis: `y${mostRecent[0]}`,

@@ -12,7 +12,8 @@
 </head>
 <body>
 <aside class="release-banner" id="releaseBanner" role="status">
-  <span id="releaseBannerText">Free Drop – test version v3.0.0-rc.3, 2026-11-30. Results are for testing and discussion, not for decisions.</span>
+  <span id="releaseBannerText" class="rb-long">Free Drop – test version v3.0.0-rc.4, 2026-11-30. Results are for testing and discussion, not for decisions.</span>
+  <span id="releaseBannerShort" class="rb-short" aria-hidden="true">Test version – not for decisions</span>
   <button type="button" id="dismissReleaseBanner" aria-label="Dismiss test release notice" data-i18n data-i18n-attr="aria-label">Dismiss</button>
 </aside>
 <div class="wrap">
@@ -84,6 +85,7 @@
         <h2 data-i18n>Tell us about your course.</h2>
         <p class="for"><span data-i18n>Answering for</span> <em id="qRegion"></em></p>
         <div class="meter"><b id="qCount">0</b><span id="qTotal">of 25 answered</span><i><u id="qBar"></u></i></div>
+        <nav class="qsections-nav" aria-label="Sections" data-i18n-attr="aria-label"><ol id="qsections"></ol></nav>
         <p class="tip" data-i18n>Every question can be skipped. Anything you leave blank is left out of the report. Where you do give percentages, they need to add up to 100.</p>
       </aside>
       <form class="qmain" id="qform" novalidate autocomplete="off"></form>

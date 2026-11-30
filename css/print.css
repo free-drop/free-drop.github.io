@@ -27,6 +27,8 @@
   .dry-year-svg .chart-actual{stroke:#17231d}
   .chart-table{display:none}
   details.calc{display:none!important}
+  .rsum-top > div:nth-child(4){display:none!important}
+  .dry-year-chart,.usebar,.rsum-top{break-inside:avoid}
   .chart-legend i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .chart-legend .legend-p50{background:#59645c}
   .chart-legend .legend-p90{background:#a83d32}
