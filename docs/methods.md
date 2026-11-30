@@ -97,3 +97,7 @@ Every number shown uses one rule per quantity (`js/ui/format.js`): volumes in mÂ
 The consumption-year question accepts years from the first to the last climate season of the course's KNMI station (`stations.json`, `stationEligibility.js#stationYearRange`), capped at the current year; before a station is known it uses the range over all stations. The hard-coded 1991 lower bound is gone.
 
 The report headline has a "What does the range mean?" note in plain language: the range is the one-at-a-time envelope of DU, root depth, p/MAD and Kc (plus the sandy-soil envelope when the soil is unknown), not year-to-year weather, which is shown separately as P50, P90 and 2018.
+
+## Language (from 3.0.0-rc.3)
+
+The site is Dutch by default with an English switch. Translation does not touch the calculation: the model receives the same answers and parameters in both languages and only its explanation sentences change (`data.lang`). Display numbers follow the language (nl-NL or en-GB separators) with the same rounding rules. See `docs/changelog.md` for the structure and what is left in English.

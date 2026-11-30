@@ -5,6 +5,7 @@ import { setupLocation } from './location.js';
 import { setupQuestionnaire } from './questionnaire.js';
 import { setupReport } from './report.js';
 import { $, createWeather } from './shared.js';
+import { t } from '../i18n.js';
 import { setupSuggestions } from './suggestions.js';
 import { EXAMPLE_POSTCODE, exampleAnswers } from '../../data/exampleCourse.js';
 
@@ -22,7 +23,7 @@ if(stateNotice){
   const notice = document.createElement('p');
   notice.className = 'state-notice';
   notice.setAttribute('role', 'status');
-  notice.textContent = stateNotice;
+  notice.textContent = t(stateNotice);
   document.querySelector('#app')?.prepend(notice);
 }
 
@@ -34,12 +35,12 @@ const renderReport = setupReport(context);
 const renderSuggestions = setupSuggestions(context);
 
 /* ---------- Register pages ---------- */
-WW.register({ id:'home', label:'Introduction', intro:true });
-WW.register({ id:'location', label:'Location' });
-WW.register({ id:'quiz', label:'Your course', onEnter:quizEnter });
-WW.register({ id:'review', label:'Review your answers', onEnter:renderReviewPage });
-WW.register({ id:'report', label:'Situation report', onEnter:renderReport });
-WW.register({ id:'suggest', label:'Suggestions', onEnter:renderSuggestions });
+WW.register({ id:'home', label:t('Introduction'), intro:true });
+WW.register({ id:'location', label:t('Location') });
+WW.register({ id:'quiz', label:t('Your course'), onEnter:quizEnter });
+WW.register({ id:'review', label:t('Review your answers'), onEnter:renderReviewPage });
+WW.register({ id:'report', label:t('Situation report'), onEnter:renderReport });
+WW.register({ id:'suggest', label:t('Suggestions'), onEnter:renderSuggestions });
 WW.go('home');
 $('start').addEventListener('click',()=>WW.go('location'));
 $('toHome').addEventListener('click',()=>WW.go('home'));

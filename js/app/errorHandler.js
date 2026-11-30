@@ -1,3 +1,5 @@
+import { t } from '../ui/i18n.js';
+
 export function installGlobalErrorHandler({
   windowTarget = globalThis.window,
   documentTarget = globalThis.document,
@@ -16,7 +18,7 @@ export function installGlobalErrorHandler({
       message.setAttribute('role', 'alert');
       host.prepend(message);
     }
-    message.textContent = 'Something went wrong; your answers are saved. Reload the page or contact the project team.';
+    message.textContent = t('Something went wrong; your answers are saved. Reload the page or contact the project team.');
   };
 
   windowTarget.addEventListener('error', event => {

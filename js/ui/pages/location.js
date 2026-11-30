@@ -3,6 +3,7 @@ import { loadClimate } from '../../data/loadData.js';
 import { nearestStation, searchAddressesOrKeepPostcode } from '../../data/location.js';
 import { droughtCheck } from '../../model/checks.js';
 import { $, formatDepth, formatDistance } from './shared.js';
+import { t } from '../i18n.js';
 
 /**
  * Step 2 · Location: the water-board map, postcode and address search, and location facts.
@@ -75,7 +76,7 @@ $('dikes').innerHTML = DIKES.map(d=>{ const [x1,y1]=px(d.a),[x2,y2]=px(d.b), ang
   return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="${d.w}" stroke-linecap="round"/>`+
          `<text transform="translate(${mx} ${my}) rotate(${ang})" text-anchor="middle" dy="${d.name==='Afsluitdijk'?-5:-4}" font-size="${d.size}">${d.name}</text>`; }).join('');
 
-function readout(i){ $('readName').textContent = i<0?'':U[i].name; $('readType').textContent = i<0?'Enter a postcode to place your course':(U[i].hh?'Hoogheemraadschap':'Waterschap'); }
+function readout(i){ $('readName').textContent = i<0?'':U[i].name; $('readType').textContent = i<0?t('Enter a postcode to place your course'):(U[i].hh?'Hoogheemraadschap':'Waterschap'); }
 function hit(e){ const b=cv.getBoundingClientRect(), x=Math.floor((e.clientX-b.left)/b.width*W), y=Math.floor((e.clientY-b.top)/b.height*H);
   return x<0||y<0||x>=W||y>=H?-1:label[y*W+x]; }
 
@@ -98,8 +99,12 @@ function droughtSummary(check){
   const value=check.value;
   const deficit2018=Number.isFinite(value.deficit2018Mm)
     ? `${formatDepth(value.deficit2018Mm)} mm`
-    : 'not available for this station';
-  return `Median year ${value.medianYear}: ${formatDepth(value.medianDeficitMm)} mm; 2018: ${deficit2018}; latest season ${value.mostRecentYear}: ${formatDepth(value.mostRecentDeficitMm)} mm; ≥ ${formatDepth(value.thresholdMm)} mm: ${value.yearsAtOrAboveThreshold} of ${value.yearsAssessed} years.`;
+    : t('not available for this station');
+  return t('Median year {medianYear}: {median} mm; 2018: {deficit2018}; latest season {recentYear}: {recent} mm; ≥ {threshold} mm: {count} of {years} years.', {
+    medianYear: value.medianYear, median: formatDepth(value.medianDeficitMm), deficit2018,
+    recentYear: value.mostRecentYear, recent: formatDepth(value.mostRecentDeficitMm),
+    threshold: formatDepth(value.thresholdMm), count: value.yearsAtOrAboveThreshold, years: value.yearsAssessed
+  });
 }
 
 async function renderLocationFacts(region){
@@ -107,23 +112,23 @@ async function renderLocationFacts(region){
   found.replaceChildren();
   const board=U[region.waterschap];
   const stationSummary=data.stations.stations[String(region.station)];
-  const stationName=stationSummary?.name||`KNMI station ${region.station||'not assigned'}`;
-  const stationDistance=Number.isFinite(region.stationDistanceKm)?`${formatDistance(region.stationDistanceKm)} km`:'distance not available';
+  const stationName=stationSummary?.name||t('KNMI station {station}',{station:region.station||t('not assigned')});
+  const stationDistance=Number.isFinite(region.stationDistanceKm)?`${formatDistance(region.stationDistanceKm)} km`:t('distance not available');
   const distant=Number.isFinite(region.stationDistanceKm)&&region.stationDistanceKm>stationDistanceWarningKm;
-  if(region.addressBased) appendLocationFact(found,'Location point','Based on your address',`PDOK Locatieserver; postcode ${region.postcode}.`);
-  appendLocationFact(found,'Water board',`${board.name} — ${board.hh?'Hoogheemraadschap':'Waterschap'}`,'waterschappen.json');
-  const stationFact=appendLocationFact(found,'KNMI station',`${stationName}; ${stationDistance}`,region.addressBased?'knmi; distance from address coordinates':'knmi; distance from postcode centre',distant?`Warning: beyond ${stationDistanceWarningKm} km; local rainfall may differ.`:null);
+  if(region.addressBased) appendLocationFact(found,t('Location point'),t('Based on your address'),`PDOK Locatieserver; ${t('postcode')} ${region.postcode}.`);
+  appendLocationFact(found,t('Water board'),`${board.name} — ${board.hh?'Hoogheemraadschap':'Waterschap'}`,'waterschappen.json');
+  const stationFact=appendLocationFact(found,t('KNMI station'),`${stationName}; ${stationDistance}`,region.addressBased?t('knmi; distance from address coordinates'):t('knmi; distance from postcode centre'),distant?t('Warning: beyond {distance} km; local rainfall may differ.',{distance:formatDistance(stationDistanceWarningKm)}):null);
   const soil=region.soilUnit?data.soils.units[region.soilUnit]:null;
   const soilValue=soil
-    ? `${region.soilUnit} — ${soil.name}${region.soilCheckedOn?`; checked ${region.soilCheckedOn}`:''}`
-    : 'Not known yet — you can tell us in the questionnaire';
-  appendLocationFact(found,'Soil',soilValue,soil?`staring2018; ${region.soilSource||'bro-soil-map'}`:'staring2018; bro-soil-map (not checked)');
+    ? `${region.soilUnit} — ${soil.name}${region.soilCheckedOn?`; ${t('checked {date}',{date:region.soilCheckedOn})}`:''}`
+    : t('Not known yet — you can tell us in the questionnaire');
+  appendLocationFact(found,t('Soil'),soilValue,soil?`staring2018; ${region.soilSource||'bro-soil-map'}`:t('staring2018; bro-soil-map (not checked)'));
   $('soilHelp').hidden=!!soil;
-  appendLocationFact(found,'Groundwater class',region.gt||'Not known',region.gt?'bro-soil-map (test-course check)':'bro-soil-map (not checked)');
-  const droughtValue=appendLocationFact(found,'Drought at this station','Loading climate summary…','knmi; droughtThresholdMm');
+  appendLocationFact(found,t('Groundwater class'),region.gt||t('Not known'),region.gt?t('bro-soil-map (test-course check)'):t('bro-soil-map (not checked)'));
+  const droughtValue=appendLocationFact(found,t('Drought at this station'),t('Loading climate summary…'),'knmi; droughtThresholdMm');
   found.hidden=false;
   if(!region.station){
-    droughtValue.textContent='No KNMI station is assigned.';
+    droughtValue.textContent=t('No KNMI station is assigned.');
     return;
   }
   let summary=droughtCheck(region,data);
@@ -134,7 +139,7 @@ async function renderLocationFacts(region){
       if(!stationSummary?.name&&climate._meta?.stationName) stationFact.textContent=`${climate._meta.stationName}; ${stationDistance}`;
     }catch{
       if(requestId!==locationFactsRequest) return;
-      droughtValue.textContent='Climate data for this station has not been built yet';
+      droughtValue.textContent=t('Climate data for this station has not been built yet');
       return;
     }
   }
@@ -159,41 +164,41 @@ function place(r,pc4,shown,addressSelection=null){
   pin.classList.remove('show'); void pin.offsetWidth; pin.classList.add('show');
   renderLocationFacts(WW.state.region);
   if(WW.state.region.station) weather.loadWeatherSnapshot(WW.state.region.station).catch(()=>{});
-  cta.disabled=false; cta.textContent=`Continue with ${shown}`;
+  cta.disabled=false; cta.textContent=t('Continue with {postcode}',{postcode:shown});
 }
 function findPostcode(raw){
   const m=/^([1-9]\d{3})\s*([A-Za-z]{2})?$/.exec(raw.trim());
-  if(!m) return {err:'Enter a Dutch postcode, for example 1234 AB.'};
-  const r=PC[m[1]]; if(!r) return {err:'We don’t recognise that postcode.'};
+  if(!m) return {err:t('Enter a Dutch postcode, for example 1234 AB.')};
+  const r=PC[m[1]]; if(!r) return {err:t('We don’t recognise that postcode.')};
   return {r, pc4:m[1], shown:m[1]+(m[2]?' '+m[2].toUpperCase():'')};
 }
 $('pcForm').addEventListener('submit',e=>{ e.preventDefault(); const res=findPostcode($('pc').value), msg=$('pcMsg');
-  if(res.err){ msg.textContent=res.err; found.hidden=true; $('soilHelp').hidden=true; cta.disabled=true; cta.textContent='Enter your postcode first'; WW.state.region=null; save(); set(-1,-1); pin.classList.remove('show'); readout(-1); return; }
+  if(res.err){ msg.textContent=res.err; found.hidden=true; $('soilHelp').hidden=true; cta.disabled=true; cta.textContent=t('Enter your postcode first'); WW.state.region=null; save(); set(-1,-1); pin.classList.remove('show'); readout(-1); return; }
   msg.textContent=''; $('pc').value=res.shown; place(res.r,res.pc4,res.shown); });
 
 $('addressForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const suggestions=$('addressSuggestions'), status=$('addressMsg');
-  suggestions.replaceChildren(); suggestions.hidden=true; status.textContent='Searching PDOK…';
+  suggestions.replaceChildren(); suggestions.hidden=true; status.textContent=t('Searching PDOK…');
   const result=await searchAddressesOrKeepPostcode($('address').value,WW.state.region);
   if(result.fallback){
     status.textContent=result.postcodeLocation
-      ? 'Address search unavailable or unmatched; continuing with your postcode location.'
-      : 'Address search unavailable or unmatched; enter your postcode to continue.';
+      ? t('Address search unavailable or unmatched; continuing with your postcode location.')
+      : t('Address search unavailable or unmatched; enter your postcode to continue.');
     return;
   }
-  status.textContent='Select an address to use its coordinates.';
+  status.textContent=t('Select an address to use its coordinates.');
   result.suggestions.forEach(item=>{
     const option=document.createElement('button'); option.type='button'; option.className='btn ghost'; option.setAttribute('role','option'); option.textContent=item.label;
     option.addEventListener('click',()=>{
       const postcode=findPostcode(item.postcode), nearest=nearestStation(item.lat,item.lon,data.stations,data.parameters);
       if(postcode.err||!nearest){
-        status.textContent='This address cannot be matched to a postcode and eligible station; use the postcode search instead.';
+        status.textContent=t('This address cannot be matched to a postcode and eligible station; use the postcode search instead.');
         suggestions.hidden=true; return;
       }
       $('pc').value=item.postcode;
       $('pcMsg').textContent='';
-      status.textContent='Based on your address.';
+      status.textContent=t('Based on your address.');
       place(postcode.r,postcode.pc4,item.postcode,{lat:item.lat,lon:item.lon,station:nearest.station,distanceKm:nearest.distanceKm});
       suggestions.hidden=true;
     });
@@ -205,7 +210,7 @@ $('addressForm').addEventListener('submit',async e=>{
 cv.addEventListener('pointermove',e=>{ const i=hit(e); if(i!==hover){set(i,sel);} readout(i>=0?i:sel);
   if(i>=0){const b=cv.getBoundingClientRect(); tip.textContent=U[i].name; tip.style.left=(e.clientX-b.left)+'px'; tip.style.top=(e.clientY-b.top)+'px'; tip.classList.add('show');} else tip.classList.remove('show'); });
 cv.addEventListener('pointerleave',()=>{set(-1,sel);tip.classList.remove('show');readout(sel);});
-cta.addEventListener('click',()=>{ const n=WW.next(); if(n) WW.go(n.id); else note.textContent='The next page is still being drawn.'; });
+cta.addEventListener('click',()=>{ const n=WW.next(); if(n) WW.go(n.id); else note.textContent=t('The next page is still being drawn.'); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paintAll);
 (document.fonts&&document.fonts.ready||Promise.resolve()).then(paintAll); paintAll();
 if(WW.state.region && PC[WW.state.region.pc4]){

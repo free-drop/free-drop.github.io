@@ -48,6 +48,10 @@ js/data/loadData.js        loads data/*.json; validates; reports placeholders
 js/data/live.js            (Phase 9, optional) live season data with fallback
 js/ui/pages/*.js           one module per page: home, location, questionnaire, report, suggestions
 js/ui/components/*.js      map.js, gauge.js, format.js (+ any new small components)
+js/ui/i18n.js              UI language (Dutch default, NL/EN switch), t(), static-page translation
+js/i18n/translate.js       pure translate() and per-language number format, used by model and UI
+js/i18n/nl.js              Dutch text keyed by the English text (checked by tests/i18n.test.js)
+js/i18n/localizeData.js    translates text in the loaded data files; ids and answer keys unchanged
 data/*.json                all knowledge the tool uses (schemas in §4)
 pipeline/*.py              offline Python that builds data/*.json from public sources
 tests/model.test.js        Node tests for js/model against reference cases
@@ -328,6 +332,7 @@ plus a small JSON with the case name and expected annual totals. Tests read ever
 - JSDoc on every exported function: purpose, parameters with units, returns, equation, `@see parameters.json#…`.
 - Numbers shown to users: use the formatters in `js/ui/format.js` (from 3.0.0-rc.2: m³, mm, m² and % whole with separators; ratios 2 decimals; km and mm/day 1 decimal); always show the unit.
 - User-provided text is inserted with `textContent`, never `innerHTML`.
+- Language (from 3.0.0-rc.3): every text a user sees goes through `t('English text', { vars })` in `js/ui/` or `say(...)` in `js/model/checks.js`, with the Dutch in `js/i18n/nl.js` under the same English key and the same `{placeholders}`. Numbers in text use the formatters, never `toFixed`. `tests/i18n.test.js` fails when a Dutch entry is missing.
 - Keep the prototype's look, fonts (self-host them in `assets/fonts/` so the tool works offline), and wording style: short, plain, specific.
 - Commit-sized steps: after each logical change, summarise what to commit with a one-line message.
 

@@ -12,13 +12,16 @@
 </head>
 <body>
 <aside class="release-banner" id="releaseBanner" role="status">
-  <span id="releaseBannerText">Free Drop – test version v3.0.0-rc.2, 2026-11-30. Results are for testing and discussion, not for decisions.</span>
-  <button type="button" id="dismissReleaseBanner" aria-label="Dismiss test release notice">Dismiss</button>
+  <span id="releaseBannerText">Free Drop – test version v3.0.0-rc.3, 2026-11-30. Results are for testing and discussion, not for decisions.</span>
+  <button type="button" id="dismissReleaseBanner" aria-label="Dismiss test release notice" data-i18n data-i18n-attr="aria-label">Dismiss</button>
 </aside>
 <div class="wrap">
   <header class="bar">
-    <button class="mark" id="toHome" aria-label="Back to the introduction">Free Drop</button>
-    <nav class="prog" aria-label="Programme progress"><span id="stepLabel">Step 1 of 1</span><ol id="dots"></ol></nav>
+    <button class="mark" id="toHome" aria-label="Back to the introduction" data-i18n-attr="aria-label">Free Drop</button>
+    <div class="bar-end">
+    <nav class="prog" aria-label="Programme progress" data-i18n-attr="aria-label"><span id="stepLabel"></span><ol id="dots"></ol></nav>
+    <div class="lang" role="group" aria-label="Taal / Language"><button type="button" data-lang="nl" lang="nl" aria-label="Nederlands">NL</button><button type="button" data-lang="en" lang="en" aria-label="English">EN</button></div>
+    </div>
   </header>
 
   <main id="app">
@@ -26,62 +29,62 @@
     <section class="step hero" data-step="home" data-label="Introduction">
       <svg class="art" id="ripples" viewBox="0 0 600 600" fill="none" stroke="currentColor" aria-hidden="true"></svg>
       <div class="hcopy">
-        <h1><span>Every drop</span><span>should have a job.</span></h1>
-        <p class="lede">Water is the quiet constraint behind every fairway, green and bunker. This programme walks you, one step at a time, through the water management of your own course: where the water comes from, where it goes, and how to hold more of it, use less of it and keep it clean.</p>
-        <p class="lede">It begins with a single question. In the Netherlands, <strong>where your course sits</strong> decides which waterschap sets your rules.</p>
+        <h1><span data-i18n>Every drop</span><span data-i18n>should have a job.</span></h1>
+        <p class="lede" data-i18n>Water is the quiet constraint behind every fairway, green and bunker. This programme walks you, one step at a time, through the water management of your own course: where the water comes from, where it goes, and how to hold more of it, use less of it and keep it clean.</p>
+        <p class="lede" data-i18n>It begins with a single question. In the Netherlands, <strong>where your course sits</strong> decides which waterschap sets your rules.</p>
         <ul class="notes">
-          <li>Move through the steps at your own pace</li>
+          <li data-i18n>Move through the steps at your own pace</li>
 
         </ul>
-        <button class="btn" id="start">Start the tool</button><button class="btn ghost" id="tryExample" type="button">Try an example course</button>
-        <p class="fine">The example fills in a made-up 18-hole course near Enschede, so you can see a full report in one click.</p>
+        <button class="btn" id="start" data-i18n>Start the tool</button><button class="btn ghost" id="tryExample" type="button" data-i18n>Try an example course</button>
+        <p class="fine" data-i18n>The example fills in a made-up 18-hole course near Enschede, so you can see a full report in one click.</p>
       </div>
     </section>
 
     <!-- STEP 1 · Location -->
     <section class="step stage" data-step="location" data-label="Location">
       <div class="copy">
-        <h1><span>Where is your</span><span>golf course located?</span></h1>
+        <h1><span data-i18n>Where is your</span><span data-i18n>golf course located?</span></h1>
         <svg class="sq" viewBox="0 0 170 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 8c9-9 15 9 24 0s15 9 24 0 15 9 24 0 15 9 24 0 15 9 24 0 15 9 22 0"/></svg>
-        <p class="lede">Each of the 21 <strong>waterschappen</strong> sets its own rules on groundwater abstraction, discharge and levies. A course’s climate station and soil data influence its modelled water need. Enter your course’s postcode and we will place it on the map, find its waterschap and show its nearest climate station.</p>
+        <p class="lede" data-i18n>Each of the 21 <strong>waterschappen</strong> sets its own rules on groundwater abstraction, discharge and levies. A course’s climate station and soil data influence its modelled water need. Enter your course’s postcode and we will place it on the map, find its waterschap and show its nearest climate station.</p>
         <form class="pc" id="pcForm" novalidate>
-          <label class="pcl" for="pc">Your course’s postcode</label>
-          <div class="pcrow"><input id="pc" class="line pcin" type="text" inputmode="text" autocomplete="postal-code" maxlength="7" placeholder="1234 AB" aria-describedby="pcMsg"><button class="btn" id="pcGo" type="submit">Find my course</button></div>
+          <label class="pcl" for="pc" data-i18n>Your course’s postcode</label>
+          <div class="pcrow"><input id="pc" class="line pcin" type="text" inputmode="text" autocomplete="postal-code" maxlength="7" placeholder="1234 AB" aria-describedby="pcMsg"><button class="btn" id="pcGo" type="submit" data-i18n>Find my course</button></div>
           <p class="pcm" id="pcMsg" role="status"></p>
-          <p class="fine">The position is based on the four digits of the postcode.</p>
+          <p class="fine" data-i18n>The position is based on the four digits of the postcode.</p>
         </form>
         <form class="pc" id="addressForm" novalidate>
-          <label class="pcl" for="address">Or search an address</label>
-          <div class="pcrow"><input id="address" class="line pcin" type="text" autocomplete="street-address" maxlength="120" placeholder="Street and town" aria-describedby="addressMsg"><button class="btn" id="addressGo" type="submit">Search address</button></div>
+          <label class="pcl" for="address" data-i18n>Or search an address</label>
+          <div class="pcrow"><input id="address" class="line pcin" type="text" autocomplete="street-address" maxlength="120" placeholder="Street and town" aria-describedby="addressMsg" data-i18n-attr="placeholder"><button class="btn" id="addressGo" type="submit" data-i18n>Search address</button></div>
           <p class="pcm" id="addressMsg" role="status"></p>
-          <div id="addressSuggestions" role="listbox" aria-label="Address search results" hidden></div>
+          <div id="addressSuggestions" role="listbox" aria-label="Address search results" data-i18n-attr="aria-label" hidden></div>
         </form>
-        <div class="facts" id="found" role="table" aria-label="Location data and sources" hidden></div>
-        <p class="soil-help fine" id="soilHelp" hidden>Don't know your soil? Look it up on the <a class="inline-link" href="https://www.broloket.nl/ondergrondmodellen" target="_blank" rel="noopener">BRO soil map</a>: find your course, click on a fairway and note the soil name. The questionnaire explains which answer to pick.</p>
+        <div class="facts" id="found" role="table" aria-label="Location data and sources" data-i18n-attr="aria-label" hidden></div>
+        <p class="soil-help fine" id="soilHelp" data-i18n hidden>Don't know your soil? Look it up on the <a class="inline-link" href="https://www.broloket.nl/ondergrondmodellen" target="_blank" rel="noopener">BRO soil map</a>: find your course, click on a fairway and note the soil name. The questionnaire explains which answer to pick.</p>
         <div class="go">
-          <button class="btn" id="cta" disabled>Enter your postcode first</button>
+          <button class="btn" id="cta" disabled data-i18n>Enter your postcode first</button>
           <span class="note" id="note" role="status"></span>
         </div>
       </div>
       <div class="mapcol">
         <div class="frame" id="frame">
-          <canvas id="map" role="img" aria-label="Map of the Netherlands divided into the 21 waterschappen, with a pin on the location of your postcode."></canvas>
+          <canvas id="map" role="img" aria-label="Map of the Netherlands divided into the 21 waterschappen, with a pin on the location of your postcode." data-i18n-attr="aria-label"></canvas>
           <svg class="dikes" id="dikes" viewBox="0 0 389 435" aria-hidden="true"></svg>
           <div class="pin" id="pin" aria-hidden="true"><svg viewBox="0 0 30 40" aria-hidden="true" focusable="false"><path d="M15 39C15 39 2 24 2 14a13 13 0 0 1 26 0C28 24 15 39 15 39Z" fill="currentColor" stroke="var(--ink)" stroke-width="2"/><circle cx="15" cy="14" r="5" fill="var(--bg)"/></svg><span class="ring"></span></div>
           <div class="tip" id="tip"></div>
-          <p class="cap">Boundaries from the Unie van Waterschappen, simplified for display. Not for legal use.</p>
+          <p class="cap" data-i18n>Boundaries from the Unie van Waterschappen, simplified for display. Not for legal use.</p>
         </div>
-        <div class="read"><span id="readType">Enter a postcode to place your course</span><em id="readName"></em></div>
+        <div class="read"><span id="readType" data-i18n>Enter a postcode to place your course</span><em id="readName"></em></div>
       </div>
     </section>
 
     <section class="step quiz" data-step="quiz" data-label="Your course" hidden>
       <aside class="qside">
-        <button class="back" id="qBack">Back to the map</button>
-        <h2>Tell us about your course.</h2>
-        <p class="for">Answering for <em id="qRegion"></em></p>
-        <div class="meter"><b id="qCount">0</b><span>of 24 answered</span><i><u id="qBar"></u></i></div>
-        <p class="tip">Every question can be skipped. Anything you leave blank is left out of the report. Where you do give percentages, they need to add up to 100.</p>
+        <button class="back" id="qBack" data-i18n>Back to the map</button>
+        <h2 data-i18n>Tell us about your course.</h2>
+        <p class="for"><span data-i18n>Answering for</span> <em id="qRegion"></em></p>
+        <div class="meter"><b id="qCount">0</b><span id="qTotal">of 25 answered</span><i><u id="qBar"></u></i></div>
+        <p class="tip" data-i18n>Every question can be skipped. Anything you leave blank is left out of the report. Where you do give percentages, they need to add up to 100.</p>
       </aside>
       <form class="qmain" id="qform" novalidate autocomplete="off"></form>
     </section>
@@ -96,10 +99,10 @@
   </main>
   <footer class="site-footer">
     <section aria-labelledby="privacy-title">
-      <h2 id="privacy-title">Privacy</h2>
-      <p>Your answers are stored only in this browser. Nothing is sent anywhere except text typed into optional address search, which goes to PDOK. No analytics or tracking cookies are used.</p>
+      <h2 id="privacy-title" data-i18n>Privacy</h2>
+      <p data-i18n>Your answers are stored only in this browser. Nothing is sent anywhere except text typed into optional address search, which goes to PDOK. No analytics or tracking cookies are used.</p>
     </section>
-    <p class="feedback"><a id="feedbackLink" href="mailto:ldvynck@gmail.com">Send feedback</a></p>
+    <p class="feedback"><a id="feedbackLink" href="mailto:ldvynck@gmail.com" data-i18n>Send feedback</a></p>
   </footer>
 </div>
 <script type="module" src="js/main.js"></script>

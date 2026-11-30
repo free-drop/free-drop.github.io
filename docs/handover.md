@@ -62,7 +62,7 @@ These are visible in the report as placeholders or assumptions until they are se
 
 ## 4. Manual test script (about 10 minutes)
 
-Run on the published site, in a private window, with the browser console open. For a quick check, **Try an example course** on the introduction gives a full report in one click.
+Run on the published site, in a private window, with the browser console open. The site opens in Dutch; use **NL / EN** in the header to switch (run the script once in each language). For a quick check, **Try an example course** on the introduction gives a full report in one click.
 
 1. **Keyboard only.** Tab to *Start the tool*, Enter. Tab to the postcode field, type `7522 NB`, Enter. Tab to *Continue with 7522 NB*, Enter. Fill holes = 18 and two areas using Tab and typing; Tab to *Continue*, Enter. On the review page Tab to *Continue to report*, Enter. Focus should land on each new page heading. Check that a focus ring is visible all the way.
 2. **375 px.** DevTools → device toolbar → width 375. Walk the same route: no sideways scrolling, buttons reachable, the release banner readable.

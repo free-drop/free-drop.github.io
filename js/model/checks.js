@@ -1,21 +1,33 @@
 import { droughtFrequency, runCourse, sensitivity, summarise } from './demand.js';
 import { runStorageYear, seepageFromLevelDrop } from './storage.js';
 import { percentile } from './units.js';
+import { formatNumber, translate } from '../i18n/translate.js';
+
+// Explanations follow data.lang ('nl' or 'en', default 'en'); set for the duration of one synchronous run.
+let LANG = 'en';
+const say = (text, vars) => translate(LANG, text, vars);
+function withLanguage(lang, run) {
+  const previous = LANG;
+  LANG = lang === 'nl' ? 'nl' : 'en';
+  try { return run(); } finally { LANG = previous; }
+}
 
 /**
  * Plain-language name of a comparison basis: 'P90', 'P50' or 'y<year>' (the consumption year).
  * @param {string} basis Basis code used in check results
  * @returns {string} Label for reports
  */
-export function basisLabel(basis) {
-  if (basis === 'P90') return '1-in-10 dry year (P90)';
-  if (basis === 'P50') return 'normal year (P50)';
+export function basisLabel(basis, lang = LANG) {
+  if (basis === 'P90') return translate(lang, '1-in-10 dry year (P90)');
+  if (basis === 'P50') return translate(lang, 'normal year (P50)');
   const year = /^y(\d{4})$/.exec(String(basis ?? ''));
-  return year ? `${year[1]}, your reported year` : 'selected basis';
+  return year ? translate(lang, '{year}, your reported year', { year: year[1] }) : translate(lang, 'selected basis');
 }
 
-/** Whole number with en-GB thousands separators, for m³ and m² in explanations. */
-const whole = value => new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 }).format(value);
+/** Whole number with the language's thousands separator, for m³, m² and mm in explanations. */
+const whole = value => formatNumber(LANG, value, 0);
+/** Number with a fixed count of decimals in the language's format (ratios, mm per day). */
+const fixed = (value, digits) => formatNumber(LANG, value, digits, digits);
 
 const SURFACES = [
   { id: 'greens', label: 'Greens', flag: 'distG' },
@@ -40,7 +52,7 @@ const DU_PLACEHOLDERS = [
 
 function check(id, title, status, extra = {}) {
   return {
-    id, title, status, value: null, unit: '', reference: null, range: null,
+    id, title: say(title), status, value: null, unit: '', reference: null, range: null,
     basis: null, estimated: false, flags: [], placeholdersUsed: [], reason: null,
     explanation: '', ...extra
   };
@@ -86,14 +98,14 @@ function resolveSiteSoils(answers, location, data) {
   const soilUnits = soilUnit ? [soilUnit] : Object.keys(data.soils.units);
   let explanation;
   if (location?.soilUnit) {
-    explanation = `Using postcode soil unit ${location.soilUnit}.`;
+    explanation = say('Using postcode soil unit {unit}.', { unit: location.soilUnit });
   } else if (mappedUnit) {
-    explanation = `Using the questionnaire soil mapping to Staringreeks unit ${mappedUnit}.`;
+    explanation = say('Using the questionnaire soil mapping to Staringreeks unit {unit}.', { unit: mappedUnit });
   } else {
-    explanation = 'Soil at your course is not known yet; the range covers all sandy soil types in the tool.';
+    explanation = say('Soil at your course is not known yet; the range covers all sandy soil types in the tool.');
   }
   if (!location?.soilUnit && ['clay', 'peat'].includes(soilAnswer)) {
-    explanation += ' Clay and peat soils are not in the tool yet; the range shown is for sandy soils and may not apply.';
+    explanation += ` ${say('Clay and peat soils are not in the tool yet; the range shown is for sandy soils and may not apply.')}`;
   }
   return {
     soilUnit,
@@ -151,7 +163,7 @@ function requestedYear(answers, climateDays) {
   if (Number.isInteger(year) && available.has(year)) return { year, reason: null };
   return {
     year: null,
-    reason: `Consumption year ${year} is outside the available climate years; the comparison uses P90 instead.`
+    reason: say('Consumption year {year} is outside the available climate years; the comparison uses P90 instead.', { year })
   };
 }
 
@@ -237,15 +249,15 @@ function calculateModel(climate, areasM2, location, data, answers, siteSoils, se
 }
 
 function modelFailure(location, climateDays, areas, data, siteSoils, fairwayPractice) {
-  if (!location?.station) return 'No KNMI station is assigned to this location.';
+  if (!location?.station) return say('No KNMI station is assigned to this location.');
   if (!Array.isArray(climateDays) || climateDays.length === 0) {
-    return `Climate data for assigned station ${location.station} is unavailable.`;
+    return say('Climate data for assigned station {station} is unavailable.', { station: location.station });
   }
   const unknownSoil = siteSoils.soilUnits.find(soil => !data.soils.units[soil]);
-  if (unknownSoil) return `Selected site soil unit ${unknownSoil} is not available in the soil dataset.`;
+  if (unknownSoil) return say('Selected site soil unit {unit} is not available in the soil dataset.', { unit: unknownSoil });
   const required = fairwayPractice === 'none' ? ['greens', 'tees'] : ['greens', 'tees', 'fairways'];
   if (required.some(surface => !areas[surface] || areas[surface] <= 0)) {
-    return 'Surface areas are missing; enter areas or the number of holes to estimate greens, tees, and fairways.';
+    return say('Surface areas are missing; enter areas or the number of holes to estimate greens, tees, and fairways.');
   }
   return null;
 }
@@ -253,9 +265,9 @@ function modelFailure(location, climateDays, areas, data, siteSoils, fairwayPrac
 function totalUseCheck(answers, areaInfo, model, parameters, failure, yearInfo, totalAreaM2) {
   const consumption = numeric(answers.consumption);
   const reason = failure
-    ?? (consumption === null ? 'Annual consumption was not provided.' : null)
-    ?? (totalAreaM2 <= 0 ? 'Surface areas are missing; enter areas or the number of holes to estimate them.' : null)
-    ?? (!model ? 'Model climate is unavailable.' : null);
+    ?? (consumption === null ? say('Annual consumption was not provided.') : null)
+    ?? (totalAreaM2 <= 0 ? say('Surface areas are missing; enter areas or the number of holes to estimate them.') : null)
+    ?? (!model ? say('Model climate is unavailable.') : null);
   if (reason) return check('totalUse', 'Total use', 'notAssessed', {
     estimated: areaInfo.estimated,
     basis: model?.basis ?? 'P90',
@@ -268,8 +280,8 @@ function totalUseCheck(answers, areaInfo, model, parameters, failure, yearInfo, 
     return check('totalUse', 'Total use', 'notAssessed', {
       estimated: areaInfo.estimated || model.estimatedSoil,
       basis: model.basis,
-      reason: 'The modelled need is zero, so a use-to-need ratio cannot be calculated.',
-      explanation: 'No ratio can be calculated against a zero modelled reference.',
+      reason: say('The modelled need is zero, so a use-to-need ratio cannot be calculated.'),
+      explanation: say('No ratio can be calculated against a zero modelled reference.'),
       demandBySurface: model.surfaces,
       annualResults: model.annualResults
     });
@@ -281,9 +293,9 @@ function totalUseCheck(answers, areaInfo, model, parameters, failure, yearInfo, 
   const status = ratio <= onTargetMax ? 'ok' : ratio <= aboveMax ? 'above' : 'wellAbove';
   const method = answer(answers.consumptionKnown);
   const methodText = {
-    meter: 'water meter',
-    software: 'irrigation software',
-    estimate: 'an estimate'
+    meter: say('water meter'),
+    software: say('irrigation software'),
+    estimate: say('an estimate')
   }[method] ?? null;
   const estimated = areaInfo.estimated || model.estimatedSoil || method === 'estimate';
   const yearReason = yearInfo.reason;
@@ -314,7 +326,24 @@ function totalUseCheck(answers, areaInfo, model, parameters, failure, yearInfo, 
     demandBySurface: model.surfaces,
     annualResults: model.annualResults,
     reason: yearReason,
-    explanation: `Annual use is ${whole(consumption)} m³ (${consumptionMm.toFixed(0)} mm over ${whole(totalAreaM2)} m²); modelled need is ${whole(model.totalSelectedM3)} m³ (${basisLabel(model.basis)}), with P50 ${whole(model.totalP50M3)} m³ and P90 ${whole(model.totalP90M3)} m³. Gap: ${whole((consumption - model.totalSelectedM3))} m³; ratio: ${ratio.toFixed(2)} against on-target ≤ ${onTargetMax} and above ≤ ${aboveMax}.${methodText ? ` Figure source: ${methodText}.` : ''}${yearReason ? ` ${yearReason}` : ''}${areaInfo.estimated ? ' Areas were estimated from the number of holes and typical areas per hole.' : ''}${model.estimatedSoil ? ` ${model.soilExplanation}` : ''}${answer(answers.greensRootzone) === 'no' ? ' Greens use the selected site soil because they are not built on a sand root zone.' : ' Greens use the sand root zone.'}${answer(answers.fairwayPractice) === 'none' ? ' Fairways are not irrigated and are excluded from modelled need.' : ''}${answer(answers.fairwayPractice) === 'survival' ? ' Fairway full-care need is an upper bound; survival irrigation needs less.' : ''}`
+    explanation: [
+      say('Annual use is {use} m³ ({depth} mm over {area} m²); modelled need is {need} m³ ({basis}), with P50 {p50} m³ and P90 {p90} m³.', {
+        use: whole(consumption), depth: whole(consumptionMm), area: whole(totalAreaM2), need: whole(model.totalSelectedM3),
+        basis: basisLabel(model.basis), p50: whole(model.totalP50M3), p90: whole(model.totalP90M3)
+      }),
+      say('Gap: {gap} m³; ratio: {ratio} against on-target ≤ {onTarget} and above ≤ {above}.', {
+        gap: whole(consumption - model.totalSelectedM3), ratio: fixed(ratio, 2), onTarget: fixed(onTargetMax, 2), above: fixed(aboveMax, 2)
+      }),
+      methodText ? say('Figure source: {source}.', { source: methodText }) : '',
+      yearReason ?? '',
+      areaInfo.estimated ? say('Areas were estimated from the number of holes and typical areas per hole.') : '',
+      model.estimatedSoil ? model.soilExplanation : '',
+      answer(answers.greensRootzone) === 'no'
+        ? say('Greens use the selected site soil because they are not built on a sand root zone.')
+        : say('Greens use the sand root zone.'),
+      answer(answers.fairwayPractice) === 'none' ? say('Fairways are not irrigated and are excluded from modelled need.') : '',
+      answer(answers.fairwayPractice) === 'survival' ? say('Fairway full-care need is an upper bound; survival irrigation needs less.') : ''
+    ].filter(Boolean).join(' ')
   });
 }
 
@@ -328,16 +357,16 @@ function surfaceUseCheck(answers, areaInfo, model, parameters, failure, fairwayP
       surfaces.push({
         surface: id,
         status: 'notAssessed',
-        reason: 'Fairways are reported as not irrigated, so they are excluded from need and per-surface comparison.'
+        reason: say('Fairways are reported as not irrigated, so they are excluded from need and per-surface comparison.')
       });
       continue;
     }
     const share = numeric(distribution[id] ?? distribution[label]);
     const area = areaInfo.areas[id];
     const reason = failure
-      ?? (consumption === null ? 'Annual consumption was not provided.' : null)
-      ?? (share === null ? 'The water-use share for this surface was not provided.' : null)
-      ?? (!area || area <= 0 ? 'A positive area for this surface was not provided.' : null);
+      ?? (consumption === null ? say('Annual consumption was not provided.') : null)
+      ?? (share === null ? say('The water-use share for this surface was not provided.') : null)
+      ?? (!area || area <= 0 ? say('A positive area for this surface was not provided.') : null);
     if (reason) {
       surfaces.push({ surface: id, status: 'notAssessed', reason, area: Number.isFinite(area) ? area : null });
       continue;
@@ -373,7 +402,10 @@ function surfaceUseCheck(answers, areaInfo, model, parameters, failure, fairwayP
       flags: surfaceFlags,
       placeholdersUsed: model.placeholdersUsed,
       reason: null,
-      explanation: `${label} use is ${whole(useM3)} m³ (${(useM3 * 1000 / area).toFixed(0)} mm); selected need is ${reference.selectedMm.toFixed(0)} mm, P50 is ${reference.P50Mm.toFixed(0)} mm and P90 is ${reference.P90Mm.toFixed(0)} mm.${id === 'fairways' && fairwayPractice === 'survival' ? ' Full-care need is an upper bound; survival irrigation needs less.' : ''}`
+      explanation: say('{surface} use is {use} m³ ({depth} mm); selected need is {need} mm, P50 is {p50} mm and P90 is {p90} mm.', {
+        surface: say(label), use: whole(useM3), depth: whole(useM3 * 1000 / area), need: whole(reference.selectedMm),
+        p50: whole(reference.P50Mm), p90: whole(reference.P90Mm)
+      }) + (id === 'fairways' && fairwayPractice === 'survival' ? ` ${say('Full-care need is an upper bound; survival irrigation needs less.')}` : '')
     });
   }
   const notAssessed = surfaces.filter(surface => surface.status === 'notAssessed')
@@ -389,8 +421,12 @@ function surfaceUseCheck(answers, areaInfo, model, parameters, failure, fairwayP
     estimated: areaInfo.estimated || model?.estimatedSoil || false,
     flags: [...new Set(flags)],
     placeholdersUsed: model?.placeholdersUsed ?? [],
-    reason: notAssessed.length ? 'One or more surfaces could not be assessed; see the per-surface reasons.' : null,
-    explanation: `Each provided water-distribution share is compared with the surface's modelled need.${areaInfo.estimated ? ' Areas were estimated from the number of holes and typical areas per hole.' : ''}${model?.estimatedSoil ? ` ${model.soilExplanation}` : ''}`
+    reason: notAssessed.length ? say('One or more surfaces could not be assessed; see the per-surface reasons.') : null,
+    explanation: [
+      say("Each provided water-distribution share is compared with the surface's modelled need."),
+      areaInfo.estimated ? say('Areas were estimated from the number of holes and typical areas per hole.') : '',
+      model?.estimatedSoil ? model.soilExplanation : ''
+    ].filter(Boolean).join(' ')
   });
 }
 
@@ -404,9 +440,13 @@ function surfaceUseCheck(answers, areaInfo, model, parameters, failure, fairwayP
  * @see parameters.json#season
  */
 export function droughtCheck(location, data, climate = null) {
+  return withLanguage(data.lang, () => droughtCheckInLanguage(location, data, climate));
+}
+
+function droughtCheckInLanguage(location, data, climate) {
   if (!location?.station) return check('drought', 'Drought context', 'notAssessed', {
-    reason: 'No KNMI station is assigned to this location.',
-    explanation: 'Drought frequency requires an assigned KNMI station.'
+    reason: say('No KNMI station is assigned to this location.'),
+    explanation: say('Drought frequency requires an assigned KNMI station.')
   });
   const station = data.stations.stations[String(location.station)];
   let deficits = station?.deficitMm;
@@ -427,16 +467,16 @@ export function droughtCheck(location, data, climate = null) {
     deficits = Object.fromEntries(computed.years.map(entry => [entry.year, entry.deficitMm]));
   }
   if (!deficits) return check('drought', 'Drought context', 'notAssessed', {
-    reason: `No drought series is available for KNMI station ${location.station}.`,
-    explanation: `Drought frequency data is not available for station ${location.station}.`
+    reason: say('No drought series is available for KNMI station {station}.', { station: location.station }),
+    explanation: say('Drought frequency data is not available for station {station}.', { station: location.station })
   });
   const entries = Object.entries(deficits)
     .map(([year, deficit]) => [Number(year), deficit])
     .filter(([, deficit]) => Number.isFinite(deficit))
     .sort(([yearA], [yearB]) => yearA - yearB);
   if (!entries.length) return check('drought', 'Drought context', 'notAssessed', {
-    reason: `Station ${location.station} has no annual drought deficits.`,
-    explanation: 'No annual drought deficits are available.'
+    reason: say('Station {station} has no annual drought deficits.', { station: location.station }),
+    explanation: say('No annual drought deficits are available.')
   });
   const sortedDeficits = [...entries].sort((a, b) => a[1] - b[1]);
   const [medianYear, medianDeficit] = sortedDeficits[Math.floor((sortedDeficits.length - 1) / 2)];
@@ -444,7 +484,7 @@ export function droughtCheck(location, data, climate = null) {
   const deficit2018 = deficits['2018'];
   const threshold = data.parameters.droughtThresholdMm.value;
   const count = entries.filter(([, deficit]) => deficit >= threshold).length;
-  const stationName = station?.name ?? climate?._meta?.stationName ?? `KNMI station ${location.station}`;
+  const stationName = station?.name ?? climate?._meta?.stationName ?? say('KNMI station {station}', { station: location.station });
   return check('drought', 'Drought context', 'info', {
     value: {
       station: String(location.station),
@@ -461,7 +501,21 @@ export function droughtCheck(location, data, climate = null) {
     },
     unit: 'mm deficit',
     basis: `y${mostRecent[0]}`,
-    explanation: `KNMI station ${stationName} (${location.station}) is ${Number.isFinite(location.stationDistanceKm) ? `${new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 }).format(location.stationDistanceKm)} km` : 'an unknown distance'} away. Median deficit was ${medianDeficit.toFixed(0)} mm (year ${medianYear}); 2018 was ${Number.isFinite(deficit2018) ? deficit2018.toFixed(0) : 'not available'} mm; the most recent season (${mostRecent[0]}) was ${mostRecent[1].toFixed(0)} mm. Deficit ≥ ${threshold} mm occurred in ${count} of ${entries.length} assessed years.`
+    explanation: say('KNMI station {name} ({station}) is {distance} away. Median deficit was {median} mm (year {medianYear}); 2018 was {deficit2018} mm; the most recent season ({recentYear}) was {recent} mm. Deficit ≥ {threshold} mm occurred in {count} of {years} assessed years.', {
+      name: stationName,
+      station: location.station,
+      distance: Number.isFinite(location.stationDistanceKm)
+        ? `${formatNumber(LANG, location.stationDistanceKm, 1)} km`
+        : say('an unknown distance'),
+      median: whole(medianDeficit),
+      medianYear,
+      deficit2018: Number.isFinite(deficit2018) ? whole(deficit2018) : say('not available'),
+      recentYear: mostRecent[0],
+      recent: whole(mostRecent[1]),
+      threshold: whole(threshold),
+      count,
+      years: entries.length
+    })
   });
 }
 
@@ -475,11 +529,11 @@ function sourcesCheck(answers) {
   return check('sources', 'Water sources', used.length ? 'info' : 'notAssessed', {
     value,
     unit: '% of supply',
-    reason: used.length ? null : 'Water-source shares were not provided.',
+    reason: used.length ? null : say('Water-source shares were not provided.'),
     flags,
     explanation: used.length
-      ? `${used.map(source => `${source}: ${value[source]}%`).join('; ')}. Drinking water is under national pressure to reduce use by large users. Surface-water and groundwater use can be banned by the water board in dry periods.`
-      : 'No water-source shares were provided.'
+      ? `${used.map(source => `${say(source)}: ${whole(value[source])}%`).join('; ')}. ${say('Drinking water is under national pressure to reduce use by large users. Surface-water and groundwater use can be banned by the water board in dry periods.')}`
+      : say('No water-source shares were provided.')
   });
 }
 
@@ -487,23 +541,23 @@ function storageCheck(answers, context, data) {
   const buffers = answer(answers.buffers);
   const noBufferFlags = buffers === 'no' ? ['noBuf'] : [];
   if (buffers !== 'yes') return check('storage', 'Storage', 'notAssessed', {
-    reason: buffers === 'no' ? 'The course reports no water storage.' : 'Whether the course stores water was not provided.',
+    reason: buffers === 'no' ? say('The course reports no water storage.') : say('Whether the course stores water was not provided.'),
     flags: noBufferFlags,
     explanation: buffers === 'no'
-      ? 'The course reports no water-storage buffer; storage self-sufficiency is not assessed.'
-      : 'Answer the storage question and provide pond area and usable volume to assess storage.'
+      ? say('The course reports no water-storage buffer; storage self-sufficiency is not assessed.')
+      : say('Answer the storage question and provide pond area and usable volume to assess storage.')
   });
   const pondArea = numeric(answers.pondArea);
   const pondVolume = numeric(answers.pondVolume);
   if (pondArea === null || pondArea <= 0 || pondVolume === null || pondVolume <= 0) {
     return check('storage', 'Storage', 'notAssessed', {
-      reason: 'Positive storage water-surface area and usable volume are required.',
-      explanation: 'Storage self-sufficiency needs the pond surface area and usable volume.'
+      reason: say('Positive storage water-surface area and usable volume are required.'),
+      explanation: say('Storage self-sufficiency needs the pond surface area and usable volume.')
     });
   }
   if (context.failure || !context.climateDays) return check('storage', 'Storage', 'notAssessed', {
-    reason: context.failure ?? 'Climate data is unavailable.',
-    explanation: 'Storage self-sufficiency needs the same station climate and course areas as the demand model.'
+    reason: context.failure ?? say('Climate data is unavailable.'),
+    explanation: say('Storage self-sufficiency needs the same station climate and course areas as the demand model.')
   });
   const catchmentValue = numeric(answers.catchmentArea);
   const catchmentArea = catchmentValue !== null && catchmentValue > 0 ? catchmentValue : 0;
@@ -537,8 +591,8 @@ function storageCheck(answers, context, data) {
     }
   }
   if (!seasons.length) return check('storage', 'Storage', 'notAssessed', {
-    reason: 'No complete model season is available for the storage balance.',
-    explanation: 'Storage self-sufficiency could not be calculated without a model season.'
+    reason: say('No complete model season is available for the storage balance.'),
+    explanation: say('Storage self-sufficiency could not be calculated without a model season.')
   });
   const selfSufficiencies = seasons.map(item => item.selfSufficiencyFraction ?? 0);
   const p50SelfSufficiency = percentile(selfSufficiencies, 0.5) * 100;
@@ -552,7 +606,7 @@ function storageCheck(answers, context, data) {
     : percentile(requiredCapacities, 0.9);
   const seepageNote = seepage.note;
   const catchmentNote = catchmentValue === null
-    ? ' No catchment area was provided and it is treated as 0 m².'
+    ? ` ${say('No catchment area was provided and it is treated as 0 m².')}`
     : '';
   const placeholderPaths = seepage.source === 'measured' ? [] : ['parameters.seepageMmPerDay'];
   if (answer(answers.fairwayPractice) === 'survival') {
@@ -588,7 +642,11 @@ function storageCheck(answers, context, data) {
     flags,
     estimated: catchmentValue === null,
     placeholdersUsed: placeholderPaths,
-    explanation: `Storage simulations start each season with the pond full. P50 self-sufficiency is ${p50SelfSufficiency.toFixed(0)}%; P90 (1-in-10 dry year) self-sufficiency is ${dryYearSelfSufficiency.toFixed(0)}%. ${storageNeededM3 === null ? 'The 100% P90 storage requirement is not achievable with the modelled inflows.' : `P90 capacity needed for 100% self-sufficiency is ${whole(storageNeededM3)} m³; each capacity candidate starts full.`} ${seepageNote}${catchmentNote}`
+    explanation: `${say('Storage simulations start each season with the pond full. P50 self-sufficiency is {p50}%; P90 (1-in-10 dry year) self-sufficiency is {p90}%.', {
+      p50: whole(p50SelfSufficiency), p90: whole(dryYearSelfSufficiency)
+    })} ${storageNeededM3 === null
+      ? say('The 100% P90 storage requirement is not achievable with the modelled inflows.')
+      : say('P90 capacity needed for 100% self-sufficiency is {capacity} m³; each capacity candidate starts full.', { capacity: whole(storageNeededM3) })} ${seepageNote}${catchmentNote}`
   });
 }
 
@@ -622,21 +680,25 @@ function resolveSeepage(answers, climateDays, parameters) {
       status: 'measured'
     };
     const note = result.seepageMmPerDay > 0
-      ? `Seepage of ${result.seepageMmPerDay.toFixed(1)} mm per day is included, from your level drop of ${whole(levelDrop)} mm per week minus ${result.evaporationMmPerDay.toFixed(1)} mm per day of season-average evaporation.`
-      : `Your level drop of ${whole(levelDrop)} mm per week is no more than season-average evaporation (${result.evaporationMmPerDay.toFixed(1)} mm per day), so no seepage is included.`;
+      ? say('Seepage of {seepage} mm per day is included, from your level drop of {drop} mm per week minus {evaporation} mm per day of season-average evaporation.', {
+        seepage: fixed(result.seepageMmPerDay, 1), drop: whole(levelDrop), evaporation: fixed(result.evaporationMmPerDay, 1)
+      })
+      : say('Your level drop of {drop} mm per week is no more than season-average evaporation ({evaporation} mm per day), so no seepage is included.', {
+        drop: whole(levelDrop), evaporation: fixed(result.evaporationMmPerDay, 1)
+      });
     return { source: 'measured', mmPerDay, note, levelDropMmPerWeek: levelDrop, evaporationMmPerDay: result.evaporationMmPerDay };
   }
   if (leakage === 'yes') {
     return {
       source: 'reportedNotMeasured',
       mmPerDay: parameters.seepageMmPerDay,
-      note: 'You report that the pond leaks, but leakage is not included without a level-drop reading, so the self-sufficiency shown is too high. Measure the level drop over a dry week to include it.'
+      note: say('You report that the pond leaks, but leakage is not included without a level-drop reading, so the self-sufficiency shown is too high. Measure the level drop over a dry week to include it.')
     };
   }
   return {
     source: 'placeholder',
     mmPerDay: parameters.seepageMmPerDay,
-    note: 'Seepage is not included, so self-sufficiency is optimistic.'
+    note: say('Seepage is not included, so self-sufficiency is optimistic.')
   };
 }
 
@@ -691,6 +753,16 @@ function storageDemandDays(year, areasM2) {
   }));
 }
 
+/** Questionnaire answer codes as words in the explanation ('yes' → 'ja'). */
+const ANSWER_WORDS = {
+  yes: 'yes', no: 'no', unknown: "don't know", none: 'none', probe: 'probe', sensors: 'sensors', meter: 'meter',
+  software: 'software', manual: 'manual', good: 'good', fair: 'fair', poor: 'poor'
+};
+function answerWord(code) {
+  if (code === null || code === undefined) return say('not given');
+  return Object.hasOwn(ANSWER_WORDS, code) ? say(ANSWER_WORDS[code]) : String(code);
+}
+
 function systemCheck(answers) {
   const moisture = answer(answers.moisture);
   const centralControl = answer(answers.centralControl);
@@ -717,7 +789,15 @@ function systemCheck(answers) {
     unit: 'context',
     flags,
     placeholdersUsed: DU_PLACEHOLDERS,
-    explanation: `System age: ${age === null ? 'not given' : `${age} years`}; condition: ${answer(answers.condition) ?? 'not given'}; soil-moisture measurement: ${moisture ?? 'not given'}; central control: ${centralControl ?? 'not given'}; daytime irrigation: ${daytime ?? 'not given'}; water-use tracking: ${tracking ?? 'not given'}; alternative source connection: ${altReady ?? 'not given'}. Condition does not change the model: DUbyCondition remains a placeholder and the model uses surfaces.*.DU.`
+    explanation: say('System age: {age}; condition: {condition}; soil-moisture measurement: {moisture}; central control: {control}; daytime irrigation: {daytime}; water-use tracking: {tracking}; alternative source connection: {alternative}.', {
+      age: age === null ? say('not given') : say('{years} years', { years: whole(age) }),
+      condition: answerWord(answer(answers.condition)),
+      moisture: answerWord(moisture),
+      control: answerWord(centralControl),
+      daytime: answerWord(daytime),
+      tracking: answerWord(tracking),
+      alternative: answerWord(altReady)
+    }) + ` ${say('Condition does not change the model: DUbyCondition remains a placeholder and the model uses surfaces.*.DU.')}`
   });
 }
 
@@ -725,13 +805,13 @@ function allowedCheck(answers) {
   const allowed = numeric(answers.allowed);
   const consumption = numeric(answers.consumption);
   if (consumption === null || (allowed === null && answers.allowed !== 'unlimited')) return check('allowed', 'Permitted extraction', 'notAssessed', {
-    reason: 'Both permitted extraction and annual consumption are required.',
-    explanation: 'A fact comparison is not possible until the permitted amount and annual consumption are entered.'
+    reason: say('Both permitted extraction and annual consumption are required.'),
+    explanation: say('A fact comparison is not possible until the permitted amount and annual consumption are entered.')
   });
   if (answers.allowed === 'unlimited') return check('allowed', 'Permitted extraction', 'info', {
     value: { consumptionM3: consumption, allowedM3: null, gapM3: null },
     unit: 'm³ per year',
-    explanation: `Reported consumption is ${whole(consumption)} m³; the course reports unlimited permitted extraction, so no permitted-volume exceedance is calculated.`
+    explanation: say('Reported consumption is {use} m³; the course reports unlimited permitted extraction, so no permitted-volume exceedance is calculated.', { use: whole(consumption) })
   });
   const over = consumption > allowed;
   return check('allowed', 'Permitted extraction', 'info', {
@@ -739,7 +819,9 @@ function allowedCheck(answers) {
     unit: 'm³ per year',
     reference: { allowedM3: allowed },
     flags: over ? ['over'] : [],
-    explanation: `Reported consumption is ${whole(consumption)} m³ against a permitted amount of ${whole(allowed)} m³; ${over ? `it exceeds the permitted amount by ${whole((consumption - allowed))} m³.` : 'it does not exceed the permitted amount.'}`
+    explanation: `${say('Reported consumption is {use} m³ against a permitted amount of {allowed} m³;', { use: whole(consumption), allowed: whole(allowed) })} ${over
+      ? say('it exceeds the permitted amount by {excess} m³.', { excess: whole(consumption - allowed) })
+      : say('it does not exceed the permitted amount.')}`
   });
 }
 
@@ -755,6 +837,10 @@ function allowedCheck(answers) {
  * @see parameters.json#season
  */
 export function runChecks(answers, location, data, climate) {
+  return withLanguage(data.lang, () => runChecksInLanguage(answers, location, data, climate));
+}
+
+function runChecksInLanguage(answers, location, data, climate) {
   const safeAnswers = answers ?? {};
   const areaInfo = readAreas(safeAnswers, data.parameters);
   const practice = answer(safeAnswers.fairwayPractice);
@@ -769,7 +855,7 @@ export function runChecks(answers, location, data, climate) {
   const yearInfo = requestedYear(safeAnswers, climateDays ?? []);
   const failure = modelFailure(location, climateDays, areasM2, data, siteSoils, practiceForModel)
     ?? (climate?.station && String(climate.station) !== String(location.station)
-      ? `Climate data station ${climate.station} does not match assigned station ${location.station}.`
+      ? say('Climate data station {climate} does not match assigned station {station}.', { climate: climate.station, station: location.station })
       : null);
   const model = failure ? null : calculateModel(
     climateDays, areasM2, location, data, safeAnswers, siteSoils, yearInfo.year, areaInfo
@@ -799,7 +885,9 @@ function applyStationDistanceWarning(checks, location, parameters) {
   const distanceKm = location?.stationDistanceKm;
   const thresholdKm = parameters.stationDistanceWarningKm.value;
   if (!Number.isFinite(distanceKm) || distanceKm <= thresholdKm) return checks;
-  const reason = `The nearest KNMI station is ${distanceKm.toFixed(1)} km away, beyond the ${thresholdKm} km warning distance; local rainfall may differ.`;
+  const reason = say('The nearest KNMI station is {distance} km away, beyond the {threshold} km warning distance; local rainfall may differ.', {
+    distance: fixed(distanceKm, 1), threshold: whole(thresholdKm)
+  });
   for (const item of checks) {
     if (!['totalUse', 'surfaceUse', 'drought', 'storage'].includes(item.id)) continue;
     item.estimated = true;

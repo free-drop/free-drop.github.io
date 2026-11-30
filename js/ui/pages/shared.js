@@ -1,6 +1,7 @@
 import { getSeason } from '../../data/live.js';
 import { loadClimate } from '../../data/loadData.js';
 import { LIVE_DATA_ENABLED } from '../../config.js';
+import { t } from '../i18n.js';
 
 /** Shorthand for document.getElementById, as used throughout the page modules. */
 export const $ = id => document.getElementById(id);
@@ -37,7 +38,7 @@ function loadWeatherSnapshot(station) {
       weatherRequests.delete(stationId);
       // fetch() rejects with a TypeError when the network is unavailable; say so in plain words.
       if (error instanceof TypeError && /fetch|network/i.test(error.message)) {
-        throw new Error('the climate file could not be downloaded. Check your internet connection and reload this page', { cause: error });
+        throw new Error(t('the climate file could not be downloaded. Check your internet connection and reload this page'), { cause: error });
       }
       throw error;
     }));
@@ -53,19 +54,19 @@ function weatherProvenance(stationId, snapshot) {
   ])].filter(Number.isInteger).sort((left, right) => left - right);
   if (!years.length) {
     return {
-      text: 'Weather data: KNMI climate history is not available for this station.',
+      text: t('Weather data: KNMI climate history is not available for this station.'),
       note: snapshot?.note ?? null
     };
   }
   const firstYear = years[0];
   const latestYear = years.at(-1);
   const seasonRange = firstYear === latestYear ? String(latestYear) : `${firstYear}–${latestYear}`;
-  const date = snapshot?.asOf ?? data.stations._meta?.built ?? 'date not recorded';
+  const date = snapshot?.asOf ?? data.stations._meta?.built ?? t('date not recorded');
   const detail = snapshot?.provenance === 'baked'
-    ? `baked into this version on ${date}`
-    : `${snapshot?.provenance ?? 'baked'} copy as of ${date}`;
+    ? t('baked into this version on {date}', { date })
+    : t('{kind} copy as of {date}', { kind: snapshot?.provenance ?? 'baked', date });
   return {
-    text: `Weather data: KNMI, seasons ${seasonRange}; newest season used: ${latestYear}; ${detail}.`,
+    text: t('Weather data: KNMI, seasons {range}; newest season used: {latest}; {detail}.', { range: seasonRange, latest: latestYear, detail }),
     note: snapshot?.note ?? null
   };
 }

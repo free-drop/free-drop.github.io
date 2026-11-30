@@ -1,3 +1,4 @@
+import { t } from '../ui/i18n.js';
 import { RELEASE_VERSION, TEAM_EMAIL } from '../config.js';
 
 /**
@@ -72,7 +73,7 @@ export function createRouter(appState) {
       this.steps.filter(step => !step.intro).forEach((step, index) => {
         const item = document.createElement('li');
         const button = document.createElement('button');
-        button.setAttribute('aria-label', `Step ${index + 1}: ${step.label}`);
+        button.setAttribute('aria-label', t('Step {n}: {label}', { n: index + 1, label: step.label }));
         if (step.id === this.current) button.setAttribute('aria-current', 'step');
         button.addEventListener('click', () => {
           if (this.state.region || index === 0) this.go(step.id);
@@ -87,7 +88,7 @@ export function createRouter(appState) {
         ? ''
         : current.intro
           ? current.label
-          : `Step ${counted.indexOf(current) + 1} of ${counted.length}`;
+          : t('Step {n} of {total}', { n: counted.indexOf(current) + 1, total: counted.length });
     }
   };
 }

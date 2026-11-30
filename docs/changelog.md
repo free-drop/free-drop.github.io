@@ -10,13 +10,22 @@
 
 Why: these items change what greenkeepers see in the week-5 user tests and whether they trust it.
 
+- Dutch (item 6): the whole site is now in Dutch by default, with an NL/EN switch in the header (kept in this browser; switching reloads the page). Users are Dutch greenkeepers and the NGF guide is Dutch, so an English-only tool does not fit existing practice. How it works:
+  - One dictionary, `js/i18n/nl.js`, keyed by the English text (628 entries). `js/i18n/translate.js` (pure) translates and formats numbers per language (Dutch 47.732 and 1,25; English 47,732 and 1.25). The UI uses `t()` (`js/ui/i18n.js`); the model's explanations use `say()` with `data.lang`, so `js/model/` stays pure and English remains the default in tests.
+  - Data files keep English as the source: `js/i18n/localizeData.js` translates questions, solutions, flag labels, MCDA criteria and source names at start-up. Answer keys do not change, so saved answers, CSV exports and the model are the same in both languages.
+  - `tests/i18n.test.js` collects every user-facing text (code, `index.html`, data files) and fails if a Dutch entry is missing or its {placeholders} differ.
+  - Not translated: parameter notes in "Data and assumptions" (technical notes for the team; the report says so), CSV column names, and the live-data messages (live data is off).
+  - The Dutch text is a draft by the team with Claude. **It must be checked by a Dutch-speaking team member and ideally a greenkeeper before the user tests**; terms to check first: "berekende behoefte", "zelfvoorziening", "1-op-10 droog jaar", "peildaling", "lekkage (wegzijging)", "bruto beregeningsgift".
+- Fixes found while testing: the questionnaire counter said "of 24 answered" (now counts the questions: 25); the range note used the headline font size; the soil-map link did not wrap on narrow phones; on phones under 400 px the step text is visually hidden (still read by screen readers) to make room for NL/EN.
+
 - Storage overflow (item 7): already relabelled in rc.2 as "median · wet years (90th percentile)", so it is no longer read as a dry-year figure. Checked again; no further change.
 - Pond leakage (item 8): a new optional question, shown only when the pond leaks, asks for the level drop over one dry, calm week without pumping (mm per week). The storage balance then uses seepage = max(0, drop/7 − openWaterFactor × mean season ETref) (`storage.js#seepageFromLevelDrop`), and `seepageMmPerDay` is no longer a placeholder for that course. A leaking pond without a reading keeps seepage at 0, raises `leakageNotMeasured`, and the report warns in the storage summary and the storage check that the pond covers less than shown. The storage check shows a "Leakage (seepage)" row. Model change: only for courses that report leakage; all other results are unchanged.
 - Consumption year (item 9): the accepted years follow the climate seasons of the course's station (`stationYearRange`), not a hard-coded 1991; the question says which years are covered and the error message names the range.
 - Print (item 10): printing the suggestions page gave a blank page because the print stylesheet hid it. It now prints the NGF chapters, suggested solutions, open decisions and source lists, without buttons or the collapsed database. The report print was checked again.
 - Range (item 11): a "What does the range mean?" note under the headline explains in plain language that the range covers uncertain sprinkler, root, soil-dryness and crop values (and soil type when unknown), not weather.
 - Soil map (item 12): the soil question links to the BRO soil map in BROloket and explains which answer to pick from the soil name ('leemarm', 'zwak lemig', …); the location step shows the same link when the soil is not known. `meta.json#sources.bro-soil-map` now points to BROloket.
-- Evidence: `node --test` 81 passed, 1 skipped (new: seepage hand-check, leakage flag and measured-seepage behaviour, station year range, questionnaire order and soil link); headless Chrome run of the leakage route, year bounds, soil link and both print layouts with no console errors.
+- Release banner, `js/config.js` and `data/meta.json` at 3.0.0-rc.3.
+- Evidence: `node --test` 86 passed, 1 skipped (new: seepage hand-check, leakage flag and measured-seepage behaviour, station year range, questionnaire order and soil link, Dutch coverage and placeholders, number formats per language, data localisation keeps answer keys); headless Chrome in Dutch and English through every step with no console errors and no English left on the Dutch pages; 14 emulated devices from 320 to 2560 px; report and suggestions print in Dutch.
 
 ## 2026-11-30 — Release 3.0.0-rc.2: midterm fixes and report readability
 
