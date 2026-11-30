@@ -182,6 +182,9 @@ function validateData(data) {
     ) {
       throw new TypeError(`Invalid question object at data/questions.json questions[${index}].`);
     }
+    if (question.link !== undefined && (typeof question.link?.href !== 'string' || !question.link.href.startsWith('https://') || typeof question.link.label !== 'string')) {
+      throw new TypeError(`Question link at data/questions.json questions[${index}] needs an https href and a label.`);
+    }
   });
   assertArray(data.solutions.solutions, 'data/solutions.json solutions');
   data.solutions.solutions.forEach((solution, index) => {

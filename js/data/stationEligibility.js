@@ -45,3 +45,27 @@ export function evaluateStationEligibility(
     gapSeasons
   };
 }
+
+/**
+ * First and last climate season available for a station, used to bound the consumption-year question.
+ * Falls back to the range over all stations when the station is unknown, and never runs past the current year.
+ * @param {{stations: Record<string, {years: number[]}>}} stationData Parsed data/stations.json
+ * @param {number|string|null} stationId KNMI station number of the course
+ * @param {number} currentYear Calendar year of today
+ * @returns {{firstYear: number, lastYear: number, stationSpecific: boolean}|null}
+ * @see data/stations.json
+ */
+export function stationYearRange(stationData, stationId, currentYear) {
+  const stations = stationData?.stations || {};
+  const own = stations[String(stationId)]?.years;
+  const years = Array.isArray(own) && own.length
+    ? own
+    : Object.values(stations).flatMap(station => station.years || []);
+  const valid = years.filter(Number.isInteger);
+  if (!valid.length) return null;
+  return {
+    firstYear: Math.min(...valid),
+    lastYear: Math.min(Math.max(...valid), currentYear),
+    stationSpecific: Array.isArray(own) && own.length > 0
+  };
+}

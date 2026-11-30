@@ -11,7 +11,7 @@ test('questionnaire has the requested order and all questions are optional with 
   assert.deepEqual(questions.map(question => question.id), [
     'holes', 'areas', 'soil', 'greensRootzone',
     'consumption', 'consumptionYear', 'consumptionKnown', 'sources', 'distribution', 'allowed',
-    'buffers', 'pondArea', 'pondVolume', 'catchmentArea', 'pondLeakage',
+    'buffers', 'pondArea', 'pondVolume', 'catchmentArea', 'pondLeakage', 'pondLevelDrop',
     'dayspray', 'fairwayPractice', 'age', 'condition', 'moisture', 'centralControl', 'tracking', 'altReady',
     'notes'
   ]);
@@ -36,4 +36,13 @@ test('storage detail questions are gated by a yes answer to buffers', () => {
     const question = questions.find(item => item.id === id);
     assert.deepEqual(question.showWhen, { id: 'buffers', answer: 'yes' });
   }
+  const levelDrop = questions.find(item => item.id === 'pondLevelDrop');
+  assert.deepEqual(levelDrop.showWhen, { id: 'pondLeakage', answer: 'yes' });
+  assert.equal(levelDrop.unit, 'mm per week');
+});
+
+test('the soil question links to the BRO soil map over https', () => {
+  const soil = questions.find(item => item.id === 'soil');
+  assert.match(soil.link.href, /^https:\/\/www\.broloket\.nl\//);
+  assert.match(soil.hint, /leemarm/);
 });

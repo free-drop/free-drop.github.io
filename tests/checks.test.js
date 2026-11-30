@@ -227,6 +227,38 @@ test('storage reports self-sufficiency and a larger pond does not reduce it', ()
   assert.ok(smallStorage.flags.includes('lowSelfSufficiency'));
 });
 
+test('pond leakage: reported without a reading is flagged; a level-drop reading adds seepage and lowers self-sufficiency', () => {
+  const answers = {
+    areas: areaAnswers,
+    consumption: 30000,
+    buffers: { answer: 'yes' },
+    pondArea: 2500,
+    pondVolume: 6000,
+    catchmentArea: 10000
+  };
+  const noLeak = getCheck(checksFor({ ...answers, pondLeakage: { answer: 'no' } }), 'storage');
+  const reported = getCheck(checksFor({ ...answers, pondLeakage: { answer: 'yes' } }), 'storage');
+  const measured = getCheck(checksFor({ ...answers, pondLeakage: { answer: 'yes' }, pondLevelDrop: 140 }), 'storage');
+  const small = getCheck(checksFor({ ...answers, pondLeakage: { answer: 'yes' }, pondLevelDrop: 7 }), 'storage');
+
+  assert.equal(noLeak.value.seepage.source, 'placeholder');
+  assert.ok(!noLeak.flags.includes('leakageNotMeasured'));
+  assert.ok(reported.flags.includes('leakageNotMeasured'));
+  assert.ok(reported.placeholdersUsed.includes('parameters.seepageMmPerDay'));
+  assert.match(reported.explanation, /level-drop reading/);
+
+  // Synthetic season mean ETref is about 3.3 mm/day; × 1.25 ≈ 4.1 mm/day evaporation. 140 mm/week = 20 mm/day.
+  assert.equal(measured.value.seepage.source, 'measured');
+  assert.ok(measured.value.seepage.mmPerDay > 15 && measured.value.seepage.mmPerDay < 17);
+  assert.ok(!measured.placeholdersUsed.includes('parameters.seepageMmPerDay'));
+  assert.ok(!measured.flags.includes('leakageNotMeasured'));
+  assert.ok(measured.value.P50.selfSufficiencyPct < noLeak.value.P50.selfSufficiencyPct);
+
+  // 7 mm/week = 1 mm/day is less than evaporation, so seepage is zero and results equal the no-leak case.
+  assert.equal(small.value.seepage.mmPerDay, 0);
+  assert.equal(small.value.P50.selfSufficiencyPct, noLeak.value.P50.selfSufficiencyPct);
+});
+
 test('storage P90 self-sufficiency is the 10th percentile and matches the dry season', () => {
   const years = Array.from({ length: 10 }, (_, index) => 2018 + index);
   const dryYears = new Set([2018, 2019]);

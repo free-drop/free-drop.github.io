@@ -29,3 +29,5 @@ export const formatRatio = make(twoDecimals);
 export const formatDistance = make(oneDecimal);
 /** A parameter value as stored, up to three decimals (e.g. 1.25 stays 1.25). */
 export const formatValue = make(upToThree);
+/** Daily rates in mm per day (seepage, evaporation): up to one decimal. */
+export const formatRate = make(oneDecimal);

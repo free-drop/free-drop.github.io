@@ -35,7 +35,7 @@ Effect is measured with `demand.sensitivity()` (one parameter at a time, low and
 | `fairwaySurvival.MAD` | 0 fraction | placeholder | TODO(team): source needed | Not used in the current calculation (placeholder). |
 | `fairwaySurvival.refillTarget` | 0 fraction | placeholder | TODO(team): source needed | Not used in the current calculation (placeholder). |
 | `selfSufficiencyLowThreshold` | 0.5 fraction | assumption | Team choice | Decides when the low-self-sufficiency flag is raised. |
-| `seepageMmPerDay` | 0 mm per day | placeholder | TODO(team): source needed | At 0 the pond never leaks, so self-sufficiency is optimistic. |
+| `seepageMmPerDay` | 0 mm per day | placeholder | TODO(team): source needed | At 0 the pond never leaks, so self-sufficiency is optimistic. Replaced by the course's own level-drop reading when one is given (from 3.0.0-rc.3). |
 
 Sourced uncertain parameters, for comparison (same course):
 
@@ -122,6 +122,11 @@ The greens and fairways Kc values are based on measurements against FAO Penman-M
 - Fairway practice `survival` is represented by the model's full-care need as an upper bound. `fairwaySurvival.MAD` and `fairwaySurvival.refillTarget` remain placeholders and do not alter the balance equations. `none` excludes fairways from course need and surface comparisons.
 - Storage simulations start each season full. They include rain on the pond and runoff from the connected hard-surface catchment, but not captured turf drainage. Seepage is set to the existing zero-valued placeholder, so the self-sufficiency result is optimistic. If catchment area is skipped, it is treated as zero and the result is estimated.
 - `selfSufficiencyLowThreshold` of 0.5 is a team design choice, not a regulatory or sourced threshold.
+
+## 3.0.0-rc.3 pond leakage
+
+- When a course reports a leaking pond and gives a level-drop reading (mm over one dry, calm week without pumping), seepage = max(0, reading/7 − `openWaterFactor` × mean season ETref at the station). The reading's date is not asked, so the season-mean evaporation is used; a reading taken in high summer includes more evaporation than that mean, so seepage may be slightly overestimated. A reading at or below evaporation gives zero seepage.
+- With a measured reading, `seepageMmPerDay` is no longer reported as a placeholder for that course. When leakage is reported without a reading, the placeholder (0) stays, the flag `leakageNotMeasured` is raised and the report warns that the pond covers less than shown. The flag has no suggestion weight.
 
 ## Phase 8 open team decisions
 

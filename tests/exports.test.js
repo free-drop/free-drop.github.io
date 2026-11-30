@@ -24,12 +24,12 @@ function countParameterObjects(value) {
   ), 0);
 }
 
-test('input CSV contains the three required columns and all 24 questions', () => {
+test('input CSV contains the three required columns and all 25 questions', () => {
   const output = buildInputsCsv(questions, {});
   const lines = output.slice(1).trim().split(/\r?\n/);
   assert.equal(output.charCodeAt(0), 0xFEFF);
   assert.equal(lines[0], 'question_id,question_text,answer');
-  assert.equal(lines.length, 25);
+  assert.equal(lines.length, 26);
   assert.ok(lines.slice(1).every(line => line.endsWith('Skipped')));
 });
 

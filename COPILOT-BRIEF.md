@@ -326,7 +326,7 @@ plus a small JSON with the case name and expected annual totals. Tests read ever
 
 - ES2022 modules, `const`/`let`, no globals, small functions (< 40 lines where practical).
 - JSDoc on every exported function: purpose, parameters with units, returns, equation, `@see parameters.json#…`.
-- Numbers shown to users: `Intl.NumberFormat('en-GB')`, mm rounded to 5, m³ to 10, percentages to whole numbers; always show the unit.
+- Numbers shown to users: use the formatters in `js/ui/format.js` (from 3.0.0-rc.2: m³, mm, m² and % whole with separators; ratios 2 decimals; km and mm/day 1 decimal); always show the unit.
 - User-provided text is inserted with `textContent`, never `innerHTML`.
 - Keep the prototype's look, fonts (self-host them in `assets/fonts/` so the tool works offline), and wording style: short, plain, specific.
 - Commit-sized steps: after each logical change, summarise what to commit with a one-line message.

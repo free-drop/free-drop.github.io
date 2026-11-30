@@ -24,10 +24,22 @@
       "type": "areas",
       "unit": "m²",
       "options": [
-        { "id": "greens", "label": "Greens" },
-        { "id": "tees", "label": "Tees" },
-        { "id": "fairways", "label": "Fairways" },
-        { "id": "other", "label": "Other" }
+        {
+          "id": "greens",
+          "label": "Greens"
+        },
+        {
+          "id": "tees",
+          "label": "Tees"
+        },
+        {
+          "id": "fairways",
+          "label": "Fairways"
+        },
+        {
+          "id": "other",
+          "label": "Other"
+        }
       ],
       "required": false
     },
@@ -35,20 +47,49 @@
       "id": "soil",
       "chapter": "Your course",
       "text": "What is the soil under your tees and fairways?",
-      "hint": "Look up your course on the BRO soil map (bodemkaart) if you are not sure.",
+      "hint": "Not sure? Open the BRO soil map, find your course and click on a fairway. The soil name tells you the answer: 'leemarm' is little loam, 'zwak lemig' slightly loamy, 'sterk lemig' loamy, 'zeer sterk lemig' very loamy; 'klei' is clay and 'veen' is peat. If two are named, pick the first.",
       "type": "choice",
       "unit": "",
       "options": [
-        { "id": "fineSandLoamPoor", "label": "Fine sand, little loam (leemarm zand)" },
-        { "id": "fineSandWeaklyLoamy", "label": "Fine sand, slightly loamy (zwak lemig zand)" },
-        { "id": "fineSandStronglyLoamy", "label": "Fine sand, loamy (sterk lemig zand)" },
-        { "id": "fineSandVeryLoamy", "label": "Fine sand, very loamy (zeer sterk lemig zand)" },
-        { "id": "coarseSand", "label": "Coarse sand (grof zand)" },
-        { "id": "clay", "label": "Clay (klei)" },
-        { "id": "peat", "label": "Peat (veen)" },
-        { "id": "unknown", "label": "Don't know" }
+        {
+          "id": "fineSandLoamPoor",
+          "label": "Fine sand, little loam (leemarm zand)"
+        },
+        {
+          "id": "fineSandWeaklyLoamy",
+          "label": "Fine sand, slightly loamy (zwak lemig zand)"
+        },
+        {
+          "id": "fineSandStronglyLoamy",
+          "label": "Fine sand, loamy (sterk lemig zand)"
+        },
+        {
+          "id": "fineSandVeryLoamy",
+          "label": "Fine sand, very loamy (zeer sterk lemig zand)"
+        },
+        {
+          "id": "coarseSand",
+          "label": "Coarse sand (grof zand)"
+        },
+        {
+          "id": "clay",
+          "label": "Clay (klei)"
+        },
+        {
+          "id": "peat",
+          "label": "Peat (veen)"
+        },
+        {
+          "id": "unknown",
+          "label": "Don't know"
+        }
       ],
-      "required": false
+      "required": false,
+      "link": {
+        "href": "https://www.broloket.nl/ondergrondmodellen",
+        "label": "Open the BRO soil map (BROloket)",
+        "source": "bro-soil-map"
+      }
     },
     {
       "id": "greensRootzone",
@@ -89,10 +130,22 @@
       "type": "choice",
       "unit": "",
       "options": [
-        { "id": "meter", "label": "Water meter" },
-        { "id": "software", "label": "Irrigation software" },
-        { "id": "estimate", "label": "Estimate" },
-        { "id": "unknown", "label": "Don't know" }
+        {
+          "id": "meter",
+          "label": "Water meter"
+        },
+        {
+          "id": "software",
+          "label": "Irrigation software"
+        },
+        {
+          "id": "estimate",
+          "label": "Estimate"
+        },
+        {
+          "id": "unknown",
+          "label": "Don't know"
+        }
       ],
       "required": false
     },
@@ -160,7 +213,10 @@
       "unit": "m²",
       "options": [],
       "required": false,
-      "showWhen": { "id": "buffers", "answer": "yes" }
+      "showWhen": {
+        "id": "buffers",
+        "answer": "yes"
+      }
     },
     {
       "id": "pondVolume",
@@ -171,7 +227,10 @@
       "unit": "m³",
       "options": [],
       "required": false,
-      "showWhen": { "id": "buffers", "answer": "yes" }
+      "showWhen": {
+        "id": "buffers",
+        "answer": "yes"
+      }
     },
     {
       "id": "catchmentArea",
@@ -182,7 +241,10 @@
       "unit": "m²",
       "options": [],
       "required": false,
-      "showWhen": { "id": "buffers", "answer": "yes" }
+      "showWhen": {
+        "id": "buffers",
+        "answer": "yes"
+      }
     },
     {
       "id": "pondLeakage",
@@ -193,7 +255,24 @@
       "unit": "",
       "options": [],
       "required": false,
-      "showWhen": { "id": "buffers", "answer": "yes" }
+      "showWhen": {
+        "id": "buffers",
+        "answer": "yes"
+      }
+    },
+    {
+      "id": "pondLevelDrop",
+      "chapter": "Storage",
+      "text": "If you have measured it: how much does the water level drop in one dry, calm week with no pumping in or out?",
+      "hint": "Read a gauge post or a mark at the same time each day for a week without rain. The tool subtracts normal evaporation for your station, so the rest counts as leakage. Leave this empty if you have not measured it.",
+      "type": "num",
+      "unit": "mm per week",
+      "options": [],
+      "required": false,
+      "showWhen": {
+        "id": "pondLeakage",
+        "answer": "yes"
+      }
     },
     {
       "id": "dayspray",
@@ -213,10 +292,22 @@
       "type": "choice",
       "unit": "",
       "options": [
-        { "id": "full", "label": "Fairways are irrigated to keep them green" },
-        { "id": "survival", "label": "Only to keep the grass alive in drought" },
-        { "id": "none", "label": "Fairways are not irrigated" },
-        { "id": "unknown", "label": "Don't know" }
+        {
+          "id": "full",
+          "label": "Fairways are irrigated to keep them green"
+        },
+        {
+          "id": "survival",
+          "label": "Only to keep the grass alive in drought"
+        },
+        {
+          "id": "none",
+          "label": "Fairways are not irrigated"
+        },
+        {
+          "id": "unknown",
+          "label": "Don't know"
+        }
       ],
       "required": false
     },
@@ -238,10 +329,22 @@
       "type": "choice",
       "unit": "",
       "options": [
-        { "id": "good", "label": "Good" },
-        { "id": "fair", "label": "Fair" },
-        { "id": "poor", "label": "Poor" },
-        { "id": "unknown", "label": "Don't know" }
+        {
+          "id": "good",
+          "label": "Good"
+        },
+        {
+          "id": "fair",
+          "label": "Fair"
+        },
+        {
+          "id": "poor",
+          "label": "Poor"
+        },
+        {
+          "id": "unknown",
+          "label": "Don't know"
+        }
       ],
       "required": false
     },
@@ -253,10 +356,22 @@
       "type": "choice",
       "unit": "",
       "options": [
-        { "id": "none", "label": "No measurement" },
-        { "id": "probe", "label": "Handheld probe" },
-        { "id": "sensors", "label": "Fixed soil-moisture sensors" },
-        { "id": "unknown", "label": "Don't know" }
+        {
+          "id": "none",
+          "label": "No measurement"
+        },
+        {
+          "id": "probe",
+          "label": "Handheld probe"
+        },
+        {
+          "id": "sensors",
+          "label": "Fixed soil-moisture sensors"
+        },
+        {
+          "id": "unknown",
+          "label": "Don't know"
+        }
       ],
       "required": false
     },
@@ -278,11 +393,26 @@
       "type": "choice",
       "unit": "",
       "options": [
-        { "id": "meter", "label": "Water meter" },
-        { "id": "software", "label": "Irrigation software" },
-        { "id": "manual", "label": "Written log" },
-        { "id": "none", "label": "Not tracked" },
-        { "id": "unknown", "label": "Don't know" }
+        {
+          "id": "meter",
+          "label": "Water meter"
+        },
+        {
+          "id": "software",
+          "label": "Irrigation software"
+        },
+        {
+          "id": "manual",
+          "label": "Written log"
+        },
+        {
+          "id": "none",
+          "label": "Not tracked"
+        },
+        {
+          "id": "unknown",
+          "label": "Don't know"
+        }
       ],
       "required": false
     },

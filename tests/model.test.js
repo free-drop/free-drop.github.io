@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { droughtFrequency, runCourse, sensitivity, summarise } from '../js/model/demand.js';
 import { m3ToMm, mmToM3, percentile, roundM3, roundMm, roundPercent } from '../js/model/units.js';
-import { runStorageYear, storageNeededForSelfSufficiency } from '../js/model/storage.js';
+import { runStorageYear, seepageFromLevelDrop, storageNeededForSelfSufficiency } from '../js/model/storage.js';
 import { runSurfaceYear } from '../js/model/waterBalance.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -391,3 +391,15 @@ function number(value) {
   if (!Number.isFinite(result)) throw new TypeError(`Expected a finite numeric value, received "${value}".`);
   return result;
 }
+
+test('seepage from a level-drop reading subtracts season-mean open-water evaporation and never goes negative', () => {
+  const days = [{ ETref_mm: 2 }, { ETref_mm: 4 }];
+  // Mean ETref 3 mm/day × factor 1.25 = 3.75 mm/day evaporation; 56 mm/week = 8 mm/day; seepage 4.25 mm/day.
+  const result = seepageFromLevelDrop(56, days, { value: 1.25 });
+  assert.equal(result.levelDropMmPerDay, 8);
+  assert.equal(result.evaporationMmPerDay, 3.75);
+  assert.equal(result.seepageMmPerDay, 4.25);
+  assert.equal(seepageFromLevelDrop(14, days, 1.25).seepageMmPerDay, 0);
+  assert.throws(() => seepageFromLevelDrop(-1, days, 1.25), RangeError);
+  assert.throws(() => seepageFromLevelDrop(10, [], 1.25), RangeError);
+});

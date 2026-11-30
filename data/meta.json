@@ -40,11 +40,11 @@
       "accessed": "placeholder"
     },
     "bro-soil-map": {
-      "title": "BRO soil map viewer",
+      "title": "BRO Bodemkaart (SGM) in BROloket",
       "author": "BRO",
       "year": 2026,
-      "url": "https://basisregistratieondergrond.nl/",
-      "accessed": "placeholder"
+      "url": "https://www.broloket.nl/ondergrondmodellen",
+      "accessed": "2026-11-30"
     },
     "aamlid2016": {
       "title": "Crop coefficients, growth rates and quality of cool-season turfgrasses. Journal of Agronomy and Crop Science 202(1), 69-80",

@@ -52,7 +52,7 @@ When a consumption year is present in station climate, total and per-surface use
 
 Fairway practice `none` removes fairways from demand and per-surface comparison. Practice `survival` reports the existing full-care need as an upper bound; no survival equation is introduced because `fairwaySurvival.MAD` and `fairwaySurvival.refillTarget` are unsourced placeholders.
 
-Storage runs once per climate season. Each run starts with the usable pond volume (capacity) full. Daily demand is the course's modelled gross irrigation volume summed over surfaces; inflows are precipitation on the pond and the connected hard-surface catchment using `runoffCoefficientDefault`. Open-water evaporation uses `openWaterFactor`; seepage uses the zero-valued placeholder `seepageMmPerDay`. Therefore leakage is not included and calculated self-sufficiency is optimistic, especially when noticeable leakage is reported. If catchment area is skipped, it is treated as 0 m² and the result is labelled estimated. `storageNeededForSelfSufficiency` also starts each tested capacity full. For storage, the key named `P90` is the 10th percentile (a 1-in-10 dry year) of self-sufficiency; shortfall and overflow P90 remain the 90th percentile because larger values are worse.
+Storage runs once per climate season. From 3.0.0-rc.3, a reported leaking pond with a level-drop reading uses seepage = max(0, drop/7 − `openWaterFactor` × mean season ETref) in mm per day (`storage.js#seepageFromLevelDrop`); otherwise the placeholder below applies. Each run starts with the usable pond volume (capacity) full. Daily demand is the course's modelled gross irrigation volume summed over surfaces; inflows are precipitation on the pond and the connected hard-surface catchment using `runoffCoefficientDefault`. Open-water evaporation uses `openWaterFactor`; seepage uses the zero-valued placeholder `seepageMmPerDay`. Therefore leakage is not included and calculated self-sufficiency is optimistic, especially when noticeable leakage is reported. If catchment area is skipped, it is treated as 0 m² and the result is labelled estimated. `storageNeededForSelfSufficiency` also starts each tested capacity full. For storage, the key named `P90` is the 10th percentile (a 1-in-10 dry year) of self-sufficiency; shortfall and overflow P90 remain the 90th percentile because larger values are worse.
 
 ## Phase 7: location and station coverage
 
@@ -91,3 +91,9 @@ The review step lists each current questionnaire answer or “Skipped” by chap
 ## Number formats (from 3.0.0-rc.2)
 
 Every number shown uses one rule per quantity (`js/ui/format.js`): volumes in m³, depths in mm, areas in m² and percentages as whole numbers with comma thousands separators; ratios of use to need with two decimals; distances in km with one decimal; parameter values as stored, up to three decimals. Rounding is for display only: calculations, CSV exports and tests use unrounded values.
+
+## Consumption year and the headline range (from 3.0.0-rc.3)
+
+The consumption-year question accepts years from the first to the last climate season of the course's KNMI station (`stations.json`, `stationEligibility.js#stationYearRange`), capped at the current year; before a station is known it uses the range over all stations. The hard-coded 1991 lower bound is gone.
+
+The report headline has a "What does the range mean?" note in plain language: the range is the one-at-a-time envelope of DU, root depth, p/MAD and Kc (plus the sandy-soil envelope when the soil is unknown), not year-to-year weather, which is shown separately as P50, P90 and 2018.

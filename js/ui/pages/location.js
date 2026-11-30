@@ -118,6 +118,7 @@ async function renderLocationFacts(region){
     ? `${region.soilUnit} — ${soil.name}${region.soilCheckedOn?`; checked ${region.soilCheckedOn}`:''}`
     : 'Not known yet — you can tell us in the questionnaire';
   appendLocationFact(found,'Soil',soilValue,soil?`staring2018; ${region.soilSource||'bro-soil-map'}`:'staring2018; bro-soil-map (not checked)');
+  $('soilHelp').hidden=!!soil;
   appendLocationFact(found,'Groundwater class',region.gt||'Not known',region.gt?'bro-soil-map (test-course check)':'bro-soil-map (not checked)');
   const droughtValue=appendLocationFact(found,'Drought at this station','Loading climate summary…','knmi; droughtThresholdMm');
   found.hidden=false;
@@ -167,7 +168,7 @@ function findPostcode(raw){
   return {r, pc4:m[1], shown:m[1]+(m[2]?' '+m[2].toUpperCase():'')};
 }
 $('pcForm').addEventListener('submit',e=>{ e.preventDefault(); const res=findPostcode($('pc').value), msg=$('pcMsg');
-  if(res.err){ msg.textContent=res.err; found.hidden=true; cta.disabled=true; cta.textContent='Enter your postcode first'; WW.state.region=null; save(); set(-1,-1); pin.classList.remove('show'); readout(-1); return; }
+  if(res.err){ msg.textContent=res.err; found.hidden=true; $('soilHelp').hidden=true; cta.disabled=true; cta.textContent='Enter your postcode first'; WW.state.region=null; save(); set(-1,-1); pin.classList.remove('show'); readout(-1); return; }
   msg.textContent=''; $('pc').value=res.shown; place(res.r,res.pc4,res.shown); });
 
 $('addressForm').addEventListener('submit',async e=>{

@@ -14,6 +14,12 @@ function assessed(item) {
   return item && item.status !== 'notAssessed';
 }
 
+// Plain-language note on the headline range (methods.md, "Ranges"): one-at-a-time parameter envelope, not year-to-year weather.
+const RANGE_NOTE = `<details class="calc range-note"><summary>What does the range mean?</summary>
+      <p>Some values in the model are not known exactly: how evenly the sprinklers water, how deep the roots go, how dry the soil may get before you irrigate, and how much water the grass uses. The range shows the need when each of these is set to the low or the high end of what the literature reports, one value at a time. If your soil type is not known, it also covers the sandy soil types.</p>
+      <p>The range is not about the weather: the difference between a normal and a dry year is shown separately below. If your use is inside the range, the gap may come from these uncertainties. If it is well above the top, these uncertainties are less likely to explain it on their own.</p>
+    </details>`;
+
 export function renderReportHeadline(totalUse) {
   if (!assessed(totalUse) || !totalUse.value) {
     const reason = (totalUse?.reason || 'Course use and modelled need could not be compared.')
@@ -31,7 +37,8 @@ export function renderReportHeadline(totalUse) {
     ? value.gapM3 / totalUse.reference.selectedM3 * 100
     : null;
   return `<section class="report-headline" aria-labelledby="headline-title"><h3 id="headline-title">At a glance</h3>
-    <p>For ${escapeHtml(basis)}, modelled need is <strong>${formatVolume(totalUse.reference?.selectedM3)} m³</strong> (range ${formatVolume(totalUse.range?.low)}–${formatVolume(totalUse.range?.high)} m³); actual use is <strong>${formatVolume(value.consumptionM3)} m³</strong>; the gap is <strong>${formatVolume(value.gapM3)} m³${gapPercent === null ? '' : ` (${formatPercent(gapPercent)}%)`}</strong>.</p></section>`;
+    <p>For ${escapeHtml(basis)}, modelled need is <strong>${formatVolume(totalUse.reference?.selectedM3)} m³</strong> (range ${formatVolume(totalUse.range?.low)}–${formatVolume(totalUse.range?.high)} m³); actual use is <strong>${formatVolume(value.consumptionM3)} m³</strong>; the gap is <strong>${formatVolume(value.gapM3)} m³${gapPercent === null ? '' : ` (${formatPercent(gapPercent)}%)`}</strong>.</p>
+    ${RANGE_NOTE}</section>`;
 }
 
 function annualSurfaceValue(annualResults, year, surface, key) {
@@ -110,5 +117,6 @@ export function renderStorageSummary(storage) {
   const dryYear = storage.value.P90;
   return `<section class="storage-summary" aria-labelledby="storage-summary-title"><h3 id="storage-summary-title">Storage</h3>
     <p>In a 1-in-10 dry year, your pond covers about <strong>${formatPercent(dryYear.selfSufficiencyPct)}%</strong> of irrigation demand.</p>
+    ${storage.flags?.includes('leakageNotMeasured') ? '<p class="distance-warning">You report that the pond leaks, but leakage is not measured, so the real share is lower than this.</p>' : ''}
     <p class="fine">${escapeHtml(storage.explanation)}</p></section>`;
 }

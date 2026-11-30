@@ -95,3 +95,12 @@ test('shared station eligibility identifies incomplete, short, closed, and eligi
   assert.deepEqual(results.closed.reasons, ['closed']);
   assert.deepEqual(results.eligible.reasons, []);
 });
+
+test('consumption-year bounds follow the station climate years and fall back to all stations', async () => {
+  const { stationYearRange } = await import('../js/data/stationEligibility.js');
+  const stations = { stations: { 1: { years: [1999, 2000, 2025] }, 2: { years: [1991, 2026] } } };
+  assert.deepEqual(stationYearRange(stations, 1, 2026), { firstYear: 1999, lastYear: 2025, stationSpecific: true });
+  assert.deepEqual(stationYearRange(stations, 99, 2026), { firstYear: 1991, lastYear: 2026, stationSpecific: false });
+  assert.equal(stationYearRange(stations, 2, 2024).lastYear, 2024);
+  assert.equal(stationYearRange({ stations: {} }, 1, 2026), null);
+});

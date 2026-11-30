@@ -5,7 +5,7 @@ import { LIVE_DATA_ENABLED } from '../../config.js';
 /** Shorthand for document.getElementById, as used throughout the page modules. */
 export const $ = id => document.getElementById(id);
 
-export { formatArea, formatDepth, formatDistance, formatPercent, formatRatio, formatValue, formatVolume } from '../format.js';
+export { formatArea, formatDepth, formatDistance, formatPercent, formatRate, formatRatio, formatValue, formatVolume } from '../format.js';
 /** Escape text for safe interpolation into HTML strings. */
 export const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[character]);
 

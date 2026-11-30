@@ -41,4 +41,16 @@
   .report-print-assumptions h3{font-size:13pt;margin-bottom:2mm}
   .report-print-assumptions p{margin:0}
   .print-suggestions,.report-print-assumptions,.storage-summary{break-inside:avoid}
+  /* Suggestions page: print what is on screen, without buttons or the collapsed database. */
+  .step.sug:not([hidden]){display:block!important;padding:0}
+  .sug #dbToggle,.sug #dbWrap,.sug .rfoot{display:none!important}
+  .sug .rhead{display:flex;justify-content:space-between;align-items:end;padding:0 0 6mm;border-bottom:1px solid #758078}
+  .sug .rhead h2{font-size:26pt;line-height:.95}
+  .sug .sc,.sug .ch5,.sug .source-assessment li{break-inside:avoid}
+  .sug a{color:#17231d}
+  .sug .sh:has(+ #dbToggle){display:none!important}
+  .sug .ch5{padding:3mm 0;gap:4mm}
+  .sug .sh{padding:4mm 0 2mm;margin:0}
+  .sug .sintro{font-size:10pt}
+  .sug .grp{margin-top:2mm}
 }

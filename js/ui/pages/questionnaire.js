@@ -1,6 +1,7 @@
 import { save } from '../../app/state.js';
 import { renderReview } from '../review.js';
 import { $, formatDistance } from './shared.js';
+import { stationYearRange } from '../../data/stationEligibility.js';
 
 /**
  * Step 3 · Questionnaire and the review page that sends edits back to it.
@@ -11,12 +12,16 @@ export function setupQuestionnaire({ data, WW }) {
 const questions = data.questions.questions;
 
 /* ---------- Step 3 · Questionnaire ---------- */
-const QS = questions.map(q=>({ch:q.chapter,id:q.id,t:q.text,type:q.type,unit:q.unit,opts:q.options,hint:q.hint,gate:q.gate,unl:q.unlimitedOption,year:q.year,showWhen:q.showWhen}));
+// Consumption-year bounds follow the climate seasons of the course's station (set on entry).
+const yearRangeFor = station => stationYearRange(data.stations, station, new Date().getFullYear())
+  ?? { firstYear: 0, lastYear: new Date().getFullYear(), stationSpecific: false };
+let yearRange = yearRangeFor(null);
+const QS = questions.map(q=>({ch:q.chapter,id:q.id,t:q.text,type:q.type,unit:q.unit,opts:q.options,hint:q.hint,link:q.link,gate:q.gate,unl:q.unlimitedOption,year:q.year,showWhen:q.showWhen}));
 const slug = x => x.toLowerCase().replace(/[^a-z]+/g,'');
 const optionId = option => typeof option === 'string' ? slug(option) : option.id;
 const optionLabel = option => typeof option === 'string' ? option : option.label;
 function qField(q){
-  if(q.type==='num') return `<label class="fld"><input class="line" type="number" min="${q.year?1991:0}" ${q.year?`max="${new Date().getFullYear()}" step="1" inputmode="numeric"`:'step="any" inputmode="decimal"'} name="${q.id}" aria-label="${q.t}"><span class="unit">${q.unit}</span></label>`+(q.unl?`<label class="chk"><input type="checkbox" name="${q.id}:unl"><span>Unlimited</span></label>`:'');
+  if(q.type==='num') return `<label class="fld"><input class="line" type="number" min="${q.year?yearRange.firstYear:0}" ${q.year?`max="${yearRange.lastYear}" step="1" inputmode="numeric"`:'step="any" inputmode="decimal"'} name="${q.id}" aria-label="${q.t}"><span class="unit">${q.unit}</span></label>`+(q.unl?`<label class="chk"><input type="checkbox" name="${q.id}:unl"><span>Unlimited</span></label>`:'');
   if(q.type==='areas') return q.opts.map(o=>{const k=optionId(o),label=optionLabel(o); return `<div class="srow ar"><label class="plain"><span>${label}</span></label><span class="areaw"><input class="pct area" type="number" min="0" step="any" inputmode="decimal" name="${q.id}:${k}" aria-label="${label}, square metres"></span></div>`}).join('')
     +`<label class="chk"><input type="checkbox" name="${q.id}:unknown"><span>I don't know my areas – estimate them from the number of holes</span></label><p class="tot" aria-live="polite"></p>`;
   if(q.type==='split') return q.opts.map(o=>{const k=slug(o); return `<div class="srow"><label class="${q.gate?'chk':'plain'}">${q.gate?`<input type="checkbox" name="${q.id}:on:${k}">`:''}<span>${o}</span></label><span class="pctw"><input class="pct" type="number" min="0" max="100" step="1" inputmode="numeric" name="${q.id}:${k}" ${q.gate?'disabled':''} aria-label="${o}, percent"></span></div>`}).join('')
@@ -25,13 +30,13 @@ function qField(q){
   if(q.type==='choice') return `<div class="yn choice" role="group" aria-label="${q.t}">${q.opts.map(option=>`<label><input type="radio" name="${q.id}" value="${optionId(option)}"><span>${optionLabel(option)}</span></label>`).join('')}</div>`;
   return `<textarea class="ta" name="${q.id}" rows="3" aria-label="${q.t}"></textarea>`;
 }
-$('qform').innerHTML = QS.map((q,i)=>(q.ch?`<h3 class="ch">${q.ch}</h3>`:'')+`<div class="q" data-id="${q.id}"><span class="qn">${String(i+1).padStart(2,'0')}</span><div><h4>${q.t}</h4>${q.hint?`<p class="hint">${q.hint}</p>`:''}${qField(q)}${q.type!=='text'?`<button type="button" class="clr" data-clr="${q.id}" hidden>Clear answer</button>`:''}</div></div>`).join('')
+$('qform').innerHTML = QS.map((q,i)=>(q.ch?`<h3 class="ch">${q.ch}</h3>`:'')+`<div class="q" data-id="${q.id}"><span class="qn">${String(i+1).padStart(2,'0')}</span><div><h4>${q.t}</h4>${q.hint?`<p class="hint">${q.hint}${q.year?' <span class="year-range"></span>':''}${q.link?` <a class="inline-link" href="${q.link.href}" target="_blank" rel="noopener">${q.link.label}</a>`:''}</p>`:''}${qField(q)}${q.type!=='text'?`<button type="button" class="clr" data-clr="${q.id}" hidden>Clear answer</button>`:''}</div></div>`).join('')
   +`<div class="qgo"><button type="button" class="btn" id="qNext">Continue</button><span class="note" id="qNote" role="status"></span></div>`;
 
 function readQ(q,fd){
   const g = n => fd.get(n);
   if(q.showWhen && g(q.showWhen.id)!==q.showWhen.answer) return {ok:true,blank:true,v:null};
-  if(q.type==='num'){ if(q.unl && g(q.id+':unl')) return {ok:true,blank:false,v:'unlimited'}; const v=g(q.id), blank=v===''||v===null, parsed=blank?null:+v; const validYear=blank||!q.year||(Number.isInteger(parsed)&&parsed>=1991&&parsed<=new Date().getFullYear()); return {ok:(blank||parsed>=0)&&validYear, blank, v:parsed}; }
+  if(q.type==='num'){ if(q.unl && g(q.id+':unl')) return {ok:true,blank:false,v:'unlimited'}; const v=g(q.id), blank=v===''||v===null, parsed=blank?null:+v; const validYear=blank||!q.year||(Number.isInteger(parsed)&&parsed>=yearRange.firstYear&&parsed<=yearRange.lastYear); return {ok:(blank||parsed>=0)&&validYear, blank, v:parsed}; }
   if(q.type==='split'){ const v={}; let sum=0,n=0,any=false;
     q.opts.forEach(o=>{ const k=slug(o); if(q.gate && !g(`${q.id}:on:${k}`)) return; const p=g(`${q.id}:${k}`), has=p!==''&&p!==null; if(has) any=true; v[o]=has?+p:0; sum+=v[o]; n++; });
     if(q.gate ? n===0 : !any) return {ok:true,blank:true,v:{},sum:0};
@@ -111,14 +116,23 @@ function restoreAnswers(answers){
   });
   answersRestored=true;
 }
-function quizEnter(st){ restoreAnswers(st.answers||{}); const station=data.stations.stations[String(st.region?.station)]; $('qRegion').innerHTML = st.region ? `${st.region.name}<small style="display:block;margin-top:4px;font:400 .85rem var(--sans);color:var(--muted)">Postcode ${st.region.postcode}<br>${station?.name||'No KNMI station'}${Number.isFinite(st.region.stationDistanceKm)?`, ${formatDistance(st.region.stationDistanceKm)} km away`:''}</small>` : ''; quizSync(); }
+function applyYearRange(region){
+  yearRange = yearRangeFor(region?.station);
+  QS.filter(q=>q.year).forEach(q=>{
+    const input=$('qform').elements[q.id];
+    input.min=yearRange.firstYear; input.max=yearRange.lastYear;
+    const note=$('qform').querySelector(`[data-id="${q.id}"] .year-range`);
+    if(note) note.textContent=`Weather data${yearRange.stationSpecific?' for your station':''} covers ${yearRange.firstYear}–${yearRange.lastYear}; pick a year in that range.`;
+  });
+}
+function quizEnter(st){ restoreAnswers(st.answers||{}); applyYearRange(st.region); const station=data.stations.stations[String(st.region?.station)]; $('qRegion').innerHTML = st.region ? `${st.region.name}<small style="display:block;margin-top:4px;font:400 .85rem var(--sans);color:var(--muted)">Postcode ${st.region.postcode}<br>${station?.name||'No KNMI station'}${Number.isFinite(st.region.stationDistanceKm)?`, ${formatDistance(st.region.stationDistanceKm)} km away`:''}</small>` : ''; quizSync(); }
 $('qform').addEventListener('input',quizSync); $('qform').addEventListener('change',quizSync);
 $('qform').addEventListener('click',e=>{ const b=e.target.closest('.clr'); if(!b) return; const q=b.closest('.q'); q.querySelectorAll('input').forEach(i=>{ if(i.type==='checkbox'||i.type==='radio') i.checked=false; else i.value=''; }); q.querySelectorAll('select').forEach(x=>x.selectedIndex=0); quizSync(); });
 let returnToReview = false;
 $('qBack').addEventListener('click',()=>{ returnToReview=false; WW.go('location'); });
 $('qNext').addEventListener('click',()=>{
   quizSync(); const bad=QS.find(q=>!QR[q.id].ok), note=$('qNote');
-  if(bad){ const el=$('qform').querySelector(`[data-id="${bad.id}"]`); el.classList.add('bad'); el.scrollIntoView({behavior:'smooth',block:'center'}); note.textContent=bad.type==='split'?'The percentages in this question need to add up to 100. Fix them, or clear the question to skip it.':'Please enter a valid number, or clear the question to skip it.'; return; }
+  if(bad){ const el=$('qform').querySelector(`[data-id="${bad.id}"]`); el.classList.add('bad'); el.scrollIntoView({behavior:'smooth',block:'center'}); note.textContent=bad.year?`Enter a year between ${yearRange.firstYear} and ${yearRange.lastYear}, or clear the question to skip it.`:bad.type==='split'?'The percentages in this question need to add up to 100. Fix them, or clear the question to skip it.':'Please enter a valid number, or clear the question to skip it.'; return; }
   if(returnToReview){ returnToReview=false; WW.go('review'); return; }
   const n=WW.next(); if(n) WW.go(n.id); else note.textContent='Thank you. Your answers are saved; the next step is still being drawn.';
 });

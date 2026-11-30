@@ -1,5 +1,5 @@
 import { droughtFrequency, runCourse, sensitivity, summarise } from './demand.js';
-import { runStorageYear } from './storage.js';
+import { runStorageYear, seepageFromLevelDrop } from './storage.js';
 import { percentile } from './units.js';
 
 /**
@@ -507,12 +507,13 @@ function storageCheck(answers, context, data) {
   });
   const catchmentValue = numeric(answers.catchmentArea);
   const catchmentArea = catchmentValue !== null && catchmentValue > 0 ? catchmentValue : 0;
+  const seepage = resolveSeepage(answers, context.climateDays, data.parameters);
   const commonOptions = {
     pondAreaM2: pondArea,
     catchmentAreaM2: catchmentArea,
     runoffCoefficientDefault: data.parameters.runoffCoefficientDefault,
     openWaterFactor: data.parameters.openWaterFactor,
-    seepageMmPerDay: data.parameters.seepageMmPerDay
+    seepageMmPerDay: seepage.mmPerDay
   };
   const seasons = [];
   const requiredCapacities = [];
@@ -545,16 +546,15 @@ function storageCheck(answers, context, data) {
   const dryYearSelfSufficiency = percentile(selfSufficiencies, 0.1) * 100;
   const threshold = data.parameters.selfSufficiencyLowThreshold.value * 100;
   const flags = dryYearSelfSufficiency < threshold ? ['lowSelfSufficiency'] : [];
+  if (seepage.source === 'reportedNotMeasured') flags.push('leakageNotMeasured');
   const storageNeededM3 = requiredCapacities.some(value => value === null)
     ? null
     : percentile(requiredCapacities, 0.9);
-  const seepageNote = answer(answers.pondLeakage) === 'yes'
-    ? 'Leakage is reported; seepage is not included, so actual self-sufficiency may be substantially lower and this estimate is optimistic.'
-    : 'Seepage is not included, so self-sufficiency is optimistic.';
+  const seepageNote = seepage.note;
   const catchmentNote = catchmentValue === null
     ? ' No catchment area was provided and it is treated as 0 m².'
     : '';
-  const placeholderPaths = ['parameters.seepageMmPerDay'];
+  const placeholderPaths = seepage.source === 'measured' ? [] : ['parameters.seepageMmPerDay'];
   if (answer(answers.fairwayPractice) === 'survival') {
     placeholderPaths.push('parameters.fairwaySurvival.MAD', 'parameters.fairwaySurvival.refillTarget');
   }
@@ -576,7 +576,13 @@ function storageCheck(answers, context, data) {
       storageNeededForSelfSufficiencyM3: storageNeededM3,
       storageNeededAchievable: storageNeededM3 !== null,
       seasonsAssessed: seasons.length,
-      startsFull: true
+      startsFull: true,
+      seepage: {
+        source: seepage.source,
+        mmPerDay: parameterValue(seepage.mmPerDay),
+        levelDropMmPerWeek: seepage.levelDropMmPerWeek ?? null,
+        evaporationMmPerDay: seepage.evaporationMmPerDay ?? null
+      }
     },
     unit: 'm³ and %',
     flags,
@@ -584,6 +590,54 @@ function storageCheck(answers, context, data) {
     placeholdersUsed: placeholderPaths,
     explanation: `Storage simulations start each season with the pond full. P50 self-sufficiency is ${p50SelfSufficiency.toFixed(0)}%; P90 (1-in-10 dry year) self-sufficiency is ${dryYearSelfSufficiency.toFixed(0)}%. ${storageNeededM3 === null ? 'The 100% P90 storage requirement is not achievable with the modelled inflows.' : `P90 capacity needed for 100% self-sufficiency is ${whole(storageNeededM3)} m³; each capacity candidate starts full.`} ${seepageNote}${catchmentNote}`
   });
+}
+
+/**
+ * Choose the pond seepage for the storage balance.
+ * A level-drop reading (only asked when leakage is reported) replaces the zero placeholder:
+ * seepage = max(0, drop/7 − openWaterFactor × mean season ETref). Without a reading the placeholder stays,
+ * and reported leakage is flagged so the report can warn that self-sufficiency is too high.
+ * @param {object} answers Questionnaire answers (pondLeakage, pondLevelDrop in mm per week)
+ * @param {object[]} climateDays Station climate days with date and ETref_mm
+ * @param {object} parameters data/parameters.json
+ * @returns {{source: 'measured'|'reportedNotMeasured'|'placeholder', mmPerDay: object, note: string}}
+ * @see parameters.json#seepageMmPerDay
+ * @see parameters.json#openWaterFactor
+ * @see parameters.json#season
+ */
+function resolveSeepage(answers, climateDays, parameters) {
+  const leakage = answer(answers.pondLeakage);
+  const levelDrop = numeric(answers.pondLevelDrop);
+  if (leakage === 'yes' && levelDrop !== null && levelDrop >= 0) {
+    const { startDate, endDate } = parameters.season;
+    const seasonDays = climateDays.filter(day => {
+      const monthDay = day.date.slice(5);
+      return monthDay >= startDate && monthDay <= endDate;
+    });
+    const result = seepageFromLevelDrop(levelDrop, seasonDays, parameters.openWaterFactor);
+    const mmPerDay = {
+      value: result.seepageMmPerDay,
+      unit: 'mm per day',
+      source: 'course measurement (pondLevelDrop)',
+      status: 'measured'
+    };
+    const note = result.seepageMmPerDay > 0
+      ? `Seepage of ${result.seepageMmPerDay.toFixed(1)} mm per day is included, from your level drop of ${whole(levelDrop)} mm per week minus ${result.evaporationMmPerDay.toFixed(1)} mm per day of season-average evaporation.`
+      : `Your level drop of ${whole(levelDrop)} mm per week is no more than season-average evaporation (${result.evaporationMmPerDay.toFixed(1)} mm per day), so no seepage is included.`;
+    return { source: 'measured', mmPerDay, note, levelDropMmPerWeek: levelDrop, evaporationMmPerDay: result.evaporationMmPerDay };
+  }
+  if (leakage === 'yes') {
+    return {
+      source: 'reportedNotMeasured',
+      mmPerDay: parameters.seepageMmPerDay,
+      note: 'You report that the pond leaks, but leakage is not included without a level-drop reading, so the self-sufficiency shown is too high. Measure the level drop over a dry week to include it.'
+    };
+  }
+  return {
+    source: 'placeholder',
+    mmPerDay: parameters.seepageMmPerDay,
+    note: 'Seepage is not included, so self-sufficiency is optimistic.'
+  };
 }
 
 function storageNeededStartingFull(days, options, targetFraction) {

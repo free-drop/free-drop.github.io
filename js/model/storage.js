@@ -166,3 +166,31 @@ function readNonNegative(value, label) {
   }
   return value;
 }
+
+const DAYS_PER_WEEK = 7;
+
+/**
+ * Pond seepage from a greenkeeper's level-drop reading.
+ * seepage (mm/day) = max(0, levelDrop (mm/week) / 7 − openWaterFactor × mean season ETref (mm/day)).
+ * The reading is taken in a dry, calm week without pumping, so the level falls by evaporation plus seepage;
+ * the date of the reading is not asked, so the season-mean open-water evaporation at the station is subtracted.
+ * @param {number} levelDropMmPerWeek Measured level drop over one week, in mm
+ * @param {object[]} seasonDays Station climate days inside the irrigation season, with ETref_mm
+ * @param {number|{value: number}} openWaterFactor Open-water evaporation factor on Makkink ETref
+ * @returns {{seepageMmPerDay: number, evaporationMmPerDay: number, levelDropMmPerDay: number}}
+ * @see parameters.json#openWaterFactor
+ * @see parameters.json#seepageMmPerDay
+ */
+export function seepageFromLevelDrop(levelDropMmPerWeek, seasonDays, openWaterFactor) {
+  const dropMmPerWeek = readNonNegative(levelDropMmPerWeek, 'levelDropMmPerWeek');
+  const etValues = (seasonDays || []).map(day => day.ETref_mm ?? day.etRefMm).filter(Number.isFinite);
+  if (!etValues.length) throw new RangeError('seasonDays must contain ETref values.');
+  const meanEtRefMm = etValues.reduce((sum, value) => sum + value, 0) / etValues.length;
+  const evaporationMmPerDay = meanEtRefMm * readValue(openWaterFactor, 'openWaterFactor');
+  const levelDropMmPerDay = dropMmPerWeek / DAYS_PER_WEEK;
+  return {
+    seepageMmPerDay: Math.max(0, levelDropMmPerDay - evaporationMmPerDay),
+    evaporationMmPerDay,
+    levelDropMmPerDay
+  };
+}

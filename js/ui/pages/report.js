@@ -3,7 +3,7 @@ import { droughtFrequency } from '../../model/demand.js';
 import { buildSuggestionPlan } from '../../model/suggestions.js';
 import { buildInputsCsv, buildParametersCsv, buildResultsByYearCsv, buildResultsRows, parameterRecords } from '../csvExport.js';
 import { renderDryYearChart, renderReportHeadline, renderStorageSummary } from '../reportSections.js';
-import { $, escapeHtml, flagged, formatArea, formatDepth, formatDistance, formatPercent, formatRatio, formatValue, formatVolume } from './shared.js';
+import { $, escapeHtml, flagged, formatArea, formatDepth, formatDistance, formatPercent, formatRate, formatRatio, formatValue, formatVolume } from './shared.js';
 
 /**
  * Step 4 · Situation report.
@@ -40,6 +40,15 @@ const CHECK_DESCRIPTIONS = {
 };
 
 /** A collapsed note with the full calculation text of a check. */
+const LEAK_WARNING = 'You report that the pond leaks. Leakage is not in this estimate, so the pond covers less than shown. Measure the level drop over a dry week and add it to your answers.';
+
+function seepageText(seepage) {
+  if (!seepage) return 'not included';
+  if (seepage.source === 'measured') return `${formatRate(seepage.mmPerDay)} mm per day, from your level-drop reading`;
+  if (seepage.source === 'reportedNotMeasured') return 'reported, not measured — not included';
+  return 'not included (none reported)';
+}
+
 const calcNote = item => item.explanation
   ? `<details class="calc"><summary>How this was calculated</summary><p>${escapeHtml(item.explanation)}</p></details>`
   : '';
@@ -90,7 +99,8 @@ function checkDetails(item) {
       <dl class="kv">
         <div><dt>Pond capacity for 100% in a dry year</dt><dd>${needed === null ? 'not achievable with the modelled inflows' : `${formatVolume(needed)} m³`}</dd></div>
         <div><dt>Overflow lost · median · wet years (90th percentile)</dt><dd>${formatVolume(p50.overflowM3)} m³ · ${formatVolume(p90.overflowM3)} m³</dd></div>
-      </dl>${estimated}${calcNote(item)}`;
+        <div><dt>Leakage (seepage)</dt><dd>${seepageText(item.value.seepage)}</dd></div>
+      </dl>${item.flags.includes('leakageNotMeasured') ? `<p class="distance-warning">${LEAK_WARNING}</p>` : ''}${estimated}${calcNote(item)}`;
   }
   if (item.id === 'sources' && item.value) {
     const rows = Object.entries(item.value).filter(([, share]) => share !== null)
