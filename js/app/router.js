@@ -48,7 +48,7 @@ export function createRouter(appState) {
       const feedbackLink = document.getElementById('feedbackLink');
       if (feedbackLink) {
         const pageName = step?.label ?? 'Introduction';
-        feedbackLink.href = `mailto:${encodeURIComponent(TEAM_EMAIL)}?subject=${encodeURIComponent(`Free Drop ${RELEASE_VERSION} feedback — ${pageName}`)}`;
+        feedbackLink.href = `mailto:${encodeURIComponent(TEAM_EMAIL)}?subject=${encodeURIComponent(`Free Drop ${RELEASE_VERSION} feedback – ${pageName}`)}`;
       }
       if (step?.onEnter) step.onEnter(this.state);
       if (previous && step) {

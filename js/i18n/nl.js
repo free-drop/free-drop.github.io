@@ -18,7 +18,7 @@ export const NL = {
   "Saved answers were unreadable and have been cleared. Please start again.": "Opgeslagen antwoorden waren onleesbaar en zijn gewist. Begin opnieuw.",
   "Saved answers were unreadable and could not be cleared. Please clear this site’s browser data and reload.": "Opgeslagen antwoorden waren onleesbaar en konden niet worden gewist. Wis de browsergegevens van deze site en herlaad de pagina.",
   // main.js
-  "Free Drop — Every drop should have a job.": "Free Drop — Elke druppel heeft een taak.",
+  "Free Drop – Every drop should have a job.": "Free Drop – Elke druppel heeft een taak.",
   "Free Drop – test version {version}, {date}. Results are for testing and discussion, not for decisions.": "Free Drop – testversie {version}, {date}. De resultaten zijn bedoeld om te testen en te bespreken, niet om beslissingen op te baseren.",
   "Free Drop could not load its data. Check the data files and reload the page.": "Free Drop kon zijn gegevens niet laden. Controleer de databestanden en herlaad de pagina.",
   // checks.js
@@ -149,7 +149,7 @@ export const NL = {
   "KNMI station": "KNMI-station",
   "Warning: beyond {distance} km; local rainfall may differ.": "Let op: verder dan {distance} km; de neerslag ter plaatse kan afwijken.",
   "checked {date}": "gecontroleerd {date}",
-  "Not known yet — you can tell us in the questionnaire": "Nog niet bekend — u kunt het in de vragenlijst aangeven",
+  "Not known yet – you can tell us in the questionnaire": "Nog niet bekend – u kunt het in de vragenlijst aangeven",
   "Soil": "Bodem",
   "Groundwater class": "Grondwatertrap",
   "Not known": "Niet bekend",
@@ -209,7 +209,7 @@ export const NL = {
   "You report that the pond leaks. Leakage is not in this estimate, so the pond covers less than shown. Measure the level drop over a dry week and add it to your answers.": "U geeft aan dat de vijver lekt. Lekverlies zit niet in deze schatting, dus de vijver dekt minder dan getoond. Meet de peildaling in een droge week en vul die in bij uw antwoorden.",
   "not included": "niet meegenomen",
   "{rate} mm per day, from your level-drop reading": "{rate} mm per dag, uit uw meting van de peildaling",
-  "reported, not measured — not included": "opgegeven, niet gemeten — niet meegenomen",
+  "reported, not measured – not included": "opgegeven, niet gemeten – niet meegenomen",
   "not included (none reported)": "niet meegenomen (geen lekkage opgegeven)",
   "How this was calculated": "Hoe is dit berekend?",
   "Not assessed: {reason}": "Niet beoordeeld: {reason}",

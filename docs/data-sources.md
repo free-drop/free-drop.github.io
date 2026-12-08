@@ -5,10 +5,10 @@
 | Dataset in Free Drop | Source | Version / built | Accessed | Licence | Status |
 |---|---|---|---|---|---|
 | `data/climate/*.json`, `data/stations.json` (daily RH, EV24; station names and coordinates) | KNMI daily station data (daggegevens script service) | built 2026-11-26; seasons up to 2026 | 2026-11-26 | **CC BY 4.0.** KNMI Data Platform, dataset "Meteo data - daily quality controlled climate data KNMI, the Netherlands" (`etmaalgegevensKNMIstations` v1): "License: Creative Commons Attribution 4.0 [Open Data]" (https://dataplatform.knmi.nl/dataset/groups/etmaalgegevensknmistations-1, checked 2026-11-26). Same licence on data.overheid.nl ("License CC-BY (4.0)"). | Verified. Attribution "Source: KNMI" is shown in the report's weather line. |
-| Current-season climate (Phase 9, off by default) | KNMI Data Platform Open Data API | dataset name/version `TODO(team)` in `proxy/worker.js` | — | CC BY 4.0 (as above) | Not deployed. Needs an API key. |
+| Current-season climate (Phase 9, off by default) | KNMI Data Platform Open Data API | dataset name/version `TODO(team)` in `proxy/worker.js` | – | CC BY 4.0 (as above) | Not deployed. Needs an API key. |
 | `data/soils.json` (B-block θ(h) values) | Heinen, Bakker & Wösten (2020), Staringreeks update 2018, WENR Rapport 2978, Tabel 3 | built 2026-11-25 | 2026-11-25 | Published report; values cited, not redistributed as a dataset | Each row still to be checked against Tabel 3 (see Phase 4). |
-| `data/postcodes.json` (pc4 centroids) | Carried over from the prototype | version 0.0.0 lineage; station links rebuilt 2026-11-26 | — | `TODO(team)`: original source and licence unknown | Unverified. Replace with a documented pc4 source (e.g. CBS/PDOK) before public release. |
-| `data/waterschappen.json`, `data/coastline.json` (boundaries, map shapes, drought labels) | Carried over from the prototype | 0.0.0 | — | `TODO(team)`: unknown | Unverified; drought labels are not used by the model. |
+| `data/postcodes.json` (pc4 centroids) | Carried over from the prototype | version 0.0.0 lineage; station links rebuilt 2026-11-26 | – | `TODO(team)`: original source and licence unknown | Unverified. Replace with a documented pc4 source (e.g. CBS/PDOK) before public release. |
+| `data/waterschappen.json`, `data/coastline.json` (boundaries, map shapes, drought labels) | Carried over from the prototype | 0.0.0 | – | `TODO(team)`: unknown | Unverified; drought labels are not used by the model. |
 | Address search (optional, live) | PDOK Locatieserver free search API v3.1 (Kadaster) | live service | at use | `TODO(team)`: confirm PDOK terms of use. Only the address text typed by the user is sent; results are not stored except the chosen coordinates. | Optional; the postcode route works without it. |
 | `data/parameters.json` | Literature listed below and team choices | 0.1.0, built 2026-11-25 | see each parameter note | Citations only | See `docs/assumptions.md`. |
 
@@ -34,7 +34,7 @@ The pF 2.0 field-capacity reference, pF 4.2 wilting-point reference, April–Oct
 | Irrigation Association; Walters, R. | 2024/2011 | Certified Golf Irrigation Auditor manual / Stewardship coefficient; golf audit guidance | Vogt, M.D. (2024), GCM article; Walters (2011), technical paper |
 | Feddes, R.A. | 1987 | Crop factors in relation to Makkink reference-crop evapotranspiration | TNO Proceedings and Information No. 39, Tables 2-3 |
 | Murphy, J.A. | 2002 | Best management practices for irrigating golf course turf | Rutgers Cooperative Extension Bulletin E278 |
-| New York State Golf Course Environmental Program | — | New York State Golf BMPs | Section 4.5, Irrigation management decisions |
+| New York State Golf Course Environmental Program | – | New York State Golf BMPs | Section 4.5, Irrigation management decisions |
 | USGA | 2018 | Recommendations for a Method of Putting Green Construction | Table 4, p. 11 |
 | Heinen, M., Bakker, G. & Wösten, J.H.M. | 2020 | Staringreeks update 2018 | WENR Rapport 2978, Tabel 3, p. 20 |
 | Bertelkamp, C., Hofman-Caris, R., Roelandse, A., van der Aa, R. & van der Hoek, J.P. | 2017 | Regenwater als bron voor drinkwater in Nederland: een haalbare kaart? | H2O-Online, p. 2 |
@@ -46,9 +46,9 @@ The pF 2.0 field-capacity reference, pF 4.2 wilting-point reference, April–Oct
 
 | Author(s) | Year | Title | Location in source |
 |---|---:|---|---|
-| Royal Netherlands Meteorological Institute (KNMI) | — | Daily station observations RH and EV24 | KNMI daily-data service: POST request fields `start`, `end`, `vars=RH:EV24`, `stns` |
+| Royal Netherlands Meteorological Institute (KNMI) | – | Daily station observations RH and EV24 | KNMI daily-data service: POST request fields `start`, `end`, `vars=RH:EV24`, `stns` |
 | Heinen, M., Bakker, G. & Wösten, J.H.M. | 2020 | Staringreeks update 2018 | WENR Rapport 2978, Tabel 3, p. 20 |
-| BRO | — | Soil map viewer | BRO soil map viewer; test-course assignments are deferred until each course is checked |
+| BRO | – | Soil map viewer | BRO soil map viewer; test-course assignments are deferred until each course is checked |
 
 ## Phase 7 location sources
 

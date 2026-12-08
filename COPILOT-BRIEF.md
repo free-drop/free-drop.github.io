@@ -1,4 +1,4 @@
-# Free Drop — build brief for GitHub Copilot (Agent mode)
+# Free Drop – build brief for GitHub Copilot (Agent mode)
 
 > **How to use this brief.** Save this file in the project root as `COPILOT-BRIEF.md`. In Copilot Chat (Agent mode), start each session with:
 > *"Read COPILOT-BRIEF.md in full. We are doing Phase N only. Follow the brief's rules, do the steps for Phase N, run the checks listed for it, update docs/changelog.md, then stop and summarise what you changed and what I need to do next."*
@@ -12,7 +12,7 @@ You are helping a University of Twente student team rebuild **Free Drop**, a dec
 
 The original prototype was `legacy/prototype-v1.html`; it was removed from the published site in v3.0.0-rc.2 and is kept in the git history (commit 16045d8). It is the **baseline for look, flow and wording**, not for its calculations: its reference values are unsourced and are being replaced by a physically based model.
 
-**Hard rules — never break these:**
+**Hard rules – never break these:**
 
 1. **Never invent a sourced number.** Every physical parameter, threshold, weight or coefficient lives in a data file with `value`, `unit`, `low`, `high`, `source` and `status`. If you do not have a verified source, set `"status": "placeholder"` and `"source": null`, use a clearly provisional value, and add a `TODO(team): source needed` note. The team fills these in from the literature themselves. The UI must show a visible warning whenever a placeholder value is used in a result.
 2. **No magic numbers in code.** Code reads every constant from `data/*.json`. The only literals allowed in code are unit conversions (e.g. 1000, 10000) and loop bounds.
@@ -58,8 +58,8 @@ tests/model.test.js        Node tests for js/model against reference cases
 tests/cases/               reference cases exported from Excel as CSV/JSON
 docs/*.md                  methods, assumptions, data sources, changelog
 proxy/worker.js            (Phase 9, optional) serverless proxy for live KNMI data
-(legacy/prototype-v1.html  original prototype — removed in rc.2, see git history)
-model-excel/               the team's Excel reference model — you cannot read it
+(legacy/prototype-v1.html  original prototype – removed in rc.2, see git history)
+model-excel/               the team's Excel reference model – you cannot read it
 ```
 
 **About the Excel model:** you cannot open `.xlsx`. The student exports reference results from Excel to `tests/cases/*.csv` (format in §6). Treat those CSVs as the ground truth your JavaScript and Python must reproduce.
@@ -120,7 +120,7 @@ if month(i) ∈ irrigationMonths and Dr > MAD × TAW:
 else Inet = 0
 Igross = Inet / DU
 ```
-- **Annual reset:** set `Dr = 0` on 1 April each year (Dutch winters refill the soil; also prevents errors carrying between years). Simulate each year independently from 1 January with the reset on 1 April, or from 1 April to 31 October — make the choice a parameter (`seasonStart`, `seasonEnd`) and document it.
+- **Annual reset:** set `Dr = 0` on 1 April each year (Dutch winters refill the soil; also prevents errors carrying between years). Simulate each year independently from 1 January with the reset on 1 April, or from 1 April to 31 October – make the choice a parameter (`seasonStart`, `seasonEnd`) and document it.
 - **Capillary rise** `CR = 0`. If the location's groundwater class is shallow (classes listed in `parameters.json → shallowGroundwaterClasses`), set a flag `capillaryRiseIgnored: true` so the UI can warn that need may be overestimated.
 - **Runoff** = 0 (sandy turf); document as an assumption.
 - Return per year: Σ Inet, Σ Igross, Σ DP, Σ ETc, number of irrigation events, and (optionally) the daily series for charts.
@@ -138,7 +138,7 @@ Run the model with each uncertain parameter (`DU`, `Zr`, `p`, `MAD`, `Kc`) at it
 ### 3.7 Comparing with actual use
 - Actual use A (m³/yr) from the questionnaire, with the year it refers to if given.
 - Compare with the modelled gross need for that year if the station data covers it; otherwise with P50, and say so.
-- Status bands from `parameters.json → useBands` (e.g. on target / above / well above) — placeholder thresholds until the team sets them. Show the ratio and the absolute gap in m³.
+- Status bands from `parameters.json → useBands` (e.g. on target / above / well above) – placeholder thresholds until the team sets them. Show the ratio and the absolute gap in m³.
 - If per-surface shares are given, compare per surface the same way.
 - If areas are unknown, offer an estimate path (typical areas per hole from `parameters.json`, flagged as estimates) and mark every derived result "estimated".
 
@@ -157,7 +157,7 @@ Outputs per year: share of demand self-supplied (%), external shortfall (m³), o
 Per station: the KNMI-style precipitation deficit = maximum over 1 April–30 September of the cumulative Σ(ETref − P), floored at 0 each day. Report this year's or a chosen year's percentile among 1991–latest, and "years with a deficit ≥ X mm: n of N" with X from `parameters.json → droughtThresholdMm` (placeholder until set).
 
 ### 3.10 Source assessment (MCDA)
-Sources: groundwater, surface water, drinking water, treated effluent, industrial residual water, rainwater/runoff harvesting, stored water (pond/aquifer storage). For each source and criterion, a score 0–1 from `data/sources.json` (create it: per source per criterion, with `basis` text). Criteria and weights in `data/weights.json` (`mcda.criteria`: availability in peak months, water quality fit, permit complexity, cost per m³, alignment with the brief / environmental effect). Weighted sum → ranking. Sensitivity: perturb each weight ±25% (renormalised) and report whether the top-ranked source changes. Weights and scores are **placeholders until set with WaterBank and the NGF**; the UI must label them so. Location modifies availability where data allows (e.g. surface water in a waterschap with frequent restrictions scores lower in peak months) — only via data, never hard-coded.
+Sources: groundwater, surface water, drinking water, treated effluent, industrial residual water, rainwater/runoff harvesting, stored water (pond/aquifer storage). For each source and criterion, a score 0–1 from `data/sources.json` (create it: per source per criterion, with `basis` text). Criteria and weights in `data/weights.json` (`mcda.criteria`: availability in peak months, water quality fit, permit complexity, cost per m³, alignment with the brief / environmental effect). Weighted sum → ranking. Sensitivity: perturb each weight ±25% (renormalised) and report whether the top-ranked source changes. Weights and scores are **placeholders until set with WaterBank and the NGF**; the UI must label them so. Location modifies availability where data allows (e.g. surface water in a waterschap with frequent restrictions scores lower in peak months) – only via data, never hard-coded.
 
 ### 3.11 Suggestions
 Keep the prototype's idea (solutions scored by how strongly they address active flags), but:
@@ -197,23 +197,23 @@ where every `P` is a parameter object:
 { "value": 0.0, "unit": "–", "low": 0.0, "high": 0.0, "source": "key-in-data-sources or null", "status": "sourced|placeholder|assumption", "note": "" }
 ```
 
-**`soils.json`** — `{ "_meta":…, "units": { "<BOFEK unit id>": { "name": "", "thetaFC": P, "thetaWP": P, "staringCode": "" } } }`
+**`soils.json`** – `{ "_meta":…, "units": { "<BOFEK unit id>": { "name": "", "thetaFC": P, "thetaWP": P, "staringCode": "" } } }`
 
-**`postcodes.json`** — `{ "_meta":…, "pc4": { "7511": { "lat": 52.22, "lon": 6.90, "waterschap": 6, "station": "290", "soilUnit": "<id>", "gt": "VI" } } }` (pipeline output; until the pipeline runs, port the prototype's `PCDATA` here with `station`, `soilUnit`, `gt` set to null and the old soil letter kept as `soilLetter`).
+**`postcodes.json`** – `{ "_meta":…, "pc4": { "7511": { "lat": 52.22, "lon": 6.90, "waterschap": 6, "station": "290", "soilUnit": "<id>", "gt": "VI" } } }` (pipeline output; until the pipeline runs, port the prototype's `PCDATA` here with `station`, `soilUnit`, `gt` set to null and the old soil letter kept as `soilLetter`).
 
-**`stations.json`** — `{ "_meta":…, "stations": { "290": { "name": "Twenthe", "lat":…, "lon":…, "years": [1991, …], "deficitMm": {"1991": …}, "results": { "<soilUnit>": { "greens": {"P50":…, "P90":…, "y2018":…}, … } } } } }`. A `y2018` value is `null` when the station has no complete 2018 season. Optional: a separate `climate/<station>.json` with the daily P and ETref for the P50 year, P90 year and 2018 so the browser can run the model live.
+**`stations.json`** – `{ "_meta":…, "stations": { "290": { "name": "Twenthe", "lat":…, "lon":…, "years": [1991, …], "deficitMm": {"1991": …}, "results": { "<soilUnit>": { "greens": {"P50":…, "P90":…, "y2018":…}, … } } } } }`. A `y2018` value is `null` when the station has no complete 2018 season. Optional: a separate `climate/<station>.json` with the daily P and ETref for the P50 year, P90 year and 2018 so the browser can run the model live.
 
-**`waterschappen.json`, `coastline.json`** — port the prototype's `R`, `WS`, `DROUGHT` (drop this one once drought frequency exists), `LAND`, `HOLE`, `DIKES`, `ISLAND_OWNER` unchanged.
+**`waterschappen.json`, `coastline.json`** – port the prototype's `R`, `WS`, `DROUGHT` (drop this one once drought frequency exists), `LAND`, `HOLE`, `DIKES`, `ISLAND_OWNER` unchanged.
 
-**`questions.json`** — array of question objects (`id`, `chapter`, `text`, `hint`, `type`: `num | split | areas | yn | yni | choice | text`, `unit`, `options`, `required: false`), replacing the prototype's `QS`. See §5 Phase 6 for the new questions.
+**`questions.json`** – array of question objects (`id`, `chapter`, `text`, `hint`, `type`: `num | split | areas | yn | yni | choice | text`, `unit`, `options`, `required: false`), replacing the prototype's `QS`. See §5 Phase 6 for the new questions.
 
-**`solutions.json`** — the prototype's `SOL`, unchanged in content, plus `"status"` for incomplete entries.
+**`solutions.json`** – the prototype's `SOL`, unchanged in content, plus `"status"` for incomplete entries.
 
-**`sources.json`** — per source: `{ "label": "", "scores": { "<criterion>": { "value": 0–1, "basis": "", "status": "placeholder|sourced" } } }`.
+**`sources.json`** – per source: `{ "label": "", "scores": { "<criterion>": { "value": 0–1, "basis": "", "status": "placeholder|sourced" } } }`.
 
-**`weights.json`** — `{ "_meta":…, "mcda": { "criteria": { "<id>": { "label": "", "weight": P } } }, "suggestions": { "<solutionId>": { "<flag>": { "weight": 0-3, "rationale": "" } } } }`.
+**`weights.json`** – `{ "_meta":…, "mcda": { "criteria": { "<id>": { "label": "", "weight": P } } }, "suggestions": { "<solutionId>": { "<flag>": { "weight": 0-3, "rationale": "" } } } }`.
 
-**`meta.json`** — overall data version, build date, and a source registry: `{ "sources": { "key": { "title": "", "author": "", "year": 0, "url": "", "accessed": "" } } }`. Every `source` key elsewhere must exist here.
+**`meta.json`** – overall data version, build date, and a source registry: `{ "sources": { "key": { "title": "", "author": "", "year": 0, "url": "", "accessed": "" } } }`. Every `source` key elsewhere must exist here.
 
 `js/data/loadData.js` must validate these shapes, list every parameter with `status: "placeholder"`, and expose that list so the UI can show the warning banner.
 
@@ -221,7 +221,7 @@ where every `P` is a parameter object:
 
 ## 5. Phases (do one per session)
 
-### Phase 1 — Foundations
+### Phase 1 – Foundations
 1. Port the prototype's page engine (`WW`) to `js/app/router.js` and its state to `js/app/state.js`. Add `save()`, `load()`, `clear()` (localStorage key `freedrop.v1`, with a `schemaVersion`), and `exportJSON()` / `importJSON()`.
 2. Port the prototype's CSS into `css/base.css`, `css/components.css`, `css/print.css` without visual changes (if not already done).
 3. Build `index.html` from the prototype's markup: sections for home, location, quiz, report, suggest. Rename "Water on the course" to **Free Drop** everywhere; keep the tagline.
@@ -230,7 +230,7 @@ where every `P` is a parameter object:
 
 **Check:** the app runs under Live Server and behaves like the original prototype (git history), renamed; refresh keeps answers.
 
-### Phase 2 — Data files and loader
+### Phase 2 – Data files and loader
 1. Move every constant and dataset out of code into `data/*.json` per §4: `R`/`WS`/`LAND`/`HOLE`/`DIKES`/`ISLAND_OWNER` → `waterschappen.json`, `coastline.json`; `PCDATA` → `postcodes.json`; `QS` → `questions.json`; `SOL` → `solutions.json`; `WGT` → `weights.json`; the old `REF`, `SAND_FACTOR`, `BUF`, `SRC_RANK`, `DROUGHT` → a clearly named `legacyReferences` block in `parameters.json` with `status: "assumption"` and note *"prototype value, unsourced, to be removed in Phase 5"*.
 2. Create `parameters.json`, `soils.json`, `sources.json`, `meta.json` with the schema and **placeholder** values (status `placeholder`, source null, a TODO note on each).
 3. Write `js/data/loadData.js` (fetch all files, validate, collect placeholders).
@@ -238,7 +238,7 @@ where every `P` is a parameter object:
 
 **Check:** app still behaves the same; `grep` for numeric literals in `js/` shows none apart from unit conversions.
 
-### Phase 3 — The model (pure, tested)
+### Phase 3 – The model (pure, tested)
 1. `units.js`: conversions, percentile (linear interpolation), rounding helpers.
 2. `waterBalance.js`: `runSurfaceYear(days, surfaceParams, soil, options) → { inetMm, igrossMm, dpMm, etcMm, events, daily? }` implementing §3.3–3.4 exactly.
 3. `demand.js`: `runCourse(climate, course, params, soils) → per surface × year`; `summarise(results) → P50/P90/2018 per surface and total, mm and m³`; `sensitivity(...)` per §3.6.
@@ -251,7 +251,7 @@ where every `P` is a parameter object:
 
 **Check:** `node --test tests/` passes.
 
-### Phase 4 — Data pipeline (Python, offline)
+### Phase 4 – Data pipeline (Python, offline)
 Lean Phase 4 scope agreed for this project:
 1. `requirements.txt`: only `pandas`, `numpy`, and `requests`.
 2. `01_download_knmi.py`: download or parse KNMI daily `RH` and `EV24`, with robust header parsing and synthetic `--dry-run` support.
@@ -262,7 +262,7 @@ Lean Phase 4 scope agreed for this project:
 
 **Check:** scripts run with `--dry-run` offline; Python and Node tests pass if runtimes are available.
 
-### Phase 5 — Replace the old checks with the model
+### Phase 5 – Replace the old checks with the model
 1. `checks.js` exports pure `runChecks(answers, location, data, climate)` and returns results with `status`, `value`, `unit`, `reference`, optional `range`, `basis` (`P50`, `P90`, or `y<YYYY>`), `estimated`, `flags`, `placeholdersUsed`, `reason`, and `explanation`.
 2. Compare total and per-surface use with modelled P90 demand and show P50 context and sensitivity ranges. If site soil is unknown, show the envelope across soil units; use `sandRootzone` for greens. Estimate missing areas from holes only when possible, and identify estimated inputs. Use `useBands` (on target ≤1.00; above ≤1.25) as explicit team design assumptions.
 3. Report station drought context, water-source shares without ranking, system age/scheduling as information, and permitted extraction as a fact comparison. Storage remains not assessed with a reason until Phase 6 adds pond and catchment questions. Keep `DUbyCondition` as a placeholder; the model continues to use `surfaces.*.DU`.
@@ -271,7 +271,7 @@ Lean Phase 4 scope agreed for this project:
 
 **Check:** synthetic tests cover the use-band boundaries, soil envelope, hole-based area estimate, explicit not-assessed reasons, placeholder paths, and an end-to-end synthetic course. The browser report shows model ranges, basis, estimated labels, and reasons; `legacyReferences`, `SAND_FACTOR`, and `SRC_RANK` are not read from `js/` or `data/`.
 
-### Phase 6 — Questionnaire update
+### Phase 6 – Questionnaire update
 Update `data/questions.json`, the questionnaire renderer, and `checks.js`:
 - Keep all questions optional; support yes/no/don't know, data-driven choices, year inputs, unknown-area estimates, and legacy saved answers.
 - Use the ordered course, water, storage, irrigation/system, and notes questions in `data/questions.json`. Storage details show only when buffers are answered yes; areas may be estimated from holes.
@@ -284,7 +284,7 @@ Update `data/questions.json`, the questionnaire renderer, and `checks.js`:
 
 **Check:** tests cover skipped/legacy answers, soil mapping and caveats, year selection/fallback, fairway practice, storage monotonicity and questionnaire wording; skipped questions never throw.
 
-### Phase 7 — Location upgrade
+### Phase 7 – Location upgrade
 1. Download all KNMI stations returning both RH and EV24. Apply the 95% completeness test per configured April–October season, then require at least `stationMinSeasons` complete seasons and a latest complete season within `stationMaxGapSeasons` seasons of the latest season in the dataset. Use one shared eligibility function for postcode matching, station modelling, and browser address matching. Print each station's completeness and kept/dropped status with rejection reasons; incomplete seasons are excluded from results. Assign every pc4 to the nearest eligible station by haversine distance and print the maximum assignment distance.
 2. Store each station climate in compact `{ "_meta": ..., "station": "...", "start": "YYYY-04-01", "seasons": { "YYYY": { "P_mm": [...], "ETref_mm": [...] } } }` form. Arrays cover the configured season in date order, preserve missing observations as `null`, and round to KNMI resolution (0.1 mm). `loadClimate()` expands compact records to the model's daily rows and remains compatible with legacy `days` files; equivalent compact and legacy data must produce identical model results.
 3. Add `stationDistanceWarningKm` as a 25 km assumption. Show a visible warning on the location page and report when exceeded, and mark model-based use/storage results estimated with the same reason.
@@ -302,16 +302,16 @@ node pipeline/04_run_model.mjs --stations all
 node --test
 ```
 
-### Phase 8 — Report, suggestions, exports
+### Phase 8 – Report, suggestions, exports
 1. Report page, decision-first: headline numbers (need vs use, gap in m³ and %, range, basis), dry-year chart (P50/P90/2018 bars per surface, inline SVG, no libraries, with a text-table alternative), plain-language storage/self-sufficiency, detailed checks, then location provenance, every placeholder path used, and team-choice assumptions. If total use is not assessed, state what is missing and link to that question; label unavailable 2018 values explicitly.
 2. Suggestions page: NGF chapters ordered by matched flags; top three solutions per category scored only by non-null configured weights, each with "addresses: …"; null-weight decisions stay visible but unscored. When nothing is flagged, label the general starting points "No specific issues were found; these are general good practices", not recommendations. Hide the source ranking while any MCDA weight or score is a placeholder, but show criteria and sources; retain and test the weighted ranking and ±25% weight-sensitivity path with synthetic values. Keep the full database.
 3. Exports: `print.css` layout for a 2–3 page board summary with course postcode, date, station, parameter version, headline, chart, storage, top suggestions and a short data/assumptions box. Offer separate UTF-8-with-BOM CSV downloads: `inputs.csv` (question id/text/answer), `results_by_year.csv` (year/surface/gross mm/gross m³/deficit mm), and `parameters.csv` (path/value/bounds/unit/status/source key/title/note).
 4. Save & review: answers persist; add a chapter-grouped review step before the report, show “Skipped” for blank answers, and provide question-level Edit links that return to review after editing.
 
-### Phase 9 — Live data (scaffold done; off in 3.0.0-rc.1)
+### Phase 9 – Live data (scaffold done; off in 3.0.0-rc.1)
 Status 2026-11-26: `js/config.js`, `js/data/live.js` (live → cached → baked with provenance and notes), the report's weather provenance line, `proxy/worker.js` + `proxy/README.md` and `pipeline/01b_download_kdp.py` exist and are tested. Open: the KDP dataset name, version and file pattern (`TODO(team)`), deploying the Worker, and showing the current-season deficit next to the historical distribution once live data is switched on. Do not set `LIVE_DATA_ENABLED = true` before the proxy is reviewed.
 
-### Phase 10 — Hardening and documentation (done for 3.0.0-rc.1)
+### Phase 10 – Hardening and documentation (done for 3.0.0-rc.1)
 Status 2026-11-26: error handler and corrupt-state recovery; accessibility pass (labels, heading focus, contrast ≥ 4.5:1, keyboard-only route, 375 px); performance (report at 4× throttling 41.7 s → 1.6 s; map < 1 s so not pre-rendered); `legacy.js` split into page modules; test banner, privacy note, feedback link; docs: `methods.md`, `assumptions.md` (table with effects), `data-sources.md` (KNMI CC BY 4.0 verified), `handover.md`, `deploy.md`, `magic-numbers.md`, `changelog.md`; `data/meta.json` and `js/config.js` at `3.0.0-rc.1`. After testing with the challenge providers, tag `v3.0.0`. Open proposals for the team are in `docs/magic-numbers.md` and `docs/handover.md` §3.
 
 ---
@@ -322,7 +322,7 @@ The student exports from Excel, per case, one CSV with a header row:
 ```
 date,P_mm,ETref_mm,surface,Kc,Zr_m,p,MAD,refillTarget,DU,thetaFC,thetaWP,Dr_mm,ETc_mm,DP_mm,Inet_mm,Igross_mm
 ```
-plus a small JSON with the case name and expected annual totals. Tests read every CSV in `tests/cases/` (not `private/`), run `runSurfaceYear` with the same inputs, and compare day by day. If a mismatch appears, report the first differing day and the intermediate values — do not "fix" the test.
+plus a small JSON with the case name and expected annual totals. Tests read every CSV in `tests/cases/` (not `private/`), run `runSurfaceYear` with the same inputs, and compare day by day. If a mismatch appears, report the first differing day and the intermediate values – do not "fix" the test.
 
 ---
 

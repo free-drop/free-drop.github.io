@@ -6,7 +6,7 @@ import { language, switchLanguage, t, translateStaticPage } from './ui/i18n.js';
 import { localizeData } from './i18n/localizeData.js';
 
 translateStaticPage();
-document.title = t('Free Drop — Every drop should have a job.');
+document.title = t('Free Drop – Every drop should have a job.');
 document.querySelectorAll('[data-lang]').forEach(button => {
   button.setAttribute('aria-pressed', String(button.dataset.lang === language()));
   button.addEventListener('click', () => switchLanguage(button.dataset.lang));

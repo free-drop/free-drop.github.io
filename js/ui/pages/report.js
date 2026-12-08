@@ -70,7 +70,7 @@ const LEAK_WARNING = t('You report that the pond leaks. Leakage is not in this e
 function seepageText(seepage) {
   if (!seepage) return t('not included');
   if (seepage.source === 'measured') return t('{rate} mm per day, from your level-drop reading', { rate: formatRate(seepage.mmPerDay) });
-  if (seepage.source === 'reportedNotMeasured') return t('reported, not measured — not included');
+  if (seepage.source === 'reportedNotMeasured') return t('reported, not measured – not included');
   return t('not included (none reported)');
 }
 
@@ -176,11 +176,11 @@ function renderReportData(checks, region, totalUse, answers) {
   const placeholderPaths = [...new Set(checks.flatMap(item => item.placeholdersUsed ?? []))].sort();
   const placeholders = placeholderPaths.map(path => {
     const record = parameterRecordForPath(records, path);
-    return `<li><code>${escapeHtml(path)}</code>${record ? ` — ${formatValue(record.value)} ${escapeHtml(record.unit)}. ${escapeHtml(record.note)}` : ''}</li>`;
+    return `<li><code>${escapeHtml(path)}</code>${record ? ` – ${formatValue(record.value)} ${escapeHtml(record.unit)}. ${escapeHtml(record.note)}` : ''}</li>`;
   }).join('') || `<li>${t('None reported for this run.')}</li>`;
   const assumptions = records
     .filter(record => record.status === 'assumption' && !record.source)
-    .map(record => `<li><code>${escapeHtml(record.path)}</code> — ${formatValue(record.value)} ${escapeHtml(record.unit)}. ${escapeHtml(record.note)}</li>`)
+    .map(record => `<li><code>${escapeHtml(record.path)}</code> – ${formatValue(record.value)} ${escapeHtml(record.unit)}. ${escapeHtml(record.note)}</li>`)
     .join('') || `<li>${t('None.')}</li>`;
   const station = data.stations.stations[String(region.station)];
   const stationName = station?.name ?? (region.station ? t('KNMI station {station}', { station: region.station }) : t('Not assigned'));
@@ -199,7 +199,7 @@ function renderReportData(checks, region, totalUse, answers) {
             ? t('Site soil not known; model uses the available sandy soil units')
             : t('Site soil not known; no soil-based run is available');
   const soilValue = soilUnit
-    ? `${escapeHtml(soilUnit)}${soilDescription ? ` — ${escapeHtml(soilDescription)}` : ''}`
+    ? `${escapeHtml(soilUnit)}${soilDescription ? ` – ${escapeHtml(soilDescription)}` : ''}`
     : questionnaireSoil === 'clay' || questionnaireSoil === 'peat'
       ? escapeHtml(modelledSoils.length
         ? t('{soil} (not modelled; sandy-soil envelope used)', { soil: t(questionnaireSoil === 'clay' ? 'Clay' : 'Peat') })
@@ -239,8 +239,8 @@ function printSuggestionSummary(plan) {
     return `${heading}<ul>${items.map(item => {
       const solution = item.solution;
       const addresses = item.addresses.length
-        ? ` — ${t('addresses: {labels}', { labels: item.addresses.map(address => address.label).join(', ') })}`
-        : ` — ${t('general good practice')}`;
+        ? ` – ${t('addresses: {labels}', { labels: item.addresses.map(address => address.label).join(', ') })}`
+        : ` – ${t('general good practice')}`;
       return `<li>${escapeHtml(solution.title)}${escapeHtml(addresses)}</li>`;
     }).join('')}</ul>`;
   }).join('');

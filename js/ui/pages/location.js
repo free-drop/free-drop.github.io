@@ -150,12 +150,12 @@ async function renderLocationFacts(region){
   const stationDistance=Number.isFinite(region.stationDistanceKm)?`${formatDistance(region.stationDistanceKm)} km`:t('distance not available');
   const distant=Number.isFinite(region.stationDistanceKm)&&region.stationDistanceKm>stationDistanceWarningKm;
   if(region.addressBased) appendLocationFact(found,t('Location point'),t('Based on your address'),t('Source: PDOK Locatieserver (postcode {postcode})',{postcode:region.postcode}));
-  appendLocationFact(found,t('Water board'),`${board.name} — ${board.hh?'Hoogheemraadschap':'Waterschap'}`,t('Source: Unie van Waterschappen'));
+  appendLocationFact(found,t('Water board'),`${board.name} – ${board.hh?'Hoogheemraadschap':'Waterschap'}`,t('Source: Unie van Waterschappen'));
   const stationFact=appendLocationFact(found,t('KNMI station'),`${stationName}; ${stationDistance}`,region.addressBased?t('Source: KNMI; distance from your address'):t('Source: KNMI; distance from the centre of your postcode'),distant?t('Warning: beyond {distance} km; local rainfall may differ.',{distance:formatDistance(stationDistanceWarningKm)}):null);
   const soil=region.soilUnit?data.soils.units[region.soilUnit]:null;
   const soilValue=soil
-    ? `${region.soilUnit} — ${soil.name}${region.soilCheckedOn?`; ${t('checked {date}',{date:region.soilCheckedOn})}`:''}`
-    : t('Not known yet — you can tell us in the questionnaire');
+    ? `${region.soilUnit} – ${soil.name}${region.soilCheckedOn?`; ${t('checked {date}',{date:region.soilCheckedOn})}`:''}`
+    : t('Not known yet – you can tell us in the questionnaire');
   appendLocationFact(found,t('Soil'),soilValue,soil?t('Source: BRO soil map and Staringreeks (2018)'):t('Source: BRO soil map (not checked for this course)'));
   $('soilHelp').hidden=!!soil;
   appendLocationFact(found,t('Groundwater class'),region.gt||t('Not known'),region.gt?t('Source: BRO soil map (checked for the test course)'):t('Source: BRO soil map (not checked for this course)'));

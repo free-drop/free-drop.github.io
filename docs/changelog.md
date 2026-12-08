@@ -6,7 +6,9 @@
 - **v2, the model (Phases 1–5, November 2026).** The page was split into modules and data files, and the checks were replaced by a daily FAO-56 soil-water balance per surface with KNMI Makkink evaporation and Staringreeks soils, giving P50, P90 and 2018 irrigation need with sensitivity ranges. Every parameter got a source or an explicit assumption/placeholder status, and an offline pipeline builds the climate for all eligible KNMI stations.
 - **v3, ready for testers (Phases 6–10).** Questionnaire rebuilt around what the model needs, pond storage and self-sufficiency, nearest eligible station per postcode and optional address search, a report with headline, dry-year chart, provenance and CSV exports, suggestions tied to the NGF guide, a live-data scaffold (off), and release hardening: error recovery, accessibility, a much faster report, page modules, and the test-release banner, privacy note and feedback link. Version 3.0.0-rc.1 is the build for testing with De WaterBank and the NGF.
 
-## 2026-12-08 — Release 3.0.0-rc.5: tutor feedback (alternative sources, costs, solution database)
+## 2026-12-08 – Release 3.0.0-rc.5: tutor feedback (alternative sources, costs, solution database)
+
+Text style: em dashes replaced by en dashes throughout the interface, translations and docs (team convention from 8 December).
 
 Why: the written feedback on the Phase 1 report asked for (1) a clear screening step for alternative water sources, (2) recommendations ordered by cost, and (3) a clean solution database, with an ecological check of the artificial-turf options. No model equation, parameter value or result changed.
 
@@ -18,7 +20,7 @@ Why: the written feedback on the Phase 1 report asked for (1) a clear screening 
 
 - Evidence: `node --test` 98 passed, 1 skipped (new: screening steps and volumes, cost order, cost class on every solution, age flag, data-file validation). Example course checked in a browser: suggestions and screening render in Dutch and English with no console errors.
 
-## 2026-11-30 — Release 3.0.0-rc.4: styling pass (formal look kept)
+## 2026-11-30 – Release 3.0.0-rc.4: styling pass (formal look kept)
 
 Why: after rc.3 the site worked, but some parts looked broken, the report did not answer "how am I doing?" on its first screen, and phones got very long pages. The team kept the existing formal look (Instrument Serif and Schibsted Grotesk on sage, one accent) and fixed these within it. No model equation, parameter or result changed.
 
@@ -50,7 +52,7 @@ Also: the last questionnaire chapter is "Tot slot" in Dutch (was "Verder", which
 
 - Evidence: `node --test` 90 passed, 1 skipped (new: drought series, model language switch keeps numbers identical, headline-bar positions hand-checked against the 1,375 m³ scale, chart-table toggle, no unused Dutch entries); 14 emulated devices from 320 to 2560 px with no sideways scrolling and no console errors; light and dark mode screenshots of every page; keyboard-only route; report print from a phone-sized window (checks expanded).
 
-## 2026-11-30 — Release 3.0.0-rc.3: before the user tests (items 6–12 of the website review)
+## 2026-11-30 – Release 3.0.0-rc.3: before the user tests (items 6–12 of the website review)
 
 Why: these items change what greenkeepers see in the week-5 user tests and whether they trust it.
 
@@ -71,11 +73,11 @@ Why: these items change what greenkeepers see in the week-5 user tests and wheth
 - Release banner, `js/config.js` and `data/meta.json` at 3.0.0-rc.3.
 - Evidence: `node --test` 86 passed, 1 skipped (new: seepage hand-check, leakage flag and measured-seepage behaviour, station year range, questionnaire order and soil link, Dutch coverage and placeholders, number formats per language, data localisation keeps answer keys); headless Chrome in Dutch and English through every step with no console errors and no English left on the Dutch pages; 14 emulated devices from 320 to 2560 px; report and suggestions print in Dutch.
 
-## 2026-11-30 — Release 3.0.0-rc.2: midterm fixes and report readability
+## 2026-11-30 – Release 3.0.0-rc.2: midterm fixes and report readability
 
 - Example course: a "Try an example course" button on the introduction fills in a fictional 18-hole course near Enschede (postcode 7522, typical areas per hole × 18, made-up use; `js/data/exampleCourse.js`) and opens its report in one click. The report marks it as an example; the flag survives a reload and disappears when a new postcode is chosen. Answers are copied, so editing them never changes the example.
 - Progress: one dot per numbered step (the introduction has none), so the dots always match "Step n of 5".
-- Numbers: one display rule per quantity in `js/ui/format.js` — volumes (m³), depths (mm), areas (m²) and percentages as whole numbers with thousands separators; ratios with two decimals; distances with one; parameter values as stored (so 1.25 no longer shows as 1.3). Explanations from the model use the same rules, and comparison bases are written out ("2025, your reported year", "1-in-10 dry year (P90)") instead of codes such as `y2025`.
+- Numbers: one display rule per quantity in `js/ui/format.js` – volumes (m³), depths (mm), areas (m²) and percentages as whole numbers with thousands separators; ratios with two decimals; distances with one; parameter values as stored (so 1.25 no longer shows as 1.3). Explanations from the model use the same rules, and comparison bases are written out ("2025, your reported year", "1-in-10 dry year (P90)") instead of codes such as `y2025`.
 - Report: use by surface is now a proper table (surface and area, use in m³ and mm, need with its range, use ÷ need, status in words). Total use and storage show their figures as aligned rows; the full calculation text sits under "How this was calculated". The left column of each check now says what the check does instead of repeating the result. Storage overflow is labelled as median and wet-year (90th percentile) values, no longer as a dry-year figure.
 - Surfaces with an area of zero are left out of the chart and the surface table; the model output now carries the areas (`totalUse.value.areasM2`, `surfaceUse` rows' `area`).
 - Data and assumptions is a collapsed section with a one-line summary, so the print and export buttons follow the checks directly. The printed report keeps its short data summary.
@@ -86,7 +88,7 @@ Why: these items change what greenkeepers see in the week-5 user tests and wheth
 - No model equation or parameter changed: modelled needs are identical to rc.1.
 - Evidence: `node --test` 77 passed, 1 skipped (new: `tests/exampleCourse.test.js`, number-format cases in `tests/pages.test.js`); headless Chrome at 1280 and 375 px with no console errors and no sideways scrolling; keyboard-only route; example report in 0.3 s.
 
-## 2026-11-26 — Phases 9 and 10, release 3.0.0-rc.1
+## 2026-11-26 – Phases 9 and 10, release 3.0.0-rc.1
 
 - Phase 9: `js/config.js` (release version and date, live data off, feedback address in `TEAM_EMAIL`); `js/data/live.js` live → cached → baked fallback with provenance; weather provenance line in the report; `proxy/worker.js` and `proxy/README.md` (KDP dataset `TODO(team)`, not deployed); `pipeline/01b_download_kdp.py` with its tests.
 - 10.1: global error handler; corrupt or unavailable saved state is cleared with a notice; plain-language message when the climate file cannot be downloaded; the station's climate download starts when a location is chosen, so the report works if the connection drops afterwards.
@@ -97,20 +99,20 @@ Why: these items change what greenkeepers see in the week-5 user tests and wheth
 - 2026-11-30: report volumes shown as whole m³ with thousands separators (headline, checks and explanations); station distance in the questionnaire rounded like elsewhere; feedback address set.
 - Evidence: `node --test` and the Python unit tests pass; headless Chrome run-through at 1280 px and 375 px with no console errors, keyboard-only route, offline check and 4× throttled timing.
 
-## 2026-11-26 — Phase 8, report and exports
+## 2026-11-26 – Phase 8, report and exports
 
 - Added a decision-first report headline, per-surface P50/P90/2018 SVG and table, a plain-language storage summary, and detailed data/assumption provenance. The report links to missing questionnaire inputs when total use is not assessed.
 - Added the review step before the report, including chapter-grouped answers and question-level editing that returns to review. Added BOM-prefixed `inputs.csv`, `results_by_year.csv`, and `parameters.csv` downloads and a board-summary print layout.
 - Suggestions now score configured flag weights, show up to three solutions per category with their matched flags, and label the no-flag state as general practice. Null weights are not scored; `lowSelfSufficiency` and `noTrack` are recorded as open WaterBank/NGF decisions. Source ranking is withheld while its criteria weights or scores remain placeholders; synthetic tests cover ranking and ±25% sensitivity.
 - `04_run_model.mjs` now removes stale numeric climate snapshots for rejected stations without deleting unrelated snapshots during a partial station run.
 
-## 2026-11-26 — Station eligibility fix
+## 2026-11-26 – Station eligibility fix
 
 - Added the team-assumption minimum of 20 complete seasons and maximum two-season recency gap, alongside the existing 95% per-season completeness rule. One shared JavaScript eligibility function is used by the Python postcode builder through its Node bridge, the station model pipeline, and browser address matching.
 - Pipeline summaries now explain station rejections as incomplete, too few seasons, or closed. Stations without a complete 2018 season retain `y2018: null`; the location page explicitly reports that 2018 is not available for that station.
 - Added synthetic eligibility and pipeline regression coverage. The confirmed rebuild contains 31 eligible stations, each with at least 25 complete seasons and a 2018 season; maximum postcode-to-station distance is 39.9 km. The user's rebuild reported 42 tests passing before Phase 8.
 
-## 2026-11-25 — Phase 7, location upgrade
+## 2026-11-25 – Phase 7, location upgrade
 
 - Expanded the KNMI pipeline to all returned stations with RH and EV24, applying the 95% threshold per April–October season before postcode matching or station modelling. The pipeline reports per-season completeness, kept/dropped stations, postcode distribution, and maximum station distance.
 - Added compact per-station climate snapshots with 0.1 mm values, date-ordered seasonal arrays, and nulls for missing observations. The browser loader expands compact data and retains legacy `days` compatibility.
@@ -120,7 +122,7 @@ Why: these items change what greenkeepers see in the week-5 user tests and wheth
 - No GIS or BOFEK lookup was added; non-test-course soil and groundwater are not inferred. This remains deferred and questionnaire soil is used instead.
 - Evidence: synthetic three-station postcode-selection coverage and JavaScript tests for distance warnings, address success/error/timeout, drought fallback, and equivalent compact/legacy climate model results. Python pipeline tests pass. The all-station download and real postcode rebuild remain for the team to run; `node --test` could not be run in this environment.
 
-## 2026-11-25 — Phase 6, questionnaire update
+## 2026-11-25 – Phase 6, questionnaire update
 
 - Replaced the old questionnaire with 24 skippable course, water, storage, irrigation/system and notes questions; added year-aware inputs, choice and yes/no/don't-know controls, gated storage details, and an explicit area-estimate option. Previous saved answer shapes continue to load safely.
 - Added the data-driven Staringreeks questionnaire soil map, consumption-year comparison with P90 fallback, fairway practice handling, storage self-sufficiency and new system/source flags. Storage seasons start full; seepage remains an optimistic zero-valued placeholder. No model equation or suggestion weight changed.
@@ -128,7 +130,7 @@ Why: these items change what greenkeepers see in the week-5 user tests and wheth
 - Added a note on golfer traffic, topography, wind and wetting agents as factors users name but the model does not yet represent.
 - Evidence: `tests/checks.test.js`, `tests/questions.test.js`; run `node --test` and complete the questionnaire in Live Server.
 
-## 2026-11-25 — Phase 5, model-based checks
+## 2026-11-25 – Phase 5, model-based checks
 
 - Replaced prototype report thresholds with modelled P90 course demand, P50 context, sensitivity ranges, soil envelopes, and explicit not-assessed reasons. Added the cached climate loader, runtime use bands, station context, system/source/storage checks, and synthetic check tests.
 - Removed the sprayers-per-hectare check: sprinkler count says nothing about efficiency without coverage and area (usability test, de Hoge Kleij, 3 Nov 2026). Removed the spraying-days check because the count alone does not measure demand or irrigation efficiency. Removed old per-surface reference thresholds and the use buffer because surface need is now calculated by the model. Removed source ranking; entered water-source shares are reported factually because they have no universal best-to-worst order.
@@ -136,26 +138,26 @@ Why: these items change what greenkeepers see in the week-5 user tests and wheth
 - The retired `spph` scoring signal is no longer supplied for solutions u5, u6, u9 and u12. The retired `spray` signal is no longer supplied for u3, u4, u5, u7, u8, u10, u11 and u12. The weights remain unchanged; scoring ignores only these two obsolete inputs.
 - Evidence: `tests/checks.test.js`; `node --test` and the Live Server flow should be run after this change.
 
-## 2026-11-25 — Validation tools (between Phase 4 and 5)
+## 2026-11-25 – Validation tools (between Phase 4 and 5)
 
 - Added support for complete current-season KNMI downloads through 31 October, season-aware completeness reporting, and normalized station sense checks without modifying model results or parameter values.
 - Added a private course-use comparison command using the existing model and sensitivity functions, synthetic fixtures, tests, and a validation log.
 - Evidence: Phase 4 real-data run commit `e61dfc2`; course-specific values must be entered locally by the team and are not committed.
 
-## 2026-11-25 — Phase 4, lean scope
+## 2026-11-25 – Phase 4, lean scope
 
 - Added offline KNMI download/parsing, Staringreeks top-block soil building, nearest-station postcode assignment, and JavaScript-model station precomputation pipeline scripts.
 - Reduced Phase 4 from the original brief: removed GIS/BOFEK lookup, the Python model twin, and the broad all-station requirement. GIS/BOFEK lookup remains out of scope after Phase 7; manually checked test-course records and the questionnaire soil answer are used instead.
 - Added a synthetic KNMI fixture and pipeline tests. Real KNMI station data for 1991–2025 was subsequently generated and committed in `e61dfc2`.
 
-## 2026-11-25 — Entered sourced physical parameters (v0.1.0)
+## 2026-11-25 – Entered sourced physical parameters (v0.1.0)
 
 - Replaced the physical parameter placeholders with the sourced, assumption and placeholder values from the literature-entering task.
 - Preserved `season`, `soilWaterReference`, `capillaryRiseMmPerDay`, `shallowGroundwaterClasses`, `useBands`, and `legacyReferences`.
 - Added `seepageMmPerDay` and updated the storage model to read it as a parameter object.
 - Documented the entered sources and parameter assumptions.
 
-## 2026-11-23 — Phase 1 foundations
+## 2026-11-23 – Phase 1 foundations
 
 - Built the single-document app shell from the prototype, removed its doubled HTML/body wrapper, and renamed the wordmark and page title to Free Drop while preserving the original flow and wording.
 - Moved the prototype styles into `css/base.css`, `css/components.css`, and `css/print.css` without intentional visual changes.
@@ -163,7 +165,7 @@ Why: these items change what greenkeepers see in the week-5 user tests and wheth
 - Restored postcode selection and questionnaire answers after refresh so an in-progress session remains usable.
 - Evidence: Phase 1 of `COPILOT-BRIEF.md`; automated checks cover module syntax, document structure, and state round-tripping.
 
-## 2026-11-23 — Phase 2 data files and loader
+## 2026-11-23 – Phase 2 data files and loader
 
 - Moved the prototype's postcode centroids, water-board regions/boundaries/drought labels, coastline shapes, questions, solutions, source order, legacy report thresholds, and suggestion configuration into structured JSON; preserved the old UI behavior through data-backed lookups.
 - Added placeholder physical parameters, empty soil/station datasets, placeholder MCDA source scores, a source registry, and a loader that fetches all datasets, validates their shapes/source keys, and exposes every placeholder parameter.
@@ -171,7 +173,7 @@ Why: these items change what greenkeepers see in the week-5 user tests and wheth
 - Documented the current data provenance gaps and assumptions. No physical values or source citations were invented.
 - Evidence: all 11 JSON files parse and the browser loader validates 11 datasets (4,073 postcodes, 21 water boards, 16 questions, 23 solutions, 39 placeholders); the app reaches the report and suggestions, shows the provisional-assumptions banner, and restores the postcode after refresh. The literal-only numeric audit is not clean: legacy map/rendering and UI calculations still contain numeric literals. Node checks could not run because Node.js is unavailable in this environment.
 
-## 2026-11-23 — Phase 3 soil-water model and tests
+## 2026-11-23 – Phase 3 soil-water model and tests
 
 - Added pure ES-module unit conversions, rounding and percentile helpers; an FAO-56 daily surface balance; annual course demand and area-weighted summaries; one-at-a-time sensitivity ranges; April–September drought-frequency calculation; and daily storage/self-sufficiency functions.
 - Recorded the selected 1 April–31 October simulation window, zero initial depletion, April–October irrigation months, pF 2.0 field capacity, pF 4.2 wilting point, constant seasonal Kc and linear-interpolation percentiles in `parameters.json`.
@@ -179,7 +181,7 @@ Why: these items change what greenkeepers see in the week-5 user tests and wheth
 - Added hand-worked 10-day cases, per-day mass-balance and depletion-limit checks, irrigation-month and wetter-climate checks, course/sensitivity/storage/drought tests, plus a CSV/JSON Excel-reference loader. The reference comparison has a clear skip while `tests/cases/` has no CSV files.
 - Evidence: all 12 non-reference test cases passed in a browser-executed harness; the synthetic Excel CSV and sidecar path also passed, and the empty-case skip path was verified. JSON conventions and the browser data loader passed. `node --test tests/` could not run because Node.js is not installed in this environment.
 
-## 2026-11-25 — Fix: parameter sources as registry keys
+## 2026-11-25 – Fix: parameter sources as registry keys
 
 - The v0.1.0 parameter entry put full citations in `source`, but `loadData.js` requires `source` to be a key in `data/meta.json`, so the app failed to load. Each `source` is now a registry key (e.g. `aamlid2016`); the full citation and the table/page are kept at the start of `note` ("Source detail: …"). Added 13 entries to the `meta.json` source registry and the Staringreeks URL.
 - `seepageMmPerDay` note now starts with the required `TODO(team): source needed` text.
