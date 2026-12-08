@@ -106,6 +106,9 @@ export async function collectKeys() {
       for (const match of words.matchAll(/:\s*(['"])(.*?)\1/g)) add(match[2], `${file} (answer word)`);
       for (const match of source.matchAll(/label: '([^']+)', flag:/g)) add(match[1], `${file} (surface)`);
     }
+    if (file.endsWith(join('model', 'screening.js'))) {
+      for (const match of source.matchAll(/const NOTE_\w+ = '([^']+)'/g)) add(match[1], file);
+    }
     if (file.endsWith(join('model', 'sources.js')) || file.endsWith(join('model', 'suggestions.js'))) {
       for (const match of source.matchAll(/(?:MESSAGE|LABEL) = '([^']+)'/g)) add(match[1], file);
       for (const match of source.matchAll(/unavailable\([^,]+,[^,]+, '([^']+)'\)/g)) add(match[1], file);
@@ -131,7 +134,10 @@ export async function collectKeys() {
   Object.values(weights.suggestionFlagLabels).forEach(label => add(label, 'weights.json#suggestionFlagLabels'));
   Object.values(weights.mcda.criteria).forEach(criterion => add(criterion.label, 'weights.json#mcda.criteria'));
   Object.values(weights.suggestionChapters).forEach(chapter => add(chapter.sub, 'weights.json#suggestionChapters'));
-  Object.values((await json('data/sources.json')).sources).forEach(source => add(source.label, 'sources.json'));
+  Object.values((await json('data/sources.json')).sources).forEach(source => {
+    add(source.label, 'sources.json');
+    Object.entries(source.screening ?? {}).forEach(([field, text]) => add(text, `sources.json#screening.${field}`));
+  });
   return keys;
 }
 

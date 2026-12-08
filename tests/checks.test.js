@@ -479,6 +479,14 @@ test('compact and legacy climate files expand to identical runCourse results', a
   }
 });
 
+test('an irrigation system at its typical 20-year life, or in poor condition, raises the age flag', () => {
+  const flags = answers => getCheck(checksFor({ areas: areaAnswers, ...answers }), 'system').flags;
+  assert.ok(!flags({ age: 19, condition: 'good' }).includes('age'));
+  assert.ok(flags({ age: 20, condition: 'good' }).includes('age'));
+  assert.ok(flags({ age: 5, condition: 'poor' }).includes('age'));
+  assert.ok(!flags({}).includes('age'));
+});
+
 function checksFor(answers) {
   return runChecks(answers, baseLocation, data, climate);
 }

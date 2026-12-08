@@ -35,7 +35,14 @@ export function localizeData(data, lang) {
   const flagLabels = Object.fromEntries(Object.entries(data.weights.suggestionFlagLabels ?? {})
     .map(([flag, label]) => [flag, tr(label)]));
   const sources = Object.fromEntries(Object.entries(data.sources.sources ?? {})
-    .map(([id, source]) => [id, { ...source, label: tr(source.label) }]));
+    .map(([id, source]) => [id, {
+      ...source,
+      label: tr(source.label),
+      ...(source.screening ? {
+        screening: Object.fromEntries(Object.entries(source.screening)
+          .map(([field, text]) => [field, typeof text === 'string' ? tr(text) : text]))
+      } : {})
+    }]));
   return {
     ...data,
     lang,

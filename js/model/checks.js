@@ -764,7 +764,7 @@ function answerWord(code) {
   return Object.hasOwn(ANSWER_WORDS, code) ? say(ANSWER_WORDS[code]) : String(code);
 }
 
-function systemCheck(answers) {
+function systemCheck(answers, parameters) {
   const moisture = answer(answers.moisture);
   const centralControl = answer(answers.centralControl);
   const daytime = answer(answers.dayspray);
@@ -776,6 +776,10 @@ function systemCheck(answers) {
   if (daytime === 'yes') flags.push('day');
   if (tracking === 'none') flags.push('noTrack');
   if (altReady === 'no') flags.push('altNo');
+  const replacementAge = parameters?.systemReplacementAgeYears?.value;
+  if ((age !== null && Number.isFinite(replacementAge) && age >= replacementAge) || answer(answers.condition) === 'poor') {
+    flags.push('age');
+  }
   return check('system', 'Irrigation system context', 'info', {
     value: {
       ageYears: age,
@@ -876,7 +880,7 @@ function runChecksInLanguage(answers, location, data, climate) {
     droughtCheck(location, data, climate),
     sourcesCheck(safeAnswers),
     storageCheck(safeAnswers, context, data),
-    systemCheck(safeAnswers),
+    systemCheck(safeAnswers, data.parameters),
     allowedCheck(safeAnswers)
   ];
   return applyStationDistanceWarning(checks, location, data.parameters);

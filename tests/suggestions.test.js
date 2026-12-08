@@ -80,3 +80,25 @@ test('source ranking stays hidden for placeholders but ranks synthetic values wi
   assert.equal(result.sensitivity.topSourceMayChange, true);
   assert.ok(result.sensitivity.possibleTopSources.includes('b'));
 });
+
+test('the three best matches are shown from the lowest to the highest cost class', () => {
+  const solutions = [
+    { id: 'a', stream: 'use', title: 'Expensive, best match', costClass: 4 },
+    { id: 'b', stream: 'use', title: 'Cheap, weaker match', costClass: 1 },
+    { id: 'c', stream: 'use', title: 'Medium', costClass: 2 },
+    { id: 'd', stream: 'use', title: 'Cheapest but too weak to make the top three', costClass: 1 }
+  ];
+  const config = {
+    a: { issue: { weight: 3, rationale: 'r' } },
+    b: { issue: { weight: 2, rationale: 'r' } },
+    c: { issue: { weight: 2, rationale: 'r' } },
+    d: { issue: { weight: 1, rationale: 'r' } }
+  };
+  const plan = buildSuggestionPlan(new Set(['issue']), solutions, config, {});
+  assert.deepEqual(plan.categories.use.map(item => item.solution.id), ['b', 'c', 'a']);
+});
+
+test('every solution in the database has a cost class from 1 to 4', async () => {
+  const solutions = JSON.parse(await readFile(join(ROOT, '../data/solutions.json'), 'utf8')).solutions;
+  for (const solution of solutions) assert.ok([1, 2, 3, 4].includes(solution.costClass), solution.id);
+});

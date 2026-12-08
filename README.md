@@ -2,7 +2,7 @@
 
 **Every drop should have a job.** Free Drop is a free web tool for Dutch golf courses. A greenkeeper or course manager enters a postcode and a few facts about the course and gets a short situation report: how much irrigation water the course needs in a normal year (P50), a 1-in-10 dry year (P90) and a year like 2018; how actual use compares; how far an existing pond goes; and which measures from the NGF guide *Duurzaam waterbeheer, een handreiking* fit the course.
 
-It was built in the University of Twente minor *From Prototype to Society* (Module 10, 2026) for De WaterBank and the Nederlandse Golf Federatie. Version **3.0.0-rc.1** is a test release: results are for testing and discussion, not for decisions.
+It was built in the University of Twente minor *From Prototype to Society* (Module 10, 2026) for De WaterBank and the Nederlandse Golf Federatie. Version **3.0.0-rc.5** is a test release: results are for testing and discussion, not for decisions.
 
 ## How it works
 

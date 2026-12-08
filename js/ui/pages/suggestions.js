@@ -1,6 +1,7 @@
 import { runChecks } from '../../model/checks.js';
 import { buildSuggestionPlan } from '../../model/suggestions.js';
 import { rankSources } from '../../model/sources.js';
+import { screenSources } from '../../model/screening.js';
 import { $, escapeHtml, formatDistance, formatValue } from './shared.js';
 import { language, t } from '../i18n.js';
 
@@ -72,8 +73,16 @@ async function renderSuggestions(st){
   const sourceAssessmentMarkup=sourceAssessment.available
     ? `<p class="say">${sourceAssessment.sensitivity.topSourceMayChange?t('Ranking uses agreed values. Under ±25% changes to one criterion weight at a time, the top source can change.'):t('Ranking uses agreed values. Under ±25% changes to one criterion weight at a time, the top source remains stable.')}</p><ol class="source-ranking">${sourceAssessment.ranking.map(item=>`<li><strong>${escapeHtml(item.label)}</strong><span>${formatValue(item.score)}</span></li>`).join('')}</ol>`
     : `<p class="say">${escapeHtml(t(sourceAssessment.reason))}</p>`;
-  const sourceCriteria=`<ul>${sourceAssessment.criteria.map(criterion=>`<li>${escapeHtml(criterion.label)}</li>`).join('')}</ul>`;
-  const sourceList=`<ul>${sourceAssessment.sources.map(source=>`<li>${escapeHtml(source.label)}</li>`).join('')}</ul>`;
+  const screen=screenSources(data.sources,answers,checks,(text,values)=>t(text,values));
+  const STEP={ inUse:t('In use'), explore:t('Worth exploring'), needsWork:t('Needs work first'), notAdvised:t('Not advised') };
+  const FIELDS=[['availability',t('Availability in dry months')],['permit',t('Permit')],['quality',t('Water quality')],['infrastructure',t('Infrastructure')],['cost',t('Cost')]];
+  const volumeLine=screen.volume.needP90M3===null
+    ? t('Complete the questionnaire to see how much water the course needs in a 1-in-10 dry year.')
+    : screen.volume.storageShortfallP90M3===null
+      ? t('In a 1-in-10 dry year the course needs about {need} m³. Any alternative source is measured against that volume.',{need:formatValue(Math.round(screen.volume.needP90M3/100)*100)})
+      : t('In a 1-in-10 dry year the course needs about {need} m³, of which about {gap} m³ must come from outside your storage. That is the volume an alternative source would have to supply.',{need:formatValue(Math.round(screen.volume.needP90M3/100)*100),gap:formatValue(Math.round(screen.volume.storageShortfallP90M3/100)*100)});
+  const screenRow=row=>`<details class="dbi screen-row"><summary><span class="stag step-${row.step}">${escapeHtml(STEP[row.step])}</span><b>${escapeHtml(row.label)}</b></summary><div class="dbody"><dl class="sd">${row.screening?FIELDS.map(([key,label])=>`<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(row.screening[key]??'')}</dd></div>`).join(''):''}</dl>${row.screening?.note?`<p class="say">${escapeHtml(row.screening.note)}</p>`:''}${row.notes.length?`<ul class="screen-notes">${row.notes.map(note=>`<li>${escapeHtml(note)}</li>`).join('')}</ul>`:''}</div></details>`;
+  const screeningMarkup=`<p class="say">${escapeHtml(volumeLine)}</p><p class="fine">${t('A first screening, not a ranking: for each source, what to check before you talk to your water board or WaterBank. Your water board decides on permits.')}</p><div class="screen-list">${screen.rows.map(screenRow).join('')}</div>`;
   const intro=plan.fallback
     ? `${escapeHtml(t(plan.fallbackLabel))}${unassessed?` ${escapeHtml(unassessed===1?t('1 check was not assessed, so these do not rule out other issues'):t('{n} checks were not assessed, so these do not rule out other issues',{n:unassessed}))}`:''}.`
     : t(nFlag === 1 ? 'Your checks and questionnaire answers raise <strong>1 relevant signal</strong>.' : 'Your checks and questionnaire answers raise <strong>{n} relevant signals</strong>.', { n: nFlag });
@@ -88,11 +97,11 @@ async function renderSuggestions(st){
    <p class="sintro">${intro} ${t('Suggestions also point back to the NGF guide')} <a class="lnk" style="color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px" href="${NGF}" target="_blank" rel="noopener"><em>Duurzaam waterbeheer, een handreiking</em></a>.</p>
    <div class="sh"><h3>${t('Where to read in the NGF guide')}</h3><p>${t('Four parts of the guide, with the ones that match your flags first.')}</p></div>`
    +chap.map(chapter=>{const meta=CH[chapter.n]; return `<div class="ch5 ${chapter.hit.length?'on':''}"><span class="cn">${chapter.n}</span><div><h4>${escapeHtml(chapterTitle(chapter.n))}</h4>${language()==='nl'?'':`<p class="nl">${escapeHtml(meta.nl)}</p>`}<p class="fine">${escapeHtml(t(meta.sub))}</p></div><div>${chapter.hit.length?`<span class="tag start"><span aria-hidden="true">→ </span>${t('Start here')}</span><p>${escapeHtml(t('Relevant because of: {flags}.',{flags:chapter.hit.map(key=>FLAGTXT[key]??key).join(', ')}))}</p>`:`<span class="tag">${t('Nothing flagged here')}</span><p class="fine">${t('Still worth reading for context.')}</p>`}<a class="lnk" href="${NGF}/${chapter.n}" target="_blank" rel="noopener">${t('Read chapter {n} of the guide',{n:chapter.n})}</a></div></div>`}).join('')
-   +`<div class="sh"><h3>${t('Suggested solutions')}</h3><p>${t('Up to the top three per category, ranked by configured weights for active flags.')}</p></div>`
+   +`<div class="sh"><h3>${t('Suggested solutions')}</h3><p>${t('Up to three per category: the best matches for your flags, shown from the lowest to the highest cost.')}</p></div>`
    +group(t('Reduce water usage'),'use',recommendationNote)
    +group(t('Change water source'),'source',recommendationNote)
    +openWeights
-   +`<section class="source-assessment"><div class="sh"><h3>${t('Water-source ranking')}</h3><p>${t('Multi-criteria assessment (MCDA)')}</p></div>${sourceAssessmentMarkup}<div class="source-reference-lists"><div><h4>${t('Criteria')}</h4>${sourceCriteria}</div><div><h4>${t('Water sources')}</h4>${sourceList}</div></div></section>`
+   +`<section class="source-assessment"><div class="sh"><h3>${t('Alternative water sources')}</h3><p>${t('Screening per source')}</p></div>${screeningMarkup}<h4>${t('Water-source ranking')}</h4>${sourceAssessmentMarkup}</section>`
    +`<div class="sh"><h3>${t('Solution database')}</h3><p>${t('The full list, in two categories. Open any one for benefits, challenges, costs and examples.')}</p></div>
      <button class="btn ghost" id="dbToggle" aria-expanded="false" aria-controls="dbWrap" style="margin-top:22px">${t('Show the full solution database')}</button>
      <div id="dbWrap" hidden><div class="tabs" role="group" aria-label="${t('Filter solutions')}"><button class="on" data-f="all">${t('All {n}',{n:SOL.length})}</button><button data-f="use">${t('Reduce water usage')}</button><button data-f="source">${t('Change water source')}</button></div>

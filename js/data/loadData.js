@@ -193,7 +193,8 @@ function validateData(data) {
       typeof solution.id !== 'string' ||
       !['use', 'source'].includes(solution.stream) ||
       typeof solution.title !== 'string' ||
-      !['complete', 'incomplete'].includes(solution.status)
+      !['complete', 'incomplete'].includes(solution.status) ||
+      !(solution.costClass === undefined || [1, 2, 3, 4].includes(solution.costClass))
     ) {
       throw new TypeError(`Invalid solution object at data/solutions.json solutions[${index}].`);
     }

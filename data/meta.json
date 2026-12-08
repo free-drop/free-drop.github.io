@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "version": "3.0.0-rc.4",
-    "built": "2026-11-30",
+    "version": "3.0.0-rc.5",
+    "built": "2026-12-08",
     "sources": [],
     "notes": "Test release for challenge-provider testing. Prototype map and postcode datasets are carried forward pending source verification (see docs/data-sources.md).",
     "releaseNote": [
@@ -13,11 +13,12 @@
       "Release hardening (v3.0.0-rc.1): error handling and corrupt-state recovery, accessibility and 375 px layout, 10-25x faster report, page modules, test banner, privacy note, feedback link, live-data scaffold (off).",
       "rc.2 (2026-11-30): example course button, consistent number formats, per-surface table, collapsible data and assumptions, progress dots match step count, old prototype removed from the site.",
       "rc.3 (2026-11-30): Dutch by default with an NL/EN switch, pond leakage from a level-drop reading, consumption years follow the station data, plain-language range note, BRO soil-map link, suggestions page prints.",
-      "rc.4 (2026-11-30): styling pass in the existing formal look: headline bar, status colours and icons, summary counts first, collapsible checks on phones, questionnaire section list and ticks, drought strip, plain source labels, short phone banner, dark mode checked."
+      "rc.4 (2026-11-30): styling pass in the existing formal look: headline bar, status colours and icons, summary counts first, collapsible checks on phones, questionnaire section list and ticks, drought strip, plain source labels, short phone banner, dark mode checked.",
+      "rc.5 (2026-12-08): tutor feedback: a screening of the seven alternative water sources (availability in dry months, permit, quality, infrastructure, cost) with the dry-year volume to find; suggestions shown cheapest first; irrigation audit and nozzle adjustment added; system age and condition raise a flag; solution database gaps filled and artificial playing surfaces removed after an ecological check."
     ]
   },
-  "version": "3.0.0-rc.4",
-  "built": "2026-11-30",
+  "version": "3.0.0-rc.5",
+  "built": "2026-12-08",
   "sources": {
     "knmi": {
       "title": "Daily KNMI station observations",
@@ -138,6 +139,13 @@
       "year": 2020,
       "url": "https://greenkeeper.eu/upload/artikelen/gk320maakdeborstmaarnat.pdf",
       "accessed": "2026-11-25"
+    },
+    "randa2026irrigation": {
+      "title": "Irrigation system: Audit. Sustainable golf, water solutions",
+      "author": "The R&A",
+      "year": 2026,
+      "url": "https://www.randa.org/sustainable-golf/water/solutions/33",
+      "accessed": "2026-12-02"
     }
   }
 }

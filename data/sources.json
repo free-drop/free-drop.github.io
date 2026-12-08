@@ -3,7 +3,7 @@
     "version": "0.0.0",
     "built": null,
     "sources": [],
-    "notes": "All source-assessment scores are placeholders pending agreement with WaterBank and the NGF."
+    "notes": "Source-assessment scores are placeholders pending agreement with WaterBank and the NGF. The screening texts are general guidance from the team's sources (report Appendix L); they are not scores and do not rank the sources."
   },
   "sources": {
     "groundwater": {
@@ -34,6 +34,13 @@
           "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
           "status": "placeholder"
         }
+      },
+      "screening": {
+        "availability": "Available all season, but the water board can restrict or ban abstraction in dry periods.",
+        "permit": "Needs a permit or notification from the water board (the province for large volumes). A company water plan is the basis for agreements on flexibility during bans.",
+        "quality": "Usually suitable; iron may need to settle in a pond or be filtered out first.",
+        "infrastructure": "A well and pump, which most courses already have.",
+        "cost": "Low per m³: mainly pumping energy and any provincial levy."
       }
     },
     "surfaceWater": {
@@ -64,6 +71,13 @@
           "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
           "status": "placeholder"
         }
+      },
+      "screening": {
+        "availability": "Least available exactly when it is needed: water boards ban surface-water extraction first in dry periods.",
+        "permit": "Needs a permit or notification from the water board, and is subject to its extraction bans.",
+        "quality": "Varies with the season; algae, nutrients and salt in summer can require filtering.",
+        "infrastructure": "An intake and pump at a ditch, stream or canal.",
+        "cost": "Low to medium."
       }
     },
     "drinkingWater": {
@@ -94,6 +108,15 @@
           "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
           "status": "placeholder"
         }
+      },
+      "screening": {
+        "availability": "Always available.",
+        "permit": "No permit; a contract with the drinking-water company.",
+        "quality": "Suitable without treatment.",
+        "infrastructure": "A mains connection; large volumes may need a heavier connection.",
+        "cost": "High per m³ (about €1.80 including tap-water tax for Vitens customers in 2026).",
+        "note": "Not a sustainable alternative: national policy asks large users to use less drinking water.",
+        "sustainable": false
       }
     },
     "treatedEffluent": {
@@ -124,6 +147,13 @@
           "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
           "status": "placeholder"
         }
+      },
+      "screening": {
+        "availability": "Produced all year, including in dry summers.",
+        "permit": "Needs an agreement with the water board that runs the treatment plant, and an assessment of the use.",
+        "quality": "Contains nutrients, salts and possibly pathogens; usually needs extra treatment before irrigation.",
+        "infrastructure": "A pipeline from the treatment plant, often with a treatment step and storage.",
+        "cost": "High investment, low running costs."
       }
     },
     "industrialResidualWater": {
@@ -154,6 +184,13 @@
           "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
           "status": "placeholder"
         }
+      },
+      "screening": {
+        "availability": "Depends on the supplier's process; often steady through the year.",
+        "permit": "Decided case by case with the water board; WaterBank can broker the agreement.",
+        "quality": "Varies by industry and must be tested (temperature, salts, contaminants).",
+        "infrastructure": "A pipeline or transport, and usually storage on the course.",
+        "cost": "Depends on distance and treatment; WaterBank matches supply and demand."
       }
     },
     "rainwaterRunoff": {
@@ -184,6 +221,13 @@
           "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
           "status": "placeholder"
         }
+      },
+      "screening": {
+        "availability": "Collected in wet months; useful in summer only if it is stored.",
+        "permit": "Usually a light route for your own roofs and paved areas; check with the water board.",
+        "quality": "Good from roofs; runoff from car parks may need a filter.",
+        "infrastructure": "Gutters, collection pipes, a filter and a tank or pond.",
+        "cost": "Low to medium."
       }
     },
     "storedWater": {
@@ -214,6 +258,13 @@
           "basis": "TODO(team): score with WaterBank and the NGF; no verified evidence entered.",
           "status": "placeholder"
         }
+      },
+      "screening": {
+        "availability": "Fills in wet months and empties in summer; Free Drop's storage check shows how far it goes in a dry year.",
+        "permit": "Digging or enlarging a pond can need a permit from the municipality and the water board.",
+        "quality": "Usually good, and iron settles in a pond.",
+        "infrastructure": "A pond or basin with a pump; leakage reduces what it delivers.",
+        "cost": "Medium, mainly earthworks."
       }
     }
   }

@@ -448,6 +448,15 @@
     "status": "assumption",
     "note": "Team design choice"
   },
+  "systemReplacementAgeYears": {
+    "value": 20,
+    "unit": "years",
+    "low": 20,
+    "high": 25,
+    "source": "randa2026irrigation",
+    "status": "sourced",
+    "note": "An irrigation system typically lasts 20 to 25 years (R&A). From this age, or when the course rates the system's condition as poor, the report raises the 'age' flag so that renewal and leak detection are suggested. The model itself does not change: distribution uniformity stays surfaces.*.DU."
+  },
   "typicalAreasPerHoleM2": {
     "greens": {
       "value": 742,

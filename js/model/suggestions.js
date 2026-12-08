@@ -1,7 +1,11 @@
+/** Cost class 1 (low) to 4 (very high); unknown sorts last. */
+const costClass = solution => (Number.isInteger(solution.costClass) ? solution.costClass : 99);
+
 const FALLBACK_LABEL = 'No specific issues were found; these are general good practices';
 
 /**
  * Rank only solutions with agreed numeric weights; null entries remain visible as open decisions.
+ * The top three per stream are chosen by score and then shown from the lowest to the highest cost class.
  * @param {Set<string>|string[]} activeFlags Model and questionnaire flags
  * @param {object[]} solutions Solution records grouped by stream
  * @param {object} config data/weights.json#suggestions
@@ -30,6 +34,9 @@ export function buildSuggestionPlan(activeFlags, solutions, config, labels = {})
       .filter(item => item.score > 0)
       .sort((left, right) => right.score - left.score || left.index - right.index)
       .slice(0, 3)
+      // The three best matches are shown cheapest first, so a course sees what it can do now.
+      .sort((left, right) => costClass(left.solution) - costClass(right.solution)
+        || right.score - left.score || left.index - right.index)
       .map(({ index, ...item }) => item);
     return [stream, ranked];
   }));

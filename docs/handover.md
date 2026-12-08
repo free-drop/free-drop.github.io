@@ -48,13 +48,15 @@ The irrigation season modelled is 1 April – 31 October, so a season is complet
 | Station eligibility (`stationMinSeasons`, `stationMaxGapSeasons`) and distance warning | Maintainer | `data/parameters.json` |
 | Wording, new questions | Maintainer, tested with at least one greenkeeper | `data/questions.json` |
 
-## 3. Open team decisions at release 3.0.0-rc.1
+## 3. Open team decisions at release 3.0.0-rc.5
 
 These are visible in the report as placeholders or assumptions until they are settled.
 
 - `useBands.onTargetMax` (1.00) and `useBands.aboveMax` (1.25): the team's proposal, to confirm with WaterBank and NGF.
 - Suggestion weights with `weight: null`: `lowSelfSufficiency` and `noTrack` (see the candidate solutions in `docs/assumptions.md`, Phase 8).
-- MCDA criteria weights and all source scores (placeholders; no ranking is shown).
+- MCDA criteria weights and all source scores (placeholders; no ranking is shown). From rc.5 the suggestions page shows a screening per source instead (`data/sources.json` → `screening`), which needs no weights; its texts are general guidance and should be checked by WaterBank.
+- Suggestion weights for the new solution `u13` (irrigation audit and nozzle adjustment) and for the `age` flag are team proposals.
+- `systemReplacementAgeYears` (20): sourced from The R&A (20–25 years); raises the `age` flag but does not change the model.
 - `fairwaySurvival.MAD` and `fairwaySurvival.refillTarget`: survival irrigation currently uses full care as an upper bound.
 - `DUbyCondition.new / average / old`: distribution uniformity by system condition; the model uses each surface's `DU`.
 - `seepageMmPerDay`: pond seepage is zero unless the course gives a level-drop reading (asked when leakage is reported, from 3.0.0-rc.3). A generic value for courses without a reading is still open.

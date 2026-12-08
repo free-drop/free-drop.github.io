@@ -84,38 +84,8 @@
         "rationale": "TODO(team): confirm legacy prototype score and rationale"
       }
     },
-    "u3": {
-      "usage": {
-        "weight": 1,
-        "rationale": "TODO(team): confirm legacy prototype score and rationale"
-      },
-      "spray": {
-        "weight": 1,
-        "rationale": "TODO(team): confirm legacy prototype score and rationale"
-      },
-      "distF": {
-        "weight": 1,
-        "rationale": "TODO(team): confirm legacy prototype score and rationale"
-      },
-      "distG": {
-        "weight": 1,
-        "rationale": "TODO(team): confirm legacy prototype score and rationale"
-      },
-      "distT": {
-        "weight": 1,
-        "rationale": "TODO(team): confirm legacy prototype score and rationale"
-      },
-      "over": {
-        "weight": 1,
-        "rationale": "TODO(team): confirm legacy prototype score and rationale"
-      }
-    },
     "u4": {
       "usage": {
-        "weight": 3,
-        "rationale": "TODO(team): confirm legacy prototype score and rationale"
-      },
-      "spray": {
         "weight": 3,
         "rationale": "TODO(team): confirm legacy prototype score and rationale"
       },
@@ -153,15 +123,7 @@
         "weight": 2,
         "rationale": "TODO(team): confirm legacy prototype score and rationale"
       },
-      "spph": {
-        "weight": 2,
-        "rationale": "TODO(team): confirm legacy prototype score and rationale"
-      },
       "usage": {
-        "weight": 1,
-        "rationale": "TODO(team): confirm legacy prototype score and rationale"
-      },
-      "spray": {
         "weight": 1,
         "rationale": "TODO(team): confirm legacy prototype score and rationale"
       },
@@ -176,10 +138,6 @@
         "rationale": "TODO(team): confirm legacy prototype score and rationale"
       },
       "usage": {
-        "weight": 1,
-        "rationale": "TODO(team): confirm legacy prototype score and rationale"
-      },
-      "spph": {
         "weight": 1,
         "rationale": "TODO(team): confirm legacy prototype score and rationale"
       },
@@ -305,10 +263,6 @@
         "weight": 2,
         "rationale": "TODO(team): confirm legacy prototype score and rationale"
       },
-      "spray": {
-        "weight": 2,
-        "rationale": "TODO(team): confirm legacy prototype score and rationale"
-      },
       "distF": {
         "weight": 2,
         "rationale": "TODO(team): confirm legacy prototype score and rationale"
@@ -351,10 +305,6 @@
         "weight": 2,
         "rationale": "TODO(team): confirm legacy prototype score and rationale"
       },
-      "spray": {
-        "weight": 1,
-        "rationale": "TODO(team): confirm legacy prototype score and rationale"
-      },
       "over": {
         "weight": 2,
         "rationale": "TODO(team): confirm legacy prototype score and rationale"
@@ -371,10 +321,6 @@
       },
       "distO": {
         "weight": 3,
-        "rationale": "TODO(team): confirm legacy prototype score and rationale"
-      },
-      "spph": {
-        "weight": 1,
         "rationale": "TODO(team): confirm legacy prototype score and rationale"
       },
       "over": {
@@ -448,18 +394,10 @@
       "usage": {
         "weight": 1,
         "rationale": "TODO(team): confirm legacy prototype score and rationale"
-      },
-      "spray": {
-        "weight": 1,
-        "rationale": "TODO(team): confirm legacy prototype score and rationale"
       }
     },
     "u11": {
       "usage": {
-        "weight": 2,
-        "rationale": "TODO(team): confirm legacy prototype score and rationale"
-      },
-      "spray": {
         "weight": 2,
         "rationale": "TODO(team): confirm legacy prototype score and rationale"
       },
@@ -485,20 +423,12 @@
         "weight": 3,
         "rationale": "TODO(team): confirm legacy prototype score and rationale"
       },
-      "spph": {
-        "weight": 1,
-        "rationale": "TODO(team): confirm legacy prototype score and rationale"
-      },
       "age": {
         "weight": 3,
         "rationale": "TODO(team): confirm legacy prototype score and rationale"
       },
       "over": {
         "weight": 2,
-        "rationale": "TODO(team): confirm legacy prototype score and rationale"
-      },
-      "spray": {
-        "weight": 1,
         "rationale": "TODO(team): confirm legacy prototype score and rationale"
       },
       "noTrack": {
@@ -578,6 +508,28 @@
       "lowSelfSufficiency": {
         "weight": null,
         "rationale": "TODO(team): weight to be set with WaterBank and the NGF"
+      }
+    },
+    "u13": {
+      "usage": {
+        "weight": 3,
+        "rationale": "Team proposal: distribution uniformity is the parameter a course can change with the largest effect on need (sensitivity analysis); to be confirmed with WaterBank and the NGF"
+      },
+      "distG": {
+        "weight": 2,
+        "rationale": "Team proposal: uneven coverage on greens leads to overwatering the whole green; to be confirmed"
+      },
+      "distT": {
+        "weight": 2,
+        "rationale": "Team proposal, as greens; to be confirmed"
+      },
+      "distF": {
+        "weight": 3,
+        "rationale": "Team proposal: fairways are most of the irrigated area; to be confirmed"
+      },
+      "age": {
+        "weight": 2,
+        "rationale": "Team proposal: an audit shows what an ageing system still delivers; to be confirmed"
       }
     }
   },
@@ -792,9 +744,7 @@
   },
   "suggestionFlagLabels": {
     "usage": "water use per m² above the reference",
-    "spph": "too many sprayers per hectare",
-    "spray": "a high amount of spraying",
-    "age": "ageing pumps and pipes",
+    "age": "an irrigation system at or past its typical 20-year life, or in poor condition",
     "distF": "fairways sprayed too much",
     "distG": "greens sprayed too much",
     "distT": "tees sprayed too much",

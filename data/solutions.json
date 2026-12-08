@@ -11,27 +11,10 @@
       "stream": "use",
       "title": "Replace non-playing areas with artificial decoration",
       "benefit": "Reduce upkeep fees & water usage",
-      "challenge": "Negative contribution to nature & ecodiversity",
+      "challenge": "Artificial surfaces shed microplastics, store heat and remove habitat; the EU restricts intentionally added microplastics such as rubber infill, so this is only defensible for small decorative areas and conflicts with the sector's biodiversity aims",
       "cost": "Low",
+      "costClass": 1,
       "ex": [],
-      "ngf": [
-        4
-      ],
-      "status": "complete"
-    },
-    {
-      "id": "u3",
-      "stream": "use",
-      "title": "Replace playing areas with artificial solutions",
-      "benefit": "Reduce upkeep fees & water usage",
-      "challenge": "Maintaining the quality of the playing field and experience.",
-      "cost": "High-investment, low upkeep",
-      "ex": [
-        [
-          "Golf course in Bonaire",
-          []
-        ]
-      ],
       "ngf": [
         4
       ],
@@ -44,6 +27,7 @@
       "benefit": "Reduce upkeep fees & water usage",
       "challenge": "Managing golfers' expectations",
       "cost": "Dependent on technique, but generally low",
+      "costClass": 1,
       "ex": [
         [
           "Longer grass on fairways",
@@ -77,6 +61,7 @@
       "benefit": "No behaviour or management changes necessary",
       "challenge": "Complicated procedure",
       "cost": "Very high",
+      "costClass": 4,
       "ex": [
         [
           "Incorporate more shade",
@@ -110,26 +95,15 @@
       "id": "u6",
       "stream": "use",
       "title": "Install water-saving facilities in clubhouse",
-      "benefit": "Does not affect the golf-playing in any way",
-      "challenge": "Complicated procedure",
+      "benefit": "Lower drinking-water use in the clubhouse, without any effect on play",
+      "challenge": "Saves little water compared with irrigation, because the clubhouse is a small share of total use",
       "cost": "Medium",
+      "costClass": 2,
       "ex": [
         [
           "Water saving toilets & showers",
           [
             "https://sustainable.golf/highlights/solar-and-wind-powered-compost-toilet-provides-a-sustainable-solution?"
-          ]
-        ],
-        [
-          "Sprinkler head adjustment: flushes water only when it is necessary (e.g. Golf Club Liemeer)",
-          [
-            "https://sustainable.golf/assets/media/files/Certified%20PDFs/GEO_Certified_Report_Liemeer_2025.pdf"
-          ]
-        ],
-        [
-          "Amsterdam Old Course- multiple acts about monitoring the energy consumption (e.g. Installing automatic light turnoff, replacing old fridges)",
-          [
-            "https://sustainable.golf/assets/media/files/Certified%20PDFs/GEO_Cert_Report_Amsterdam_Old_Course_2025.pdf"
           ]
         ]
       ],
@@ -146,6 +120,7 @@
       "benefit": "Rain water is free and readily available.",
       "challenge": "Installing system in a non-invasive and affordable way.",
       "cost": "Medium to High (depends mainly on size)",
+      "costClass": 2,
       "ex": [
         [
           "Bernardus Golf Club, uses a drainage system that absorbs the rainwater, as well as having an underground storage that keeps the rainwater all year",
@@ -172,6 +147,7 @@
       "benefit": "Net negative water usage: reusing waste",
       "challenge": "Finding availability and transport",
       "cost": "High",
+      "costClass": 3,
       "ex": [
         [
           "Waterbank Method",
@@ -190,6 +166,7 @@
       "benefit": "Lower sensitivity to droughts",
       "challenge": "Finding space for the system.",
       "cost": "Medium to High",
+      "costClass": 2,
       "ex": [
         [
           "Golf and Country Club Lauswolt has a new irrigation system built with Wetterskip Fryslân, that aims to store water from spring as long as they can to lower irrigation",
@@ -216,6 +193,7 @@
       "benefit": "Simple, in-house solution",
       "challenge": "Filtering, seamless installation of system",
       "cost": "Medium (depends on how much infrastructural change is required)",
+      "costClass": 2,
       "ex": [],
       "ngf": [
         5
@@ -226,9 +204,10 @@
       "id": "s5",
       "stream": "source",
       "title": "Include drains & runoff in course design",
-      "benefit": "",
-      "challenge": "",
+      "benefit": "Water that drains from fairways, roughs and hard surfaces is collected and reused instead of lost, which tops up storage in wet periods",
+      "challenge": "Needs space for collection pipes and a basin, and drainage water can carry nutrients, so quality must be checked before reuse",
       "cost": "Medium to High",
+      "costClass": 2,
       "ex": [
         [
           "Domburgsche Golfclub uses the \"Toro\" irrigation system, which has drains and energy efficient pumps",
@@ -247,15 +226,16 @@
         5,
         2
       ],
-      "status": "incomplete"
+      "status": "complete"
     },
     {
       "id": "s6",
       "stream": "source",
       "title": "Make use of nearby excess surface water",
-      "benefit": "",
+      "benefit": "Water that would otherwise be discharged in wet periods becomes an irrigation reserve, reducing groundwater abstraction in dry months",
       "challenge": "Location-dependent and requires cooperation of waterschap",
       "cost": "Medium to High (location-dependent)",
+      "costClass": 2,
       "ex": [
         [
           "Golfclub 'T Zelle uses damming for collecting water, in collaboration with the water board, it also uses rainwater from the buildings and car park (contributed to the groundwater).",
@@ -273,7 +253,7 @@
       "ngf": [
         5
       ],
-      "status": "incomplete"
+      "status": "complete"
     },
     {
       "id": "u7",
@@ -282,6 +262,7 @@
       "benefit": "Water goes only where and when the soil needs it, cutting overwatering and turf stress",
       "challenge": "Sensors need calibrating and maintaining, and staff must trust and use the readings",
       "cost": "Medium. Hardware and installation, with a quick payback if usage is high",
+      "costClass": 2,
       "ex": [],
       "ngf": [
         4,
@@ -296,6 +277,7 @@
       "benefit": "Deeper roots and a lower water demand per m², mainly on fairways and roughs",
       "challenge": "The transition takes a season or more, and playing quality changes during it",
       "cost": "Medium to high, from overseeding or renovation",
+      "costClass": 2,
       "ex": [],
       "ngf": [
         4
@@ -309,6 +291,7 @@
       "benefit": "Removes irrigation from low-impact areas, with extra biodiversity as a bonus",
       "challenge": "Members may dislike the change in appearance, and the course layout needs a plan",
       "cost": "Low, with ongoing maintenance savings",
+      "costClass": 1,
       "ex": [],
       "ngf": [
         2,
@@ -323,6 +306,7 @@
       "benefit": "A steady supply that is neither drinking water nor groundwater, and the best-ranked source",
       "challenge": "Needs a pipeline, a permit, and quality checks for salt and nutrients",
       "cost": "High up front, low running costs",
+      "costClass": 3,
       "ex": [],
       "ngf": [
         5,
@@ -337,6 +321,7 @@
       "benefit": "More buffer for dry spells, using water features you already have",
       "challenge": "Needs excavation and a permit, and the soil must hold water",
       "cost": "Medium",
+      "costClass": 2,
       "ex": [],
       "ngf": [
         5
@@ -350,6 +335,7 @@
       "benefit": "Spreads the cost of treatment and storage and makes supply more reliable",
       "challenge": "Needs agreements on rights and quality, and neighbours’ demand peaks at the same time in a drought",
       "cost": "Medium, depending on pipeline length",
+      "costClass": 2,
       "ex": [],
       "ngf": [
         2,
@@ -364,6 +350,7 @@
       "benefit": "Water soaks in and stays in the root zone instead of running off or forming dry patches, so less irrigation is needed",
       "challenge": "Needs regular application and testing, and some products have environmental limits",
       "cost": "Low to medium, as a recurring product cost",
+      "costClass": 1,
       "ex": [],
       "ngf": [
         4
@@ -377,6 +364,7 @@
       "benefit": "Less evaporation and wind drift, so more water reaches the turf, and the course stays free for play",
       "challenge": "Needs a controllable system, and staff must manage the disease risk from long leaf wetness",
       "cost": "Low, mostly a settings change",
+      "costClass": 1,
       "ex": [],
       "ngf": [
         4
@@ -390,10 +378,38 @@
       "benefit": "Finds pipe and valve losses early and shows exactly where the water goes",
       "challenge": "Older systems may need several meters, and fixing leaks can mean digging up the course",
       "cost": "Medium. Meters, plus repairs when found",
+      "costClass": 2,
       "ex": [],
       "ngf": [
         3,
         2
+      ],
+      "status": "complete"
+    },
+    {
+      "id": "u13",
+      "stream": "use",
+      "title": "Irrigation audit and sprinkler nozzle and placement adjustment",
+      "benefit": "A more even spread of water (higher distribution uniformity), so the driest spot no longer sets the run time for the whole area",
+      "challenge": "Needs an audit with catch cans and time to replace nozzles and move or level sprinkler heads; old pipes may not reach the pressure the new nozzles need",
+      "cost": "Low to medium. An audit and nozzles, with labour; often among the cheapest measures per m³ saved",
+      "costClass": 1,
+      "ex": [
+        [
+          "Sprinkler head adjustment: flushes water only when it is necessary (e.g. Golf Club Liemeer)",
+          [
+            "https://sustainable.golf/assets/media/files/Certified%20PDFs/GEO_Certified_Report_Liemeer_2025.pdf"
+          ]
+        ],
+        [
+          "Irrigation audits check distribution uniformity with catch cans and point to the heads and nozzles to fix (Vogt 2024, GCM)",
+          [
+            "https://gcmonline.com/course/profiles/news/how-irrigation-audits-can-help-you-save"
+          ]
+        ]
+      ],
+      "ngf": [
+        4
       ],
       "status": "complete"
     },
@@ -404,6 +420,7 @@
       "benefit": "Stores large volumes underground with no evaporation loss and supplies water in dry periods",
       "challenge": "Needs a hydrogeological survey, a permit from the waterschap or province, and the right ground conditions",
       "cost": "High, and best suited to shared projects",
+      "costClass": 3,
       "ex": [],
       "ngf": [
         5,
@@ -418,6 +435,7 @@
       "benefit": "Uses rain that is otherwise lost to the sewer and feeds the same storage as rainwater harvesting",
       "challenge": "Car park runoff needs filtering for oil and debris, and the flow is irregular",
       "cost": "Low to medium, from collection pipes, a filter and a tank",
+      "costClass": 1,
       "ex": [],
       "ngf": [
         5
@@ -431,6 +449,7 @@
       "benefit": "Recycles water that would otherwise leave the course and reduces how much needs to be drawn in",
       "challenge": "Salt content must be monitored, and drains need to be mapped and connected",
       "cost": "Medium",
+      "costClass": 2,
       "ex": [],
       "ngf": [
         5
